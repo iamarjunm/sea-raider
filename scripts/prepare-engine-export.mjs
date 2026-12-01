@@ -36,50 +36,79 @@ async function visit(directory) {
 
 await visit(outputRoot);
 
-// Public assets are copied wholesale by Next.js. Keep the source art intact,
-// but remove unused Studio artwork from the upload export to reduce download size.
-const artRoot = path.join(outputRoot, 'assets', 'aistudio');
+// Public assets are copied wholesale by Next.js. Keep the source art intact in public/,
+// but automatically prune ANY asset in out/assets/ that is not referenced by the compiled
+// bundle (HTML/JS/CSS/TXT/JSON) so the upload export stays lean and loads fast.
+const assetsRoot = path.join(outputRoot, 'assets');
 try {
-  if ((await stat(artRoot)).isDirectory()) {
+  if ((await stat(assetsRoot)).isDirectory()) {
     const referenced = new Set();
-    let totalBefore = 0;
-    const exportReferences = /assets\/aistudio\/([A-Za-z0-9._-]+)/g;
+    const assetReferencePattern = /assets\/([A-Za-z0-9._/-]+\.[A-Za-z0-9]{1,8})/g;
 
     async function collectReferences(directory) {
       for (const entry of await readdir(directory, { withFileTypes: true })) {
         const filePath = path.join(directory, entry.name);
         if (entry.isDirectory()) {
+          if (filePath === assetsRoot) continue;
           await collectReferences(filePath);
           continue;
         }
-        if (!/\.(html|js|css)$/i.test(entry.name)) continue;
-        const content = await readFile(filePath, 'utf8');
-        for (const match of content.matchAll(exportReferences)) referenced.add(match[1]);
+        if (!/\.(html|js|css|txt|json)$/i.test(entry.name)) continue;
+        const content = (await readFile(filePath, 'utf8')).replace(/\\\//g, '/');
+        for (const match of content.matchAll(assetReferencePattern)) {
+          referenced.add(match[1]);
+        }
       }
     }
 
     await collectReferences(outputRoot);
-    if (!referenced.size) throw new Error('No compiled Studio art references found; refusing to prune assets.');
+    if (referenced.size < 10) {
+      throw new Error(
+        `Too few compiled asset references found (${referenced.size}); refusing to prune out/assets/.`
+      );
+    }
 
+    let totalBefore = 0;
+    let totalAfter = 0;
     let removedCount = 0;
-    for (const entry of await readdir(artRoot, { withFileTypes: true })) {
-      const filePath = path.join(artRoot, entry.name);
-      const fileStat = await stat(filePath);
-      totalBefore += fileStat.size;
-      if (entry.isFile() && !referenced.has(entry.name)) {
-        await rm(filePath, { force: true });
-        removedCount += 1;
+    let keptCount = 0;
+
+    async function pruneUnused(directory) {
+      for (const entry of await readdir(directory, { withFileTypes: true })) {
+        const filePath = path.join(directory, entry.name);
+        if (entry.isDirectory()) {
+          await pruneUnused(filePath);
+          const remainingChildren = await readdir(filePath);
+          if (remainingChildren.length === 0) {
+            await rm(filePath, { recursive: true, force: true });
+          }
+          continue;
+        }
+        if (!entry.isFile()) continue;
+        const fileStat = await stat(filePath);
+        totalBefore += fileStat.size;
+        const relPosix = path.relative(assetsRoot, filePath).replace(/\\/g, '/');
+        if (!referenced.has(relPosix)) {
+          await rm(filePath, { force: true });
+          removedCount += 1;
+        } else {
+          totalAfter += fileStat.size;
+          keptCount += 1;
+        }
       }
     }
 
-    const remaining = await readdir(artRoot, { withFileTypes: true });
-    let totalAfter = 0;
-    for (const entry of remaining) totalAfter += (await stat(path.join(artRoot, entry.name))).size;
-    const savedMb = ((totalBefore - totalAfter) / (1024 * 1024)).toFixed(1);
-    console.log(`Trimmed ${removedCount} unused Studio art files from the export (saved ${savedMb} MB).`);
+    await pruneUnused(assetsRoot);
+
+    const beforeMb = (totalBefore / (1024 * 1024)).toFixed(2);
+    const afterMb = (totalAfter / (1024 * 1024)).toFixed(2);
+    const savedMb = ((totalBefore - totalAfter) / (1024 * 1024)).toFixed(2);
+    console.log(
+      `Pruned ${removedCount} unused asset files from out/assets/ (kept ${keptCount}, ${beforeMb} MB -> ${afterMb} MB, saved ${savedMb} MB).`
+    );
   }
 } catch (error) {
-  throw new Error(`Could not safely trim unused exported art: ${error instanceof Error ? error.message : String(error)}`);
+  throw new Error(`Could not safely prune unused exported assets: ${error instanceof Error ? error.message : String(error)}`);
 }
 
 console.log('Prepared static Engine export with version-relative asset URLs.');

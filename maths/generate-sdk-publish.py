@@ -47,6 +47,13 @@ SYMBOLS = ["H1", "H2", "H3", "H4", "L1", "L2", "L3", "L4", "L5", "WILD", "SCATTE
 LINE_VARIANT_SYMBOLS = [symbol for symbol in SYMBOLS if symbol != "SCATTER"]
 LOWS = ["L1", "L2", "L3", "L4", "L5"]
 HIGHS = ["H1", "H2", "H3", "H4"]
+HIGHS_SET = frozenset(HIGHS)
+LOWS_SET = frozenset(LOWS)
+REGULAR_SYMBOLS = HIGHS + LOWS
+# Rich pirate symbol weights (~53% premiums H1-H4, ~47% royals L1-L5)
+RICH_WEIGHTS = [12, 13, 14, 14, 10, 10, 9, 9, 9]
+PREMIUM_PICK_WEIGHTS = [24, 26, 25, 25]
+LOW_PICK_WEIGHTS = [22, 22, 19, 19, 18]
 PAYTABLE = {
     # Multiples of 4 keep each 20-line payout representable in SDK 0.1x steps
     # for every supported mode cost (1x, 1.5x, 5x, 10x, 25x, 250x, 500x).
@@ -55,6 +62,11 @@ PAYTABLE = {
     "L1": {3: 4.0, 4: 8.0, 5: 12.0}, "L2": {3: 4.0, 4: 8.0, 5: 12.0},
     "L3": {3: 4.0, 4: 4.0, 5: 8.0}, "L4": {3: 4.0, 4: 4.0, 5: 8.0},
     "L5": {3: 4.0, 4: 4.0, 5: 8.0}, "WILD": {3: 4.0, 4: 12.0, 5: 48.0},
+}
+# Unit payouts per line (1 unit == 0.2x at 1x cost & 1x multiplier == paytable 4.0)
+UNIT_TABLE = {
+    sym: {cnt: int(round(val / 4.0)) for cnt, val in payouts.items()}
+    for sym, payouts in PAYTABLE.items()
 }
 PAYLINES = [
     [(0,0),(1,0),(2,0),(3,0),(4,0)], [(0,1),(1,1),(2,1),(3,1),(4,1)], [(0,2),(1,2),(2,2),(3,2),(4,2)],
@@ -91,26 +103,225 @@ def payout_to_x(payout: int) -> float:
     return payout / 100.0
 
 
+def board_key(board: list[list[str]]) -> tuple[tuple[str, ...], ...]:
+    return tuple(tuple(col) for col in board)
+
+
+def count_wilds(board: list[list[str]]) -> int:
+    return sum(1 for col in board for sym in col if sym == "WILD")
+
+
+def count_scatters(board: list[list[str]]) -> int:
+    return sum(1 for col in board for sym in col if sym == "SCATTER")
+
+
+def has_five_wild_line(board: list[list[str]]) -> bool:
+    return any(all(board[c][r] == "WILD" for c, r in line) for line in PAYLINES)
+
+
+def eval_line_hits(board: list[list[str]]) -> list[tuple[int, str, int, bool]]:
+    """Return [(line_idx, symbol, count, used_wild), ...] matching frontend evaluateGrid."""
+    hits: list[tuple[int, str, int, bool]] = []
+    for line_idx, line in enumerate(PAYLINES):
+        col0, row0 = line[0]
+        match_symbol = board[col0][row0]
+        if match_symbol == "SCATTER":
+            continue
+        count = 1
+        used_wild = match_symbol == "WILD"
+        for col, row in line[1:]:
+            symbol = board[col][row]
+            if symbol == "SCATTER":
+                break
+            if match_symbol == "WILD":
+                if symbol != "WILD":
+                    match_symbol = symbol
+                count += 1
+            elif symbol == match_symbol or symbol == "WILD":
+                if symbol == "WILD":
+                    used_wild = True
+                count += 1
+            else:
+                break
+        if count >= 3 and PAYTABLE.get(match_symbol, {}).get(count, 0.0) > 0:
+            hits.append((line_idx, match_symbol, count, used_wild))
+    return hits
+
+
+def board_units(board: list[list[str]]) -> int:
+    """Exact integer number of 0.2x base units on a board."""
+    total = 0
+    for line in PAYLINES:
+        c0, r0 = line[0]
+        ms = board[c0][r0]
+        if ms == "SCATTER":
+            continue
+        cnt = 1
+        for c, r in line[1:]:
+            s = board[c][r]
+            if s == "SCATTER":
+                break
+            if ms == "WILD":
+                if s != "WILD":
+                    ms = s
+                cnt += 1
+            elif s == ms or s == "WILD":
+                cnt += 1
+            else:
+                break
+        if cnt >= 3:
+            total += UNIT_TABLE.get(ms, {}).get(cnt, 0)
+    return total
+
+
+def pick_rich_symbol(rng: random.Random, exclude: set[str] | None = None) -> str:
+    if not exclude:
+        return rng.choices(REGULAR_SYMBOLS, weights=RICH_WEIGHTS, k=1)[0]
+    pool = [(s, w) for s, w in zip(REGULAR_SYMBOLS, RICH_WEIGHTS) if s not in exclude]
+    if not pool:
+        return rng.choice(REGULAR_SYMBOLS)
+    syms, weights = zip(*pool)
+    return rng.choices(syms, weights=weights, k=1)[0]
+
+
 def make_empty_board(rng: random.Random = RNG) -> list[list[str]]:
-    return [[rng.choice(LOWS) for _ in range(3)] for _ in range(5)]
+    """Build a natural pirate-themed 5x3 board mixing premiums (H1-H4) and royals (L1-L5)."""
+    return [rng.choices(REGULAR_SYMBOLS, weights=RICH_WEIGHTS, k=3) for _ in range(5)]
 
 
-def force_line_win(board: list[list[str]], symbol: str, count: int = 3) -> None:
-    """Paint a middle-row left-to-right line win."""
-    for col in range(count):
-        board[col][1] = symbol
-    for col in range(count, 5):
-        if board[col][1] == symbol:
-            board[col][1] = RNG.choice([s for s in LOWS if s != symbol])
+def make_diverse_dead_board(
+    rng: random.Random = RNG,
+    *,
+    mode: str = "base",
+    allow_scatters: bool = False,
+    retrigger_scatters: int = 0,
+    wild_count: int = 0,
+    seen_boards: set[tuple] | None = None,
+) -> list[list[str]]:
+    """Construct a unique, visually rich non-winning 5x3 grid with premiums & royals."""
+    need_wild = max(wild_count, 1 if mode == "feature_spin" else 0)
+    for _ in range(400):
+        # Pick 3 distinct symbols for Reel 0 with at least 1 premium and 1 royal.
+        p0 = rng.sample(HIGHS, k=rng.choice((1, 2)))
+        l0 = rng.sample(LOWS, k=3 - len(p0))
+        col0 = p0 + l0
+        rng.shuffle(col0)
+        set0 = set(col0)
+
+        # Pick 3 symbols for Reel 1 (allow 0-1 overlap with Reel 0 for fun near-misses when no wild on Reel 2)
+        if need_wild > 0:
+            rem1 = [s for s in REGULAR_SYMBOLS if s not in set0]
+            col1 = rng.sample(rem1, k=3)
+        else:
+            overlap = rng.choice((0, 1))
+            shared = rng.sample(col0, k=overlap)
+            rem1 = [s for s in REGULAR_SYMBOLS if s not in set0]
+            col1 = shared + rng.sample(rem1, k=3 - overlap)
+            rng.shuffle(col1)
+        set1 = set(col1)
+
+        # Pick 3 symbols for Reel 2 strictly disjoint from Reel 0 (and Reel 1 if wilds present)
+        forbidden2 = (set0 | set1) if need_wild > 0 else set0
+        avail2 = [s for s in REGULAR_SYMBOLS if s not in forbidden2]
+        if len(avail2) < 3:
+            avail2 = [s for s in REGULAR_SYMBOLS if s not in set0]
+        col2 = rng.sample(avail2, k=3) if len(avail2) >= 3 else rng.choices(avail2, k=3)
+
+        # Reels 3 & 4 can be freely filled with rich premiums + royals!
+        col3 = rng.choices(REGULAR_SYMBOLS, weights=RICH_WEIGHTS, k=3)
+        col4 = rng.choices(REGULAR_SYMBOLS, weights=RICH_WEIGHTS, k=3)
+        board = [col0, col1, col2, col3, col4]
+
+        # Place requested WILDs safely (preferring reels 3-4, or reel 2 when Reels 0 & 1 are disjoint)
+        if need_wild > 0:
+            wild_cells = [(c, r) for c in (3, 4, 2) for r in range(3)]
+            rng.shuffle(wild_cells)
+            placed = 0
+            for c, r in wild_cells:
+                if placed >= need_wild:
+                    break
+                board[c][r] = "WILD"
+                placed += 1
+
+        # Place exact retrigger scatters (for bonus dead spin with retrigger) or 1-2 tease scatters
+        scat_target = retrigger_scatters
+        if scat_target == 0 and allow_scatters and rng.random() < 0.36:
+            scat_target = 2 if rng.random() < 0.45 else 1
+        if scat_target > 0:
+            avail_reels = [c for c in range(5) if any(board[c][r] != "WILD" for r in range(3))]
+            rng.shuffle(avail_reels)
+            placed_s = 0
+            for c in avail_reels:
+                if placed_s >= scat_target:
+                    break
+                rows = [r for r in range(3) if board[c][r] != "WILD"]
+                if rows:
+                    board[c][rng.choice(rows)] = "SCATTER"
+                    placed_s += 1
+
+        if board_units(board) != 0:
+            continue
+        if retrigger_scatters > 0 and count_scatters(board) != retrigger_scatters:
+            continue
+        if retrigger_scatters == 0 and count_scatters(board) >= 3:
+            continue
+        if mode == "feature_spin" and count_wilds(board) < 1:
+            continue
+        if wild_count > 0 and count_wilds(board) != need_wild:
+            continue
+        if seen_boards is not None and board_key(board) in seen_boards:
+            continue
+        return board
+
+    # Guaranteed fallback with unique shuffle across reels 3 & 4
+    rem = list(REGULAR_SYMBOLS)
+    rng.shuffle(rem)
+    board = [rem[0:3], rem[3:6], rem[6:9], rng.choices(REGULAR_SYMBOLS, k=3), rng.choices(REGULAR_SYMBOLS, k=3)]
+    if need_wild > 0:
+        board[4][rng.randrange(3)] = "WILD"
+    return board
 
 
-def force_scatters(board: list[list[str]], count: int) -> None:
+def force_line_win(
+    board: list[list[str]],
+    symbol: str,
+    count: int = 3,
+    *,
+    rng: random.Random = RNG,
+    line_idx: int | None = None,
+    add_wild: bool = False,
+) -> None:
+    """Paint a left-to-right line win on a randomized payline across all 20 paylines."""
+    idx = line_idx if line_idx is not None else rng.randrange(len(PAYLINES))
+    line = PAYLINES[idx]
+    for step in range(count):
+        col, row = line[step]
+        board[col][row] = symbol
+    if add_wild and count >= 3 and symbol != "WILD":
+        w_step = rng.randrange(1, count)
+        wc, wr = line[w_step]
+        board[wc][wr] = "WILD"
+    if count < 5:
+        bc, br = line[count]
+        if board[bc][br] in (symbol, "WILD"):
+            board[bc][br] = pick_rich_symbol(rng, {symbol})
+
+
+def force_scatters(board: list[list[str]], count: int, rng: random.Random = RNG) -> None:
+    # Clear any accidental existing scatters first
+    for c in range(5):
+        for r in range(3):
+            if board[c][r] == "SCATTER":
+                board[c][r] = pick_rich_symbol(rng)
     cols = list(range(5))
-    RNG.shuffle(cols)
-    for i, col in enumerate(cols[: min(count, 5)]):
-        board[col][i % 3] = "SCATTER"
+    rng.shuffle(cols)
+    for col in cols[: min(count, 5)]:
+        board[col][rng.randrange(3)] = "SCATTER"
     if count >= 6:
-        board[cols[0]][(board[cols[0]].index("SCATTER") + 1) % 3] = "SCATTER"
+        c0 = cols[0]
+        existing_row = board[c0].index("SCATTER")
+        other_rows = [r for r in range(3) if r != existing_row]
+        board[c0][rng.choice(other_rows)] = "SCATTER"
 
 
 def line_total(board: list[list[str]], cost: float, multiplier: float = 1.0) -> float:
@@ -138,40 +349,547 @@ def line_total(board: list[list[str]], cost: float, multiplier: float = 1.0) -> 
     return total * multiplier
 
 
+def _pick_win_symbol(rng: random.Random, prefer_premium: bool, recent_symbols: list[str] | None = None) -> str:
+    pool = HIGHS if prefer_premium else LOWS
+    weights = list(PREMIUM_PICK_WEIGHTS if prefer_premium else LOW_PICK_WEIGHTS)
+    if recent_symbols:
+        last = recent_symbols[-1]
+        prev = recent_symbols[-2] if len(recent_symbols) >= 2 else None
+        for i, s in enumerate(pool):
+            if s == last:
+                weights[i] = max(1, weights[i] // 6)
+            elif s == prev:
+                weights[i] = max(2, weights[i] // 2)
+    return rng.choices(pool, weights=weights, k=1)[0]
+
+
+def _single_line_candidates(units: int, prefer_premium: bool, allow_pure_wild: bool, forbid_5wild: bool) -> list[tuple[str, int]]:
+    """All (symbol, count) pairs worth exactly `units` on a single payline."""
+    cands: list[tuple[str, int]] = []
+    for sym in (HIGHS if prefer_premium else LOWS):
+        for cnt, u in UNIT_TABLE[sym].items():
+            if u == units:
+                cands.append((sym, cnt))
+    if not cands:
+        for sym in REGULAR_SYMBOLS:
+            for cnt, u in UNIT_TABLE[sym].items():
+                if u == units:
+                    cands.append((sym, cnt))
+    if allow_pure_wild:
+        for cnt, u in UNIT_TABLE["WILD"].items():
+            if u == units and not (forbid_5wild and cnt == 5):
+                cands.append(("WILD", cnt))
+    return cands
+
+
+# Pre-indexed rich cluster board pool for high-unit multi-line explosions
+_RICH_CLUSTER_POOL: dict[int, list[list[list[str]]]] | None = None
+
+
+def _get_rich_cluster_pool() -> dict[int, list[list[list[str]]]]:
+    global _RICH_CLUSTER_POOL
+    if _RICH_CLUSTER_POOL is not None:
+        return _RICH_CLUSTER_POOL
+    pool: dict[int, list[list[list[str]]]] = {}
+    seen: set[tuple] = set()
+    crng = random.Random(20261119)
+    # Build rich multi-line organic boards spanning 1..160+ units with premiums & WILDs
+    for i in range(65_000):
+        # Vary WILD density across samples to populate small, mid, and mega multi-line clusters
+        wild_w = 10 if i % 5 == 0 else 18 if i % 5 == 1 else 26 if i % 5 == 2 else 6
+        syms = REGULAR_SYMBOLS + ["WILD"]
+        weights = [13, 14, 14, 14, 9, 9, 8, 8, 8, wild_w]
+        board = [crng.choices(syms, weights=weights, k=3) for _ in range(5)]
+        if i % 3 == 0:
+            # Seed 1 or 2 premium lines to enrich 4-oak and 5-oak multi-line hits
+            n_seed = 1 if i % 6 == 0 else 2
+            for _ in range(n_seed):
+                line = crng.choice(PAYLINES)
+                sym = crng.choices(HIGHS, weights=PREMIUM_PICK_WEIGHTS, k=1)[0]
+                cnt = crng.choices((3, 4, 5), weights=(30, 40, 30), k=1)[0]
+                for step in range(cnt):
+                    c, r = line[step]
+                    board[c][r] = "WILD" if (step > 0 and crng.random() < 0.25) else sym
+        u = board_units(board)
+        if u <= 0 or u > 240:
+            continue
+        hits = eval_line_hits(board)
+        if not any(h[1] in HIGHS_SET or h[1] == "WILD" for h in hits):
+            continue
+        bk = board_key(board)
+        if bk in seen:
+            continue
+        bucket = pool.setdefault(u, [])
+        if len(bucket) < 36:
+            seen.add(bk)
+            bucket.append(board)
+    _RICH_CLUSTER_POOL = pool
+    return pool
+
+
+def build_exact_unit_board(
+    rng: random.Random,
+    target_units: int,
+    *,
+    prefer_premium: bool = True,
+    preferred_symbol: str | None = None,
+    min_wilds: int = 0,
+    max_wilds: int = 3,
+    retrigger_scatters: int = 0,
+    used_lines: set[int] | None = None,
+    used_sigs: set[tuple[int, str, int]] | None = None,
+    used_boards: set[tuple] | None = None,
+    recent_symbols: list[str] | None = None,
+    forbid_5wild: bool = False,
+    allow_relax_sigs: bool = True,
+) -> list[list[str]] | None:
+    """Construct a paytable-exact winning board worth `target_units` (1 unit == 0.2x).
+
+    Guarantees rich premium+royal filler, all-20-payline variety, controlled WILD
+    placement, exact retrigger scatters, and zero repetition against used_sigs / used_boards.
+    """
+    if target_units <= 0:
+        return None
+    used_lines = used_lines or set()
+    used_sigs = used_sigs or set()
+    used_boards = used_boards or set()
+
+    # Order paylines: unused paylines first (shuffled), then remaining paylines (shuffled)
+    fresh_lines = [i for i in range(len(PAYLINES)) if i not in used_lines]
+    stale_lines = [i for i in range(len(PAYLINES)) if i in used_lines]
+    rng.shuffle(fresh_lines)
+    rng.shuffle(stale_lines)
+    ordered_lines = fresh_lines + stale_lines
+
+    def validate_candidate(board: list[list[str]], require_premium: bool) -> bool:
+        if board_units(board) != target_units:
+            return False
+        wc = count_wilds(board)
+        if wc < min_wilds or wc > max_wilds:
+            return False
+        if count_scatters(board) != retrigger_scatters:
+            return False
+        if forbid_5wild and has_five_wild_line(board):
+            return False
+        if board_key(board) in used_boards:
+            return False
+        hits = eval_line_hits(board)
+        if not hits:
+            return False
+        if require_premium and not any(h[1] in HIGHS_SET or h[1] == "WILD" for h in hits):
+            return False
+        sigs = {(h[0], h[1], h[2]) for h in hits}
+        if sigs & used_sigs:
+            return False
+        return True
+
+    def fill_disjoint_safe(
+        locked: dict[tuple[int, int], str],
+        line_syms: set[str],
+        break_cells: dict[tuple[int, int], set[str]],
+        extra_wilds: int,
+        scatters: int,
+    ) -> list[list[str]]:
+        """Fill all unlocked cells with rich H1-H4 + L1-L5 avoiding accidental extra paylines."""
+        board: list[list[str]] = [[""] * 3 for _ in range(5)]
+        for (c, r), s in locked.items():
+            board[c][r] = s
+
+        # Choose disjoint safe pools for Reels 0, 1, 2 to prevent unwanted connections
+        avail = [s for s in REGULAR_SYMBOLS if s not in line_syms]
+        rng.shuffle(avail)
+        # Partition remaining regular symbols into 3 groups for reels 0, 1, 2
+        g0 = avail[0:2] if len(avail) >= 6 else avail[0:max(1, len(avail) // 3)]
+        g1 = avail[2:4] if len(avail) >= 6 else avail[max(1, len(avail) // 3):max(2, 2 * len(avail) // 3)]
+        g2 = avail[4:] if len(avail) >= 6 else avail[max(2, 2 * len(avail) // 3):]
+        if not g0:
+            g0 = [s for s in REGULAR_SYMBOLS if s not in line_syms][:2] or REGULAR_SYMBOLS[:2]
+        if not g1:
+            g1 = [s for s in REGULAR_SYMBOLS if s not in line_syms and s not in g0][:2] or REGULAR_SYMBOLS[2:4]
+        if not g2:
+            g2 = [s for s in REGULAR_SYMBOLS if s not in line_syms and s not in g0 and s not in g1] or REGULAR_SYMBOLS[4:6]
+
+        reel_pools = [g0, g1, g2]
+        for c in range(3):
+            pool = reel_pools[c]
+            for r in range(3):
+                if board[c][r]:
+                    continue
+                forb = break_cells.get((c, r), set())
+                choices = [s for s in pool if s not in forb] or [s for s in REGULAR_SYMBOLS if s not in forb and s not in line_syms] or REGULAR_SYMBOLS
+                board[c][r] = rng.choice(choices)
+
+        for c in (3, 4):
+            for r in range(3):
+                if board[c][r]:
+                    continue
+                forb = break_cells.get((c, r), set()) | {"WILD"}
+                board[c][r] = pick_rich_symbol(rng, forb)
+
+        # Place any extra needed WILDs safely on reels 3 or 4 (off break cells)
+        if extra_wilds > 0:
+            wild_slots = [
+                (c, r) for c in (4, 3) for r in range(3)
+                if (c, r) not in locked and (c, r) not in break_cells
+            ]
+            rng.shuffle(wild_slots)
+            for c, r in wild_slots[:extra_wilds]:
+                board[c][r] = "WILD"
+
+        # Place exact retrigger scatters on unlocked cells across distinct reels
+        if scatters > 0:
+            scat_reels = [c for c in range(5) if any((c, r) not in locked and board[c][r] != "WILD" for r in range(3))]
+            rng.shuffle(scat_reels)
+            placed = 0
+            for c in scat_reels:
+                if placed >= scatters:
+                    break
+                rows = [r for r in range(3) if (c, r) not in locked and board[c][r] != "WILD"]
+                if rows:
+                    board[c][rng.choice(rows)] = "SCATTER"
+                    placed += 1
+
+        return board
+
+    # Strategy 1: Single-line exact match (for units in {1, 2, 3, 4, 5, 7, 9, 12})
+    single_cands = _single_line_candidates(target_units, prefer_premium, max_wilds >= 3, forbid_5wild)
+    if single_cands:
+        pref_cands = [c for c in single_cands if c[0] == preferred_symbol] if preferred_symbol else []
+        # Weight preferred/non-recent symbols higher
+        for attempt in range(45):
+            # Mix single-line with 2-line for units 2..5 ~30% of the time for richer multi-line variety
+            if not pref_cands and target_units in (2, 3, 4, 5) and attempt < 10 and rng.random() < 0.30:
+                break
+            line_idx = ordered_lines[attempt % len(ordered_lines)]
+            if pref_cands and attempt < 24:
+                sym, cnt = rng.choice(pref_cands)
+            else:
+                sym, cnt = rng.choice(single_cands)
+                if recent_symbols and len(single_cands) > 1:
+                    avoid = set(recent_symbols[-2:])
+                    fresh_syms = [c for c in single_cands if c[0] not in avoid]
+                    if fresh_syms and rng.random() < 0.82:
+                        sym, cnt = rng.choice(fresh_syms)
+                    elif sym == recent_symbols[-1] and rng.random() < 0.85:
+                        other = [c for c in single_cands if c[0] != sym]
+                        if other:
+                            sym, cnt = rng.choice(other)
+            if (line_idx, sym, cnt) in used_sigs:
+                continue
+            line = PAYLINES[line_idx]
+            locked: dict[tuple[int, int], str] = {}
+            break_cells: dict[tuple[int, int], set[str]] = {}
+            placed_wilds = 0
+            if sym == "WILD":
+                for step in range(cnt):
+                    locked[line[step]] = "WILD"
+                placed_wilds = cnt
+            else:
+                # Decide how many WILD substitutions to place inside the winning line
+                max_sub = min(cnt - 1, max_wilds)
+                if min_wilds > 0:
+                    n_sub = min(max_sub, max(1, min_wilds if min_wilds <= max_sub else max_sub))
+                elif max_sub >= 1 and rng.random() < (0.48 if sym in HIGHS_SET else 0.25):
+                    n_sub = 2 if (max_sub >= 2 and cnt >= 4 and rng.random() < 0.30) else 1
+                else:
+                    n_sub = 0
+                # Pick substitution positions (allow reel 0 occasionally if cnt >= 3 so WILD leads!)
+                sub_positions = set(rng.sample(range(cnt), k=n_sub)) if n_sub > 0 else set()
+                # Ensure not all positions become WILD
+                if len(sub_positions) >= cnt:
+                    sub_positions.pop()
+                for step in range(cnt):
+                    if step in sub_positions:
+                        locked[line[step]] = "WILD"
+                        placed_wilds += 1
+                    else:
+                        locked[line[step]] = sym
+            if cnt < 5:
+                break_cells[line[cnt]] = {sym, "WILD"}
+            extra_w = max(0, min_wilds - placed_wilds)
+            board = fill_disjoint_safe(locked, {sym}, break_cells, extra_w, retrigger_scatters)
+            if validate_candidate(board, prefer_premium):
+                return board
+
+    # Strategy 2: Two-line exact decomposition (fantastic for 2..18 units — overlapping & disjoint!)
+    if 2 <= target_units <= 18:
+        single_unit_vals = [1, 2, 3, 4, 5, 7, 9]
+        pairs = [
+            (a, target_units - a)
+            for a in single_unit_vals
+            if (target_units - a) in single_unit_vals and a >= target_units - a
+        ]
+        rng.shuffle(pairs)
+        for a_u, b_u in pairs:
+            cands_a = _single_line_candidates(a_u, prefer_premium, False, forbid_5wild)
+            cands_b = _single_line_candidates(b_u, rng.random() < 0.70 if prefer_premium else False, False, forbid_5wild)
+            if not cands_a or not cands_b:
+                continue
+            for attempt in range(40):
+                li_a = ordered_lines[(attempt * 3) % len(ordered_lines)]
+                li_b = ordered_lines[(attempt * 3 + 1 + rng.randrange(max(1, len(ordered_lines) - 1))) % len(ordered_lines)]
+                if li_a == li_b:
+                    continue
+                sym_a, cnt_a = rng.choice(cands_a)
+                sym_b, cnt_b = rng.choice(cands_b)
+                if (li_a, sym_a, cnt_a) in used_sigs or (li_b, sym_b, cnt_b) in used_sigs:
+                    continue
+                line_a, line_b = PAYLINES[li_a], PAYLINES[li_b]
+                cells_a = set(line_a[:cnt_a])
+                cells_b = set(line_b[:cnt_b])
+                overlap = cells_a & cells_b
+                # Allow overlap either when sym_a == sym_b OR by placing WILD on shared cells!
+                if overlap and sym_a != sym_b and len(overlap) > max_wilds:
+                    continue
+                locked = {}
+                placed_wilds = 0
+                conflict = False
+                for cell in cells_a:
+                    if cell in overlap and sym_a != sym_b:
+                        locked[cell] = "WILD"
+                        placed_wilds += 1
+                    else:
+                        locked[cell] = sym_a
+                for cell in cells_b:
+                    if cell in locked:
+                        if locked[cell] not in (sym_b, "WILD"):
+                            conflict = True
+                            break
+                    else:
+                        locked[cell] = sym_b
+                if conflict:
+                    continue
+                # Optional extra WILD substitution on one interior cell
+                if placed_wilds < max_wilds and (placed_wilds < min_wilds or rng.random() < 0.42):
+                    non_wild_interior = [cell for cell, s in locked.items() if s != "WILD" and cell[0] in (1, 2, 3)]
+                    if non_wild_interior:
+                        wc = rng.choice(non_wild_interior)
+                        locked[wc] = "WILD"
+                        placed_wilds += 1
+                break_cells = {}
+                if cnt_a < 5:
+                    bc = line_a[cnt_a]
+                    if bc in locked and locked[bc] in (sym_a, "WILD"):
+                        continue
+                    break_cells.setdefault(bc, set()).update({sym_a, "WILD"})
+                if cnt_b < 5:
+                    bc = line_b[cnt_b]
+                    if bc in locked and locked[bc] in (sym_b, "WILD"):
+                        continue
+                    break_cells.setdefault(bc, set()).update({sym_b, "WILD"})
+                extra_w = max(0, min_wilds - placed_wilds)
+                board = fill_disjoint_safe(locked, {sym_a, sym_b}, break_cells, extra_w, retrigger_scatters)
+                if validate_candidate(board, prefer_premium):
+                    return board
+
+    # Strategy 3: Pre-indexed rich organic multi-line cluster pool (great for 3..240 units!)
+    pool = _get_rich_cluster_pool()
+    candidates = pool.get(target_units)
+    if candidates:
+        idxs = list(range(len(candidates)))
+        rng.shuffle(idxs)
+        for idx in idxs:
+            board = copy.deepcopy(candidates[idx])
+            if retrigger_scatters > 0:
+                # Try placing retrigger scatters on non-winning cells
+                hits = eval_line_hits(board)
+                win_cells = {PAYLINES[h[0]][step] for h in hits for step in range(h[2])}
+                free_reels = [c for c in range(5) if any((c, r) not in win_cells and board[c][r] != "WILD" for r in range(3))]
+                if len(free_reels) < retrigger_scatters:
+                    continue
+                rng.shuffle(free_reels)
+                for c in free_reels[:retrigger_scatters]:
+                    rows = [r for r in range(3) if (c, r) not in win_cells and board[c][r] != "WILD"]
+                    board[c][rng.choice(rows)] = "SCATTER"
+            if validate_candidate(board, prefer_premium):
+                return board
+        # Relax wild_budget check slightly only if retrigger==0 and min_wilds==0
+        if retrigger_scatters == 0 and min_wilds == 0:
+            for idx in idxs:
+                board = copy.deepcopy(candidates[idx])
+                wc = count_wilds(board)
+                if wc <= max_wilds and not (forbid_5wild and has_five_wild_line(board)):
+                    if board_key(board) not in used_boards:
+                        hits = eval_line_hits(board)
+                        sigs = {(h[0], h[1], h[2]) for h in hits}
+                        if not (sigs & used_sigs):
+                            return board
+
+    # Strategy 4: Iterative stochastic premium+WILD builder for arbitrary target_units
+    for _ in range(350):
+        # Construct 2-3 stacked premium columns + WILDs matching approximate density
+        board = make_empty_board(rng)
+        n_lines = min(4, max(1, target_units // 4 + 1))
+        chosen = rng.sample(ordered_lines, k=min(n_lines, len(ordered_lines)))
+        for li in chosen:
+            sym = _pick_win_symbol(rng, prefer_premium, recent_symbols)
+            cnt = rng.choices((3, 4, 5), weights=(35, 35, 30), k=1)[0]
+            line = PAYLINES[li]
+            for step in range(cnt):
+                c, r = line[step]
+                board[c][r] = "WILD" if (step > 0 and max_wilds > 0 and rng.random() < 0.25) else sym
+        if retrigger_scatters > 0:
+            avail = [(c, r) for c in range(5) for r in range(3) if board[c][r] != "WILD"]
+            rng.shuffle(avail)
+            for c, r in avail[:retrigger_scatters]:
+                board[c][r] = "SCATTER"
+        if validate_candidate(board, prefer_premium):
+            return board
+
+    # Strategy 5: Relax prefer_premium / used_sigs only as absolute last resort (keep exact units & wilds & scatters)
+    if prefer_premium:
+        return build_exact_unit_board(
+            rng, target_units, prefer_premium=False,
+            min_wilds=min_wilds, max_wilds=max_wilds,
+            retrigger_scatters=retrigger_scatters,
+            used_lines=used_lines, used_sigs=used_sigs,
+            used_boards=used_boards, recent_symbols=recent_symbols,
+            forbid_5wild=forbid_5wild,
+            allow_relax_sigs=allow_relax_sigs,
+        )
+    if allow_relax_sigs and used_sigs:
+        return build_exact_unit_board(
+            rng, target_units, prefer_premium=True,
+            min_wilds=min_wilds, max_wilds=max_wilds,
+            retrigger_scatters=retrigger_scatters,
+            used_lines=used_lines, used_sigs=set(),
+            used_boards=used_boards, recent_symbols=recent_symbols,
+            forbid_5wild=forbid_5wild,
+            allow_relax_sigs=False,
+        )
+    return None
+
+
 LINE_VARIANT_CATALOGS: dict[tuple[str, float, float], dict[int, list[list[list[str]]]]] = {}
 LINE_VARIANT_CURSOR: dict[tuple[str, float, float, int], int] = {}
 
 
 def line_variant_catalog(mode: str, cost: float, multiplier: float) -> dict[int, list[list[list[str]]]]:
-    """Collect valid line-paying screens across a broad range of exact paytable totals."""
+    """Collect rich, premium-forward, all-20-payline screens across exact paytable totals."""
     key = (mode, cost, multiplier)
     if key in LINE_VARIANT_CATALOGS:
         return LINE_VARIANT_CATALOGS[key]
 
     seed = sum((index + 1) * ord(char) for index, char in enumerate(mode))
-    seed += int(cost * 100) * 17 + int(multiplier * 100) * 31 + 20261113
+    seed += int(cost * 100) * 17 + int(multiplier * 100) * 31 + 20261119
     rng = random.Random(seed)
-    catalog: dict[int, list[list[list[str]]]] = {}
-    for index in range(80_000):
-        board = [[rng.choice(LINE_VARIANT_SYMBOLS) for _ in range(3)] for _ in range(5)]
-        if index % 2:
-            line = rng.choice(PAYLINES)
-            symbol = rng.choice(HIGHS + LOWS)
-            count = rng.choice((3, 4, 5))
-            for reel, row in line[:count]:
-                board[reel][row] = symbol
-            if count < 5:
-                reel, row = line[count]
-                board[reel][row] = rng.choice([candidate for candidate in HIGHS + LOWS if candidate != symbol])
-        if mode == "feature_spin" and not any("WILD" in reel for reel in board):
-            cell = rng.randrange(15)
-            board[cell // 3][cell % 3] = "WILD"
+    prem_buckets: dict[int, list[list[list[str]]]] = {}
+    low_buckets: dict[int, list[list[list[str]]]] = {}
+    seen_boards: set[tuple] = set()
+    seen_sigs_by_payout: dict[int, set[tuple]] = {}
+    need_wild = mode == "feature_spin"
+
+    def add_board(board: list[list[str]]) -> None:
+        if need_wild and count_wilds(board) == 0:
+            return
         payout = x_to_payout(line_total(board, cost, multiplier))
         if payout <= 0:
-            continue
-        choices = catalog.setdefault(payout, [])
-        if len(choices) < 8:
-            choices.append(board)
+            return
+        bk = board_key(board)
+        if bk in seen_boards:
+            return
+        hits = eval_line_hits(board)
+        if not hits:
+            return
+        is_prem = any(h[1] in HIGHS_SET or h[1] == "WILD" for h in hits)
+        target = prem_buckets.setdefault(payout, []) if is_prem else low_buckets.setdefault(payout, [])
+        limit = 24 if is_prem else 8
+        if len(target) >= limit:
+            return
+        sig_key = tuple(sorted((h[0], h[1], h[2]) for h in hits))
+        sig_set = seen_sigs_by_payout.setdefault(payout, set())
+        if sig_key in sig_set and len(target) >= 4:
+            return
+        seen_boards.add(bk)
+        sig_set.add(sig_key)
+        target.append(board)
+
+    # 1. Constructively populate small & mid exact unit stops (1..18 units) across ALL 20 paylines & H1-H4 + WILD!
+    prem_cycle = ["H1", "H2", "H3", "H4"]
+    for units in range(1, 19):
+        local_used_lines: set[int] = set()
+        local_used_sigs: set[tuple[int, str, int]] = set()
+        recent: list[str] = []
+        prem_cursor = 0
+        for idx in range(28):
+            prefer_prem = (idx % 5 != 4)  # 80% premium/WILD, 20% royal
+            pref_sym = prem_cycle[prem_cursor % len(prem_cycle)] if prefer_prem else None
+            if prefer_prem:
+                prem_cursor += 1
+            # Encourage WILD-assisted premium hits (~45% of premium screens on base/enhancers, 100% on feature_spin)
+            want_wild = 1 if (need_wild or (prefer_prem and units <= 4 and idx % 2 == 0)) else 0
+            b = build_exact_unit_board(
+                rng,
+                units,
+                prefer_premium=prefer_prem,
+                preferred_symbol=pref_sym,
+                min_wilds=want_wild,
+                max_wilds=3,
+                used_lines=local_used_lines,
+                used_sigs=local_used_sigs,
+                used_boards=seen_boards,
+                recent_symbols=recent,
+            )
+            if b is not None:
+                hits = eval_line_hits(b)
+                for h in hits:
+                    local_used_lines.add(h[0])
+                    local_used_sigs.add((h[0], h[1], h[2]))
+                if len(local_used_lines) >= 18:
+                    local_used_lines.clear()
+                if hits:
+                    recent.append(hits[0][1])
+                add_board(b)
+
+    # 2. Sample 50,000 rich premium-weighted organic boards for mid/large multi-line payouts
+    syms_with_wild = REGULAR_SYMBOLS + ["WILD"]
+    for index in range(50_000):
+        wild_w = 16 if need_wild else (12 if index % 3 == 0 else 7)
+        weights = list(RICH_WEIGHTS) + [wild_w]
+        board = [rng.choices(syms_with_wild, weights=weights, k=3) for _ in range(5)]
+        if index % 2:
+            line = rng.choice(PAYLINES)
+            symbol = rng.choices(HIGHS, weights=PREMIUM_PICK_WEIGHTS, k=1)[0] if rng.random() < 0.72 else rng.choice(LOWS)
+            count = rng.choices((3, 4, 5), weights=(40, 35, 25), k=1)[0]
+            for step, (reel, row) in enumerate(line[:count]):
+                board[reel][row] = "WILD" if (step > 0 and rng.random() < 0.25) else symbol
+            if count < 5:
+                reel, row = line[count]
+                board[reel][row] = pick_rich_symbol(rng, {symbol})
+        if need_wild and count_wilds(board) == 0:
+            cell = rng.randrange(15)
+            board[cell // 3][cell % 3] = "WILD"
+        add_board(board)
+
+    # 3. Round-robin premiums across (H1, H2, H3, H4, WILD), then interleave ~3 premium : 1 royal
+    catalog: dict[int, list[list[list[str]]]] = {}
+    all_payouts = sorted(set(prem_buckets.keys()) | set(low_buckets.keys()))
+    for payout in all_payouts:
+        p_raw = prem_buckets.get(payout, [])
+        by_sym: dict[str, list[list[list[str]]]] = {"H1": [], "H2": [], "H3": [], "H4": [], "WILD": []}
+        for b in p_raw:
+            hits = eval_line_hits(b)
+            lead_prem = next((h[1] for h in hits if h[1] in by_sym), "H1")
+            by_sym[lead_prem].append(b)
+        p_list: list[list[list[str]]] = []
+        sym_order = ["H1", "H2", "H3", "H4", "WILD"]
+        while any(by_sym.values()):
+            for sym in sym_order:
+                if by_sym[sym]:
+                    p_list.append(by_sym[sym].pop(0))
+        l_list = low_buckets.get(payout, [])
+        merged: list[list[list[str]]] = []
+        pi = li = 0
+        while pi < len(p_list) or li < len(l_list):
+            for _ in range(3):
+                if pi < len(p_list):
+                    merged.append(p_list[pi])
+                    pi += 1
+            if li < len(l_list):
+                merged.append(l_list[li])
+                li += 1
+        if merged:
+            catalog[payout] = merged
 
     if not catalog:
         raise ValueError(f"{mode}: could not find valid line-paying presentation boards")
@@ -186,8 +904,8 @@ def diversify_line_outcomes(
     rows: list[tuple[int, int, int]],
     events: list[dict],
 ) -> None:
-    """Add many valid line-pay amounts while preserving each Wild-multiplier group's mean."""
-    if mode in ("feature_spin", "unknown_extreme"):
+    """Add many valid, premium-rich, all-20-payline outcomes while preserving each Wild-multiplier group's mean."""
+    if mode == "unknown_extreme":
         return
 
     source_rows = list(rows)
@@ -203,10 +921,10 @@ def diversify_line_outcomes(
         "bonus_chance": 15.0,
         "super_bonus": 15.0,
         "pirates_chance": 10.0,
-        "feature_spin": 20.0,
+        "feature_spin": 12.0,
         "unknown_extreme": 10.0,
     }
-    target_variants = 12
+    target_variants = 18
     replaced_indices: set[int] = set()
     replacements: list[tuple[int, int, dict]] = []
 
@@ -219,7 +937,7 @@ def diversify_line_outcomes(
             payout = source_rows[index][2]
             screens = catalog.setdefault(payout, [])
             board = source_events[index]["events"][0]["board"]
-            if board not in screens:
+            if not screens:
                 screens.append(board)
         catalog = {payout: boards for payout, boards in catalog.items() if payout > 0}
 
@@ -233,10 +951,10 @@ def diversify_line_outcomes(
         selected = [available[index] for index in selected_indices]
         min_payout, max_payout = available[0], available[-1]
 
-        # Keep a modest share on the extra payout levels. The remaining mass
-        # sits on the closest paytable stops around the original group average.
+        # Spread generous probability mass across varied paytable stops while
+        # preserving exact group weight and exact group return!
         seed_weight = 0
-        for fraction in (0.05, 0.025, 0.0125, 0.00625, 0.003125, 0.0015625):
+        for fraction in (0.30, 0.22, 0.15, 0.10, 0.05, 0.025, 0.0125, 0.00625, 0.003125, 0.0015625):
             candidate = max(1, int(original_weight * fraction / count))
             remainder_weight = original_weight - candidate * count
             remainder_return = original_return - candidate * sum(selected)
@@ -267,10 +985,11 @@ def diversify_line_outcomes(
                 continue
             screens = catalog.get(payout) or []
             if not screens:
-                # Original line boards are always valid catalog fallbacks.
                 source = next(index for index in indices if source_rows[index][2] == payout)
                 screens = [source_events[source]["events"][0]["board"]]
-            screen_count = min(4, len(screens))
+            # Give heavily weighted payout stops up to 16 distinct screens, others up to 8
+            max_screens = 16 if weight >= original_weight * 0.08 else 8
+            screen_count = min(max_screens, len(screens))
             screen_base_weight, screen_extra_weight = divmod(weight, screen_count)
             cursor_key = (mode, cost, multiplier, payout)
             cursor = LINE_VARIANT_CURSOR.get(cursor_key, 0)
@@ -279,7 +998,7 @@ def diversify_line_outcomes(
                 screen_weight = screen_base_weight + (1 if screen_index < screen_extra_weight else 0)
                 if screen_weight <= 0:
                     continue
-                board = screens[(cursor + screen_index) % len(screens)]
+                board = copy.deepcopy(screens[(cursor + screen_index) % len(screens)])
                 event = {
                     **source_event,
                     "board": board,
@@ -412,29 +1131,10 @@ def cap_unknown_extreme_ten_k_frequency(
     raise ValueError("unknown_extreme: cannot meet the 10,000x frequency limit within the six-scatter payout rows")
 
 
-def prepare_low_payout_bonus_frames(event: dict) -> None:
-    """Create a sparse, paytable-valid feature sequence for a deliberately mid-tier book row."""
-    dead_board = [[symbol, symbol, symbol] for symbol in LOWS]
-    single_line_board = [
-        ["L1", "L2", "L3"],
-        ["L1", "L4", "L5"],
-        ["L1", "L2", "L4"],
-        ["L2", "L3", "L5"],
-        ["L3", "L4", "L5"],
-    ]
-    if not math.isclose(line_total(dead_board, 1.0, 1.0), 0, abs_tol=1e-9):
-        raise ValueError("mid-tier bonus template unexpectedly has a winning line")
-    if not math.isclose(line_total(single_line_board, 1.0, 1.0), 0.2, abs_tol=1e-9):
-        raise ValueError("mid-tier bonus template must contain exactly one minimum line win")
-    frames = event.get("bonusSpinFrames") or []
-    for index, frame in enumerate(frames):
-        frame["board"] = copy.deepcopy(single_line_board if index == 0 else dead_board)
-        frame["retriggerSpins"] = 0
-    surge = event.get("wildSurge")
-    if surge:
-        surge["wildCount"] = 0
-        surge["linesAwarded"] = 0
-        surge["frame"]["board"] = copy.deepcopy(dead_board)
+def prepare_low_payout_bonus_frames(event: dict, target_x: float | None = None) -> None:
+    """Rebuild a mid-tier bonus row with a fresh, premium-rich, zero-repetition sequence."""
+    goal = target_x if target_x is not None else float(event.get("payoutX") or 10.0)
+    rebuild_bonus_event_for_target(event, goal)
 
 
 def apply_cost_recovery_target(
@@ -453,7 +1153,7 @@ def apply_cost_recovery_target(
     if remaining <= 0:
         return
 
-    target_specs: list[tuple[int, list[list[str]] | None, list[int], int]] = []
+    target_specs: list[tuple[int, list[list[list[str]]] | None, list[int], int]] = []
     if mode == "unknown_bonus":
         sources = [i for i, (_, weight, payout) in enumerate(rows)
                    if weight and payout < cost_units
@@ -490,7 +1190,7 @@ def apply_cost_recovery_target(
                 if take <= 0:
                     continue
                 payout = min(valid, key=lambda value: abs(payout_to_x(value) - goal))
-                target_specs.append((payout, catalog[payout][0], group, take))
+                target_specs.append((payout, catalog[payout], group, take))
                 left -= take
                 remaining_caps[group_index] -= take
                 if not left:
@@ -502,26 +1202,37 @@ def apply_cost_recovery_target(
 
     additions = []
     needed_return = 0
-    for target_payout, target_board, sources, target_weight_slice in target_specs:
+    for target_payout, target_boards, sources, target_weight_slice in target_specs:
         slice_remaining = target_weight_slice
         source_order = sorted(sources, key=lambda i: rows[i][2])
+        board_cursor = 0
         for index in source_order:
             sim_id, weight, payout = rows[index]
             amount = min(weight, slice_remaining)
             if amount <= 0:
                 continue
-            event = copy.deepcopy(events[index]["events"][0])
-            if mode == "unknown_bonus":
-                event["payoutX"] = target_payout / 100.0
-            else:
-                event["board"] = target_board
-                event["result"] = "line_win"
-                event["payoutX"] = target_payout / 100.0
             rows[index] = (sim_id, weight - amount, payout)
-            additions.append((amount, target_payout, event))
             needed_return += amount * (target_payout - payout)
             slice_remaining -= amount
             remaining -= amount
+            if mode == "unknown_bonus":
+                event = copy.deepcopy(events[index]["events"][0])
+                event["payoutX"] = target_payout / 100.0
+                additions.append((amount, target_payout, event))
+            else:
+                boards = target_boards or []
+                n_screens = min(6, len(boards)) if boards else 1
+                base_w, extra_w = divmod(amount, n_screens)
+                for s_idx in range(n_screens):
+                    sw = base_w + (1 if s_idx < extra_w else 0)
+                    if sw <= 0:
+                        continue
+                    event = copy.deepcopy(events[index]["events"][0])
+                    event["board"] = copy.deepcopy(boards[(board_cursor + s_idx) % len(boards)])
+                    event["result"] = "line_win"
+                    event["payoutX"] = target_payout / 100.0
+                    additions.append((sw, target_payout, event))
+                board_cursor += n_screens
             if not slice_remaining:
                 break
         if slice_remaining:
@@ -565,8 +1276,7 @@ def apply_cost_recovery_target(
             or (index < len(previous_payouts) and previous_payouts[index] == payout)
         ):
             continue
-        prepare_low_payout_bonus_frames(event)
-        visible = calibrate_bonus_frame_multipliers(event, payout / 100.0)
+        visible = rebuild_bonus_event_for_target(event, payout / 100.0)
         adjusted = x_to_payout(visible)
         sim_id, weight, _ = rows[index]
         rows[index] = (sim_id, weight, adjusted)
@@ -595,8 +1305,7 @@ def smooth_unknown_bonus_payout_bands(
         if amount <= 0:
             continue
         variant = copy.deepcopy(events[index]["events"][0])
-        prepare_low_payout_bonus_frames(variant)
-        visible = calibrate_bonus_frame_multipliers(variant, 900.0)
+        visible = rebuild_bonus_event_for_target(variant, 900.0)
         variant_payout = x_to_payout(visible)
         variant["payoutX"] = variant_payout / 100.0
         rows[index] = (sim_id, weight - amount, payout)
@@ -629,8 +1338,7 @@ def smooth_unknown_bonus_payout_bands(
             continue
         amount = min(weight, math.ceil(remaining / difference))
         variant = copy.deepcopy(events[index]["events"][0])
-        prepare_low_payout_bonus_frames(variant)
-        visible = calibrate_bonus_frame_multipliers(variant, 240.0)
+        visible = rebuild_bonus_event_for_target(variant, 240.0)
         variant_payout = x_to_payout(visible)
         if variant_payout >= x_to_payout(250):
             continue
@@ -900,15 +1608,17 @@ def calibrate_bonus_frame_multipliers(event: dict, booked_payout_x: float) -> fl
     return total_units * 0.2
 
 
-def nonwinning_board(mode: str, cost: float, multiplier: float) -> list[list[str]]:
-    """Find a dead grid; feature-spin outcomes still contain their guaranteed Wild."""
-    for _ in range(2_000):
-        board = make_empty_board()
-        if mode == "feature_spin":
-            board[2][1] = "WILD"
-        if line_total(board, cost, multiplier) == 0:
-            return board
-    raise ValueError(f"{mode}: could not construct a non-winning board")
+def nonwinning_board(mode: str, cost: float, multiplier: float, rng: random.Random = RNG, seen_boards: set[tuple] | None = None) -> list[list[str]]:
+    """Construct a visually rich dead grid mixing premiums & royals; feature_spin keeps its Wild."""
+    board = make_diverse_dead_board(
+        rng,
+        mode=mode,
+        allow_scatters=False,
+        seen_boards=seen_boards,
+    )
+    if line_total(board, cost, multiplier) != 0:
+        raise ValueError(f"{mode}: constructed non-winning board unexpectedly paid")
+    return board
 
 
 def board_for_outcome(mode: str, payout_x: float, max_win: int, bonus_tier: str | None = None) -> dict:
@@ -924,7 +1634,7 @@ def board_for_outcome(mode: str, payout_x: float, max_win: int, bonus_tier: str 
 
     if mode == "unknown_bonus":
         # Six scatters unlock the 50,000x Ethereal cap; five-scatter outcomes
-        # settle naturally at up to 24,988x on the published paylines.
+        # settle naturally at up to 24,988x–25,000x on the published paylines.
         result = "max_hunt" if payout_x >= 50_000 else "bonus_win"
         if bonus_tier == "ethereal" or (bonus_tier is None and payout_x >= 50_000):
             scatter_count, bonus_type, spins, wild_mult = 6, "ethereal", 10, 10
@@ -958,7 +1668,7 @@ def board_for_outcome(mode: str, payout_x: float, max_win: int, bonus_tier: str 
     elif mode == "unknown_extreme" and bonus_tier == "none":
         result = "no_win" if payout_x <= 0 else "line_win"
         if payout_x > 0:
-            force_line_win(board, RNG.choice(HIGHS + LOWS), 3)
+            force_line_win(board, RNG.choices(HIGHS, weights=PREMIUM_PICK_WEIGHTS, k=1)[0], 3, add_wild=RNG.random() < 0.4)
     elif mode in ("base", "bonus_chance", "super_bonus", "pirates_chance") and bonus_tier is not None:
         scatter_by_tier = {"curse": 3, "ghost": 4, "legend": 5}
         if bonus_tier in scatter_by_tier:
@@ -975,36 +1685,31 @@ def board_for_outcome(mode: str, payout_x: float, max_win: int, bonus_tier: str 
             result = "no_win" if payout_x <= 0 else "line_win"
     elif payout_x <= 0:
         result = "no_win"
-        # Keep dead boards mostly clean of scatters/wilds
-        for c in range(5):
-            for r in range(3):
-                if board[c][r] in ("SCATTER", "WILD"):
-                    board[c][r] = RNG.choice(LOWS)
+        board = make_diverse_dead_board(RNG, mode=mode)
     elif payout_x < 1:
         result = "small_win"
-        force_line_win(board, RNG.choice(LOWS), 3)
+        sym = RNG.choices(HIGHS, weights=PREMIUM_PICK_WEIGHTS, k=1)[0] if RNG.random() < 0.72 else RNG.choice(LOWS)
+        force_line_win(board, sym, 3, add_wild=RNG.random() < 0.35)
     elif payout_x < 5:
         result = "line_win"
-        force_line_win(board, RNG.choice(HIGHS + LOWS), 3)
+        sym = RNG.choices(HIGHS, weights=PREMIUM_PICK_WEIGHTS, k=1)[0] if RNG.random() < 0.75 else RNG.choice(LOWS)
+        force_line_win(board, sym, 3, add_wild=RNG.random() < 0.45)
         if RNG.random() < 0.25:
-            board[2][RNG.randrange(3)] = "WILD"
+            board[RNG.choice((1, 2, 3))][RNG.randrange(3)] = "WILD"
             wild_mult = 2
     elif payout_x < 20:
         result = "nice_win"
-        force_line_win(board, RNG.choice(HIGHS), 4)
-        board[2][1] = "WILD"
+        force_line_win(board, RNG.choices(HIGHS, weights=PREMIUM_PICK_WEIGHTS, k=1)[0], 4, add_wild=True)
         wild_mult = 2
     elif payout_x < 40:
         result = "solid_win"
-        force_line_win(board, RNG.choice(HIGHS[:2]), 5)
-        board[2][1] = "WILD"
+        force_line_win(board, RNG.choices(HIGHS, weights=PREMIUM_PICK_WEIGHTS, k=1)[0], 5, add_wild=True)
         wild_mult = 3
     elif payout_x < max_win * 0.2:
         # Feature / bonus territory
         result = "bonus_win"
         if mode == "feature_spin":
-            board[2][1] = "WILD"
-            force_line_win(board, "H1", 4)
+            force_line_win(board, RNG.choices(HIGHS, weights=PREMIUM_PICK_WEIGHTS, k=1)[0], 4, add_wild=True)
             wild_mult = 5
         elif mode.startswith("unknown"):
             scatter_count = 5 if payout_x >= 200 else 3
@@ -1034,7 +1739,9 @@ def board_for_outcome(mode: str, payout_x: float, max_win: int, bonus_tier: str 
     # Feature Spin always shows at least one Wild. Choose an unoccupied cell so
     # a booked Scatter and its already-decided trigger count are never changed.
     if mode == "feature_spin" and not any("WILD" in col for col in board):
-        for col_idx in (2, 1, 3, 0, 4):
+        cols = [0, 1, 2, 3, 4]
+        RNG.shuffle(cols)
+        for col_idx in cols:
             row_idx = next((r for r, symbol in enumerate(board[col_idx]) if symbol != "SCATTER"), None)
             if row_idx is not None:
                 board[col_idx][row_idx] = "WILD"
@@ -1055,91 +1762,687 @@ def board_for_outcome(mode: str, payout_x: float, max_win: int, bonus_tier: str 
     }
 
 
-def make_bonus_spin_frames(bonus_type: str, initial_spins: int, mode: str = "base") -> list[dict]:
-    """Precalculate the visible bonus sequence so live play and replay agree.
+BONUS_PACING_ARCS = (
+    "early_fireworks",
+    "rising_crescendo",
+    "rollercoaster",
+    "mid_surge",
+    "steady_plunder",
+    "late_heist",
+)
 
-    Round payout remains the authoritative book payout. These snapshots carry
-    only the boards, multipliers and retriggers needed to render the feature.
-    """
-    current_multiplier = 10 if bonus_type == "ethereal" else 2
-    total_spins = initial_spins
-    frames: list[dict] = []
-    while len(frames) < total_spins:
-        if total_spins > 200:
-            raise ValueError(f"{bonus_type}: retriggers produced an unsafe bonus length")
-        board = make_empty_board(FRAME_RNG)
 
-        # Set the feature's visible Wild pattern before placing retrigger Scatters.
-        if bonus_type == "ghost":
-            board[1][1] = "WILD"
-            if FRAME_RNG.random() < 0.5:
-                board[3][FRAME_RNG.randrange(3)] = "WILD"
-            current_multiplier = min(current_multiplier + 1, 20)
-        elif bonus_type == "legend":
-            if mode in {"unknown_bonus", "super_bonus", "pirates_chance"}:
-                if FRAME_RNG.random() < 0.25:
-                    col = FRAME_RNG.randrange(5)
-                    board[col][FRAME_RNG.randrange(3)] = "WILD"
-            else:
-                for col in (1, 2, 3):
-                    board[col][FRAME_RNG.randrange(3)] = "WILD"
-            current_multiplier = min(current_multiplier + 2, 50)
-        elif bonus_type == "ethereal":
-            for col in (1, 2, 3):
-                if FRAME_RNG.random() < 0.65:
-                    row = FRAME_RNG.randrange(3)
-                    board[col][row] = "WILD"
-            if FRAME_RNG.random() < 0.35:
-                row = FRAME_RNG.randrange(3)
-                board[4][row] = "WILD"
-            current_multiplier = min(current_multiplier + 5, 100)
-            # Ensure full 5-wild lines are NEVER awarded on free spin frames (reserved strictly for Wild Surge)
-            for line in PAYLINES:
-                if all(board[c][r] == "WILD" for c, r in line):
-                    board[0][line[0][1]] = "H1"
-        else:
-            # Curse of the High Seas: a steady 2x → 5x climb, then hold.
-            current_multiplier = min(2 + len(frames), 5)
-            if FRAME_RNG.random() < 0.4:
-                col = FRAME_RNG.randrange(5)
-                row = FRAME_RNG.randrange(3)
-                board[col][row] = "WILD"
+def _snap_ladder(value: float, min_val: int, max_val: int) -> int:
+    v = max(min_val, min(max_val, int(round(value))))
+    if v <= 10:
+        return v
+    snapped = max(20, (v // 10) * 10)
+    if snapped < min_val:
+        snapped = ((min_val + 9) // 10) * 10
+    return min(max_val, snapped)
 
-        # Keep retriggers part of the precomputed feature. Scatters occupy only
-        # non-Wild cells, preserving the feature's guaranteed Wild placement.
-        retrigger_spins = 0
-        retrigger_roll = FRAME_RNG.random()
-        # Fewer retriggers keep the bonus moving toward its new Wild Surge finale.
-        scatter_target = 3 if retrigger_roll < 0.02 else 2 if retrigger_roll < 0.10 else 0
-        if scatter_target:
-            available = [(col, row) for col in range(5) for row in (1, 2) if board[col][row] != "WILD"]
-            FRAME_RNG.shuffle(available)
-            for col, row in available[:scatter_target]:
-                board[col][row] = "SCATTER"
-            retrigger_spins = 5 if scatter_target >= 3 else 3
-            total_spins += retrigger_spins
 
-        # Guarantee a visible paying connection in each frame, as the live
-        # bonus UI expects to animate line hits while the booked total counts up.
-        if line_total(board, 1.0, current_multiplier) <= 0 and mode not in {
-            "unknown_bonus", "super_bonus", "pirates_chance"
-        }:
-            for line in PAYLINES:
-                points = line[:3]
-                if any(board[col][row] == "SCATTER" for col, row in points):
+def _make_rich_wild_surge_board(rng: random.Random, lines_awarded: int) -> list[list[str]]:
+    """Build a visually lush Wild Surge finale board with `lines_awarded` full WILD rows."""
+    if lines_awarded <= 0:
+        return make_diverse_dead_board(rng)
+    board = make_empty_board(rng)
+    surge_rows = [0, 1, 2]
+    rng.shuffle(surge_rows)
+    wild_rows = set(surge_rows[:lines_awarded])
+    for row in wild_rows:
+        for reel in range(5):
+            board[reel][row] = "WILD"
+    # On remaining rows, mix premiums & royals cleanly so diagonal/V connections look exciting
+    if lines_awarded < 3:
+        for reel in range(5):
+            for row in range(3):
+                if row not in wild_rows:
+                    board[reel][row] = pick_rich_symbol(rng)
+    return board
+
+
+def _solve_exact_units(
+    rem_units: int,
+    win_indices: list[int],
+    multipliers: list[int],
+    arc_weights: list[float],
+    max_u_per_spin: int,
+    rng: random.Random,
+) -> dict[int, int] | None:
+    """Solve exact integer units u[i] >= 1 for i in win_indices such that sum(u[i] * M[i]) == rem_units."""
+    if not win_indices or rem_units <= 0:
+        return None
+    active_m = [multipliers[i] for i in win_indices]
+    min_sum = sum(active_m)
+    if min_sum > rem_units:
+        return None
+    g = 0
+    for m in active_m:
+        g = math.gcd(g, m)
+    if g <= 0 or rem_units % g != 0:
+        return None
+
+    # Initialize proportional to pacing arc weights
+    u: dict[int, int] = {i: 1 for i in win_indices}
+    left = rem_units - min_sum
+    w_sum = sum(arc_weights) or 1.0
+    for i, w in zip(win_indices, arc_weights):
+        m = multipliers[i]
+        add = int((left * (w / w_sum)) // m)
+        cap_add = max(0, max_u_per_spin - u[i])
+        u[i] += min(add, cap_add)
+
+    # Phase 1: Greedy single-spin adjustments
+    for _ in range(2_000):
+        delta = rem_units - sum(u[i] * multipliers[i] for i in win_indices)
+        if delta == 0:
+            return u
+        best_move = None
+        for i in win_indices:
+            m = multipliers[i]
+            if delta > 0 and u[i] < max_u_per_spin:
+                step = min(max_u_per_spin - u[i], max(1, delta // m)) if delta >= m else 1
+                new_d = abs(delta - step * m)
+                if new_d < abs(delta):
+                    cand = (new_d, -step * m, i, step)
+                    if best_move is None or cand < best_move:
+                        best_move = cand
+            elif delta < 0 and u[i] > 1:
+                step = min(u[i] - 1, max(1, (-delta) // m)) if (-delta) >= m else 1
+                new_d = abs(delta + step * m)
+                if new_d < abs(delta):
+                    cand = (new_d, -step * m, i, -step)
+                    if best_move is None or cand < best_move:
+                        best_move = cand
+        if best_move is None:
+            break
+        _, _, idx, step = best_move
+        u[idx] += step
+
+    # Phase 2: Exact pair-shift adjustments (M[j] - M[i]) to close any residual multiple of g
+    for _ in range(1_500):
+        delta = rem_units - sum(u[i] * multipliers[i] for i in win_indices)
+        if delta == 0:
+            return u
+        # Try single-spin +1/-1 or pair-shift (+1 on j, -1 on i)
+        best_pair = None
+        for a in win_indices:
+            for b in win_indices:
+                if a == b:
                     continue
-                for col, row in points:
-                    if board[col][row] != "WILD":
-                        board[col][row] = "H1"
-                if line_total(board, 1.0, current_multiplier) > 0:
+                diff = multipliers[b] - multipliers[a]
+                if diff == 0:
+                    continue
+                if delta > 0 and diff > 0 and u[b] < max_u_per_spin and u[a] > 1:
+                    new_d = abs(delta - diff)
+                    if new_d < abs(delta) or (diff == g and abs(delta) < max(active_m)):
+                        cand = (new_d, diff, a, b, -1, 1)
+                        if best_pair is None or cand < best_pair:
+                            best_pair = cand
+                elif delta < 0 and diff > 0 and u[a] < max_u_per_spin and u[b] > 1:
+                    new_d = abs(delta + diff)
+                    if new_d < abs(delta) or (diff == g and abs(delta) < max(active_m)):
+                        cand = (new_d, diff, a, b, 1, -1)
+                        if best_pair is None or cand < best_pair:
+                            best_pair = cand
+        if best_pair is None:
+            # Allow bumping a lower-multiplier spin up by 1 and higher down by 1 even if temporarily overshooting
+            moved = False
+            pairs = [
+                (a, b) for a in win_indices for b in win_indices
+                if a != b and multipliers[b] - multipliers[a] == g
+            ]
+            rng.shuffle(pairs)
+            for a, b in pairs:
+                if delta > 0 and u[b] < max_u_per_spin and u[a] > 1:
+                    u[b] += 1
+                    u[a] -= 1
+                    moved = True
                     break
+                if delta < 0 and u[a] < max_u_per_spin and u[b] > 1:
+                    u[a] += 1
+                    u[b] -= 1
+                    moved = True
+                    break
+            if not moved:
+                # If a spin hit u==1, trade one higher-M unit into smaller-M spins to refill headroom
+                for hi in reversed(win_indices):
+                    if u[hi] > 2:
+                        lo = win_indices[0]
+                        if multipliers[lo] < multipliers[hi]:
+                            ratio = multipliers[hi] // multipliers[lo]
+                            if u[lo] + ratio <= max_u_per_spin:
+                                u[hi] -= 1
+                                u[lo] += ratio
+                                moved = True
+                                break
+                if not moved:
+                    break
+        else:
+            _, _, a, b, da, db = best_pair
+            u[a] += da
+            u[b] += db
 
-        frames.append({
-            "board": board,
-            "multiplier": current_multiplier,
-            "retriggerSpins": retrigger_spins,
-        })
+    delta = rem_units - sum(u[i] * multipliers[i] for i in win_indices)
+    return u if delta == 0 else None
 
+
+def _reconcile_frame_wilds(
+    frames: list[dict],
+    u_by_spin: list[int],
+    target_min_wilds: int,
+    target_max_wilds: int,
+    forbid_5wild: bool,
+    rng: random.Random,
+) -> int:
+    """Safely adjust non-winning cells so total WILD count falls strictly in [target_min_wilds, target_max_wilds] without changing any spin's payout."""
+    total_w = sum(count_wilds(f["board"]) for f in frames)
+    if target_min_wilds <= total_w <= target_max_wilds:
+        return total_w
+
+    # Need to ADD wilds without changing any frame's board_units
+    if total_w < target_min_wilds:
+        spin_order = list(range(len(frames)))
+        rng.shuffle(spin_order)
+        # Prefer adding on reel 4, then reel 3, then reel 2 on cells that keep board_units identical
+        for col in (4, 3, 2, 1, 0):
+            for idx in spin_order:
+                if total_w >= target_min_wilds:
+                    break
+                board = frames[idx]["board"]
+                want_u = u_by_spin[idx]
+                rows = [0, 1, 2]
+                rng.shuffle(rows)
+                for r in rows:
+                    if total_w >= target_min_wilds:
+                        break
+                    prev = board[col][r]
+                    if prev in ("WILD", "SCATTER"):
+                        continue
+                    board[col][r] = "WILD"
+                    if board_units(board) == want_u and not (forbid_5wild and has_five_wild_line(board)):
+                        total_w += 1
+                    else:
+                        board[col][r] = prev
+
+    # Need to REMOVE wilds without changing any frame's board_units
+    if total_w > target_max_wilds:
+        spin_order = list(range(len(frames)))
+        rng.shuffle(spin_order)
+        for idx in spin_order:
+            if total_w <= target_max_wilds:
+                break
+            board = frames[idx]["board"]
+            want_u = u_by_spin[idx]
+            wild_cells = [(c, r) for c in range(5) for r in range(3) if board[c][r] == "WILD"]
+            rng.shuffle(wild_cells)
+            for c, r in wild_cells:
+                if total_w <= target_max_wilds:
+                    break
+                candidates = list(REGULAR_SYMBOLS)
+                rng.shuffle(candidates)
+                for sym in candidates:
+                    board[c][r] = sym
+                    if board_units(board) == want_u:
+                        total_w -= 1
+                        break
+                else:
+                    board[c][r] = "WILD"
+
+    return total_w
+
+
+def make_rich_bonus_sequence(
+    mode: str,
+    bonus_type: str,
+    scatter_count: int,
+    initial_spins: int,
+    target_x: float,
+    rng: random.Random = FRAME_RNG,
+    *,
+    arc_index: int | None = None,
+) -> tuple[list[dict], dict, float]:
+    """Build a premium-rich, zero-repetition bonus round hitting target_x exactly on selectable multiplier stops."""
+    minimum_start = (
+        3 if mode == "super_bonus" and scatter_count == 4
+        else BONUS_START_MIN_BY_SCATTERS.get(scatter_count, 1)
+    )
+    cap = 50_000 if scatter_count == 6 else 25_000
+    floor = bonus_payout_floor(mode, scatter_count)
+    floor_units = int(math.ceil(floor / 0.2 - 1e-8))
+    cap_units = int(math.floor(cap / 0.2 + 1e-8))
+    raw_target = min(cap_units, max(floor_units, int(round(target_x / 0.2))))
+
+    gcd_step = 10 if minimum_start >= 10 else 1
+    if gcd_step == 10:
+        lo10 = ((floor_units + 9) // 10) * 10
+        hi10 = (cap_units // 10) * 10
+        target_units = min(hi10, max(lo10, int(round(raw_target / 10)) * 10))
+    else:
+        target_units = raw_target
+
+    wilds_per_line = (
+        5 if bonus_type == "legend" and mode in {"unknown_bonus", "super_bonus", "pirates_chance"}
+        else WILD_SURGE_WILDS_PER_LINE[bonus_type]
+    )
+    forbid_5wild = (bonus_type == "ethereal" or scatter_count == 6)
+
+    for attempt in range(32):
+        arc = BONUS_PACING_ARCS[(arc_index + attempt) % len(BONUS_PACING_ARCS)] if arc_index is not None else rng.choice(BONUS_PACING_ARCS)
+
+        # Optional retrigger (+3 spins for 2 scatters, +5 spins for 3 scatters) when budget allows
+        extra_spins = 0
+        retrigger_spin = -1
+        retrigger_scatters_cnt = 0
+        if attempt < 10 and target_units >= minimum_start * 28 and rng.random() < 0.14:
+            if rng.random() < 0.25:
+                retrigger_scatters_cnt, extra_spins = 3, 5
+            else:
+                retrigger_scatters_cnt, extra_spins = 2, 3
+            retrigger_spin = rng.randrange(1, max(2, initial_spins - 1))
+        total_spins = initial_spins + extra_spins
+
+        # Choose planned Wild Surge rows (0..3) compatible with both target_units and Wild collection capacity
+        max_collectable_rows = min(WILD_SURGE_MAX_LINES, (total_spins * 4) // wilds_per_line)
+        if attempt >= 16:
+            planned_surge_rows = 0
+        elif bonus_type == "curse":
+            if target_units >= 320 and max_collectable_rows >= 2 and rng.random() < 0.25:
+                planned_surge_rows = 2
+            elif target_units >= 120 and max_collectable_rows >= 1 and rng.random() < 0.55:
+                planned_surge_rows = 1
+            else:
+                planned_surge_rows = 0
+        elif bonus_type == "ghost":
+            if target_units >= 2_800 and max_collectable_rows >= 2 and rng.random() < 0.28:
+                planned_surge_rows = 2
+            elif target_units >= 1_200 and max_collectable_rows >= 1 and rng.random() < 0.52:
+                planned_surge_rows = 1
+            else:
+                planned_surge_rows = 0
+        elif bonus_type == "legend":
+            if target_units >= 60_000 and max_collectable_rows >= 3 and rng.random() < 0.25:
+                planned_surge_rows = 3
+            elif target_units >= 10_000 and max_collectable_rows >= 2 and rng.random() < 0.40:
+                planned_surge_rows = 2
+            elif target_units >= 3_000 and max_collectable_rows >= 1 and rng.random() < 0.65:
+                planned_surge_rows = 1
+            else:
+                planned_surge_rows = 0
+        else:  # ethereal (6-scatter, >= 8,000x)
+            if target_units >= 110_000 and max_collectable_rows >= 3 and rng.random() < 0.30:
+                planned_surge_rows = 3
+            elif target_units >= 50_000 and max_collectable_rows >= 2 and rng.random() < 0.45:
+                planned_surge_rows = 2
+            elif max_collectable_rows >= 1 and rng.random() < 0.70:
+                planned_surge_rows = 1
+            else:
+                planned_surge_rows = 0
+
+        # Decide number of winning spins & indices shaped by pacing arc
+        max_possible_wins = max(1, min(total_spins - 2 if total_spins >= 6 else total_spins, target_units // minimum_start))
+        if max_possible_wins <= 4:
+            num_wins = max_possible_wins
+        else:
+            lo_w = max(5, int(round(total_spins * 0.56)))
+            hi_w = min(max_possible_wins, max(lo_w, int(round(total_spins * 0.80))))
+            num_wins = rng.randint(lo_w, hi_w) if lo_w <= hi_w else max_possible_wins
+
+        # Build arc priority weights across all spin positions 0..total_spins-1
+        pos_weights: list[float] = []
+        for idx in range(total_spins):
+            t = idx / max(1, total_spins - 1)
+            if arc == "early_fireworks":
+                w = 2.6 - 1.5 * t
+            elif arc == "rising_crescendo":
+                w = 0.7 + 2.4 * (t ** 1.4)
+            elif arc == "rollercoaster":
+                w = 2.1 if idx % 2 == 0 else 0.75
+            elif arc == "mid_surge":
+                w = 0.8 + 2.2 * math.exp(-((t - 0.52) ** 2) / 0.08)
+            elif arc == "late_heist":
+                w = 0.65 + (2.9 if t >= 0.65 else 0.4 * t)
+            else:  # steady_plunder
+                w = 1.2 + 0.6 * t
+            pos_weights.append(w * rng.uniform(0.82, 1.22))
+
+        # Select win_indices: always ensure early index (for low-M exact reachability) + arc-favored indices
+        pool_idxs = list(range(total_spins))
+        chosen_wins: set[int] = {0} if num_wins >= 2 else set()
+        if num_wins >= 3 and arc in ("rising_crescendo", "late_heist"):
+            chosen_wins.add(total_spins - 1)
+        if num_wins >= 3 and arc == "early_fireworks":
+            chosen_wins.add(1)
+        while len(chosen_wins) < num_wins:
+            rem_pool = [i for i in pool_idxs if i not in chosen_wins]
+            rem_w = [pos_weights[i] for i in rem_pool]
+            pick = rng.choices(rem_pool, weights=rem_w, k=1)[0]
+            chosen_wins.add(pick)
+        win_indices = sorted(chosen_wins)
+        arc_win_weights = [pos_weights[i] for i in win_indices]
+
+        # Target realistic base-unit scale per winning spin
+        avg_u_map = {"curse": 3.4, "ghost": 4.2, "legend": 8.0, "ethereal": 12.0}
+        avg_u = avg_u_map.get(bonus_type, 4.0) * rng.uniform(0.75, 1.35)
+        max_u_per_spin = 24 if bonus_type in ("curse", "ghost") else 52
+        est_surge_u = {0: 0, 1: 22, 2: 75, 3: 240}[planned_surge_rows]
+
+        # Build selectable monotonic multiplier progression M[0..total_spins-1]
+        est_avg_m = target_units / max(1.0, num_wins * avg_u + est_surge_u)
+        if minimum_start == 1 and target_units < 70:
+            start_m = 1
+            end_m = _snap_ladder(max(1.0, min(6.0, est_avg_m * 1.5)), 1, 8)
+        elif minimum_start == 1:
+            start_m = _snap_ladder(max(1.0, min(est_avg_m * 0.55, 10.0)), 1, 10)
+            end_m = _snap_ladder(max(start_m, est_avg_m * 1.65), start_m, min(cap, 80))
+        elif minimum_start == 3:
+            start_m = 3 if target_units < 400 else _snap_ladder(max(3.0, est_avg_m * 0.55), 3, 20)
+            end_m = _snap_ladder(max(start_m + 1, est_avg_m * 1.6), start_m, min(cap, 100))
+        else:
+            # 4-scatter (min 10), 5-scatter (min 20), 6-scatter (min 50)
+            low_frac = 0.14 if (bonus_type == "ethereal" and target_units <= 55_000) else 0.35
+            start_m = _snap_ladder(max(float(minimum_start), est_avg_m * rng.uniform(low_frac, 0.65)), minimum_start, cap)
+            end_m = _snap_ladder(max(float(start_m), est_avg_m * rng.uniform(1.35, 2.05)), start_m, cap)
+
+        # Keep early rung modest enough for exact Bezout adjustment without blowing up units
+        if gcd_step == 10 and start_m > minimum_start and target_units < start_m * 60:
+            start_m = minimum_start
+
+        multipliers: list[int] = []
+        prev_m = start_m
+        for idx in range(total_spins):
+            t = idx / max(1, total_spins - 1)
+            if arc == "early_fireworks":
+                frac = min(1.0, t * 1.5)
+            elif arc == "late_heist":
+                frac = t ** 1.8
+            elif arc == "mid_surge":
+                frac = min(1.0, max(0.0, (t - 0.15) * 1.3))
+            else:
+                frac = t
+            val = start_m + (end_m - start_m) * frac
+            m_val = max(prev_m, _snap_ladder(val, minimum_start, cap))
+            multipliers.append(m_val)
+            prev_m = m_val
+
+        # Ensure gcd of active multipliers divides target_units!
+        active_gcd = 0
+        for i in win_indices:
+            active_gcd = math.gcd(active_gcd, multipliers[i])
+        if active_gcd > gcd_step and target_units % active_gcd != 0:
+            if gcd_step == 1:
+                # Set spin 0 to minimum_start (1 or 3); if 3, ensure at least one 4
+                multipliers[0] = minimum_start
+                if minimum_start == 3 and len(win_indices) >= 2:
+                    k_idx = win_indices[1]
+                    if all(multipliers[i] % 3 == 0 for i in win_indices):
+                        for j in range(k_idx, total_spins):
+                            multipliers[j] = max(multipliers[j], 4)
+            else:
+                # Raise a suffix starting at win_indices[1] (or last) by +10 so gcd(m, m+10) == 10!
+                if len(win_indices) >= 2:
+                    split_at = win_indices[len(win_indices) // 2]
+                    base_val = multipliers[split_at]
+                    bump_to = min(cap, base_val + 10)
+                    for j in range(split_at, total_spins):
+                        multipliers[j] = max(multipliers[j], bump_to)
+                        if multipliers[j] == base_val:
+                            multipliers[j] = bump_to
+
+        # Build Wild Surge board FIRST so we know its exact units
+        surge_board: list[list[str]] | None = None
+        surge_units = 0
+        if planned_surge_rows > 0:
+            for _ in range(12):
+                cand_surge = _make_rich_wild_surge_board(rng, planned_surge_rows)
+                su = board_units(cand_surge)
+                rem_check = target_units - su * multipliers[-1]
+                if rem_check >= sum(multipliers[i] for i in win_indices) * 2 and su * multipliers[-1] <= target_units * 0.58:
+                    surge_board = cand_surge
+                    surge_units = su
+                    break
+            if surge_board is None:
+                # Try reducing planned_surge_rows to 1, else 0
+                if planned_surge_rows > 1:
+                    cand_surge = _make_rich_wild_surge_board(rng, 1)
+                    su = board_units(cand_surge)
+                    rem_check = target_units - su * multipliers[-1]
+                    if rem_check >= sum(multipliers[i] for i in win_indices) * 2 and su * multipliers[-1] <= target_units * 0.58:
+                        planned_surge_rows = 1
+                        surge_board = cand_surge
+                        surge_units = su
+                    else:
+                        planned_surge_rows = 0
+                else:
+                    planned_surge_rows = 0
+
+        rem_units = target_units - surge_units * multipliers[-1]
+        if rem_units < sum(multipliers[i] for i in win_indices):
+            # Lower multipliers gently toward minimum_start, preserving a gentle rise when budget allows
+            multipliers = [minimum_start] * total_spins
+            step_bump = 10 if gcd_step == 10 else 1
+            if len(win_indices) >= 2:
+                half_idx = win_indices[len(win_indices) // 2]
+                bumped = [minimum_start if j < half_idx else min(cap, minimum_start + step_bump) for j in range(total_spins)]
+                if sum(bumped[i] for i in win_indices) <= target_units:
+                    multipliers = bumped
+            if gcd_step == 1 and minimum_start == 3 and target_units % 3 != 0 and len(win_indices) >= 2:
+                for j in range(win_indices[-1], total_spins):
+                    multipliers[j] = max(multipliers[j], 4)
+            if gcd_step == 10 and minimum_start > 10 and target_units % minimum_start != 0 and len(win_indices) >= 2:
+                for j in range(win_indices[-1], total_spins):
+                    multipliers[j] = max(multipliers[j], minimum_start + 10)
+            planned_surge_rows = 0
+            surge_board = None
+            surge_units = 0
+            rem_units = target_units
+
+        # Check if max_u_per_spin is large enough for rem_units; if not, scale multipliers up
+        cap_sum = sum(max_u_per_spin * multipliers[i] for i in win_indices)
+        if cap_sum < rem_units:
+            scale_up = (rem_units / max(1, cap_sum)) * 1.4
+            prev_m = minimum_start
+            new_m = []
+            for m in multipliers:
+                nm = max(prev_m, _snap_ladder(m * scale_up, minimum_start, cap))
+                new_m.append(nm)
+                prev_m = nm
+            # Keep exact gcd_step reachability
+            if gcd_step == 10 and len(win_indices) >= 2:
+                ag = 0
+                for i in win_indices:
+                    ag = math.gcd(ag, new_m[i])
+                if ag > 10 and rem_units % ag != 0:
+                    s_at = win_indices[1]
+                    bv = new_m[s_at]
+                    for j in range(s_at, total_spins):
+                        if new_m[j] == bv:
+                            new_m[j] = min(cap, bv + 10)
+                        else:
+                            new_m[j] = max(new_m[j], min(cap, bv + 10))
+            multipliers = new_m
+            if planned_surge_rows > 0:
+                rem_units = target_units - surge_units * multipliers[-1]
+                if rem_units < sum(multipliers[i] for i in win_indices):
+                    planned_surge_rows = 0
+                    surge_board = None
+                    surge_units = 0
+                    rem_units = target_units
+
+        solved = _solve_exact_units(rem_units, win_indices, multipliers, arc_win_weights, max_u_per_spin, rng)
+        if solved is None:
+            continue
+
+        # Plan per-frame WILD targets to match planned_surge_rows exactly!
+        if planned_surge_rows == 0:
+            w_min_total = min(2, wilds_per_line - 1)
+            w_max_total = wilds_per_line - 1
+            desired_wilds = rng.randint(w_min_total, min(w_max_total, max(w_min_total, total_spins // 2 + 2)))
+        else:
+            w_min_total = planned_surge_rows * wilds_per_line
+            w_max_total = (planned_surge_rows + 1) * wilds_per_line - 1
+            desired_wilds = rng.randint(w_min_total, min(w_max_total, w_min_total + min(4, wilds_per_line - 1)))
+
+        # Distribute desired_wilds across spins (preferring winning spins for premium WILD substitutions)
+        w_need = [0] * total_spins
+        left_w = desired_wilds
+        w_order = list(win_indices) + [i for i in range(total_spins) if i not in solved]
+        rng.shuffle(w_order[: len(win_indices)])
+        round_cap = 1
+        while left_w > 0 and round_cap <= 4:
+            for idx in w_order:
+                if left_w <= 0:
+                    break
+                if w_need[idx] < round_cap:
+                    w_need[idx] += 1
+                    left_w -= 1
+            round_cap += 1
+
+        # Construct all frames with ZERO repetition and strong premium ratio (~85%+, >= 65% floor)!
+        used_boards: set[tuple] = set()
+        used_lines: set[int] = set()
+        used_sigs: set[tuple[int, str, int]] = set()
+        recent_symbols: list[str] = []
+        prem_order = list(HIGHS)
+        rng.shuffle(prem_order)
+        prem_rot = 0
+        frames: list[dict] = []
+        u_by_spin: list[int] = [solved.get(i, 0) for i in range(total_spins)]
+        min_prem_needed = max(1, math.ceil(len(win_indices) * 0.72))
+        prem_count = 0
+        win_seen = 0
+        build_ok = True
+
+        for i in range(total_spins):
+            retrig_sc = retrigger_scatters_cnt if i == retrigger_spin else 0
+            retrig_sp = extra_spins if i == retrigger_spin else 0
+            u_val = u_by_spin[i]
+            if u_val <= 0:
+                board = make_diverse_dead_board(
+                    rng,
+                    mode=mode if mode != "feature_spin" else "base",
+                    allow_scatters=(retrig_sc == 0),
+                    retrigger_scatters=retrig_sc,
+                    wild_count=w_need[i],
+                    seen_boards=used_boards,
+                )
+            else:
+                remaining_wins = len(win_indices) - win_seen
+                must_prem = (prem_count + remaining_wins <= min_prem_needed) or (prem_count < min(3, len(win_indices)))
+                prefer_prem = True if (must_prem or rng.random() < 0.85) else False
+                pref_sym = prem_order[prem_rot % len(prem_order)] if prefer_prem else None
+                if prefer_prem:
+                    prem_rot += 1
+                win_seen += 1
+                max_w_frame = max(w_need[i], min(3, max(0, w_max_total - sum(w_need[j] for j in range(i + 1, total_spins)))))
+                board = build_exact_unit_board(
+                    rng,
+                    u_val,
+                    prefer_premium=prefer_prem,
+                    preferred_symbol=pref_sym,
+                    min_wilds=w_need[i],
+                    max_wilds=max(w_need[i], max_w_frame),
+                    retrigger_scatters=retrig_sc,
+                    used_lines=used_lines,
+                    used_sigs=used_sigs,
+                    used_boards=used_boards,
+                    recent_symbols=recent_symbols,
+                    forbid_5wild=forbid_5wild,
+                    allow_relax_sigs=False,
+                )
+                if board is None:
+                    build_ok = False
+                    break
+                hits = eval_line_hits(board)
+                if any(h[1] in HIGHS_SET or h[1] == "WILD" for h in hits):
+                    prem_count += 1
+                for h in hits:
+                    used_lines.add(h[0])
+                    used_sigs.add((h[0], h[1], h[2]))
+                if len(used_lines) >= 18:
+                    used_lines.clear()
+                if hits:
+                    recent_symbols.append(hits[0][1])
+
+            used_boards.add(board_key(board))
+            frames.append({
+                "board": board,
+                "multiplier": multipliers[i],
+                "retriggerSpins": retrig_sp,
+            })
+
+        if not build_ok or prem_count < max(1, math.ceil(len(win_indices) * 0.65)):
+            continue
+
+        # Reconcile total Wilds strictly inside [w_min_total, w_max_total]
+        actual_wilds = _reconcile_frame_wilds(
+            frames, u_by_spin, w_min_total, w_max_total, forbid_5wild, rng
+        )
+        actual_lines_awarded = min(WILD_SURGE_MAX_LINES, actual_wilds // wilds_per_line)
+        if actual_lines_awarded != planned_surge_rows:
+            continue
+
+        final_surge_board = surge_board if planned_surge_rows > 0 and surge_board is not None else make_diverse_dead_board(rng, seen_boards=used_boards)
+        wild_surge = {
+            "wildCount": actual_wilds,
+            "wildsPerLine": wilds_per_line,
+            "linesAwarded": actual_lines_awarded,
+            "frame": {
+                "board": final_surge_board,
+                "multiplier": multipliers[-1],
+                "retriggerSpins": 0,
+            },
+        }
+
+        visible_total = sum(line_total(f["board"], 1.0, f["multiplier"]) for f in frames)
+        if actual_lines_awarded > 0:
+            visible_total += line_total(wild_surge["frame"]["board"], 1.0, wild_surge["frame"]["multiplier"])
+
+        if math.isclose(visible_total, target_units * 0.2, rel_tol=0, abs_tol=1e-7):
+            return frames, wild_surge, target_units * 0.2
+
+    raise ValueError(
+        f"{mode}/{bonus_type} (sc={scatter_count}): could not build rich bonus sequence for {target_x:.2f}x"
+    )
+
+
+def rebuild_bonus_event_for_target(
+    event: dict,
+    target_x: float,
+    rng: random.Random = FRAME_RNG,
+    *,
+    arc_index: int | None = None,
+) -> float:
+    """Populate event['bonusSpinFrames'] and event['wildSurge'] cleanly for target_x and return exact visible_x."""
+    frames, surge, visible_x = make_rich_bonus_sequence(
+        event.get("mode", "base"),
+        event["bonusType"],
+        int(event["scatterCount"]),
+        int(event["bonusSpinsAwarded"]),
+        target_x,
+        rng,
+        arc_index=arc_index,
+    )
+    event["bonusSpinFrames"] = frames
+    event["wildSurge"] = surge
+    event.pop("featureAwardX", None)
+    return visible_x
+
+
+def make_bonus_spin_frames(
+    bonus_type: str,
+    initial_spins: int,
+    mode: str = "base",
+    target_x: float | None = None,
+) -> list[dict]:
+    """Precalculate a rich, zero-repetition visible bonus sequence."""
+    scatter_by_type = {"curse": 3, "ghost": 4, "legend": 5, "ethereal": 6}
+    sc = scatter_by_type.get(bonus_type, 3)
+    default_x = {"curse": 32.0, "ghost": 240.0, "legend": 2_200.0, "ethereal": 12_000.0}.get(bonus_type, 30.0)
+    frames, _, _ = make_rich_bonus_sequence(
+        mode, bonus_type, sc, initial_spins, target_x if target_x is not None else default_x, FRAME_RNG
+    )
     return frames
 
 
@@ -1155,12 +2458,7 @@ def make_wild_surge(bonus_type: str, frames: list[dict], mode: str = "base") -> 
         "unknown_bonus", "super_bonus", "pirates_chance"
     } else WILD_SURGE_WILDS_PER_LINE[bonus_type]
     lines_awarded = min(WILD_SURGE_MAX_LINES, wild_count // wilds_per_line)
-    board = make_empty_board(FRAME_RNG)
-    surge_rows = list(range(3))
-    FRAME_RNG.shuffle(surge_rows)
-    for row in surge_rows[:lines_awarded]:
-        for reel in range(5):
-            board[reel][row] = "WILD"
+    board = _make_rich_wild_surge_board(FRAME_RNG, lines_awarded)
     return {
         "wildCount": wild_count,
         "wildsPerLine": wilds_per_line,
@@ -1593,139 +2891,8 @@ def inject_jackpots(
 
 
 def calibrate_precise_bonus_frames(event: dict, booked_payout_x: float) -> float:
-    """Fit a non-decreasing selectable multiplier sequence closely tracking booked_payout_x."""
-    frames = event.get("bonusSpinFrames") or []
-    surge = event.get("wildSurge")
-    included_frames = list(frames)
-    if surge and surge.get("linesAwarded", 0) > 0:
-        included_frames.append(surge["frame"])
-
-    scatter_count = event["scatterCount"]
-    cap = 50_000 if scatter_count == 6 else 25_000
-    floor = bonus_payout_floor(event.get("mode", ""), scatter_count)
-    minimum_start = (
-        3 if event.get("mode") == "super_bonus" and scatter_count == 4
-        else BONUS_START_MIN_BY_SCATTERS.get(scatter_count, 1)
-    )
-    wanted_units = max(1, int(round(booked_payout_x / 0.2)))
-    floor_units = int(math.ceil(floor / 0.2 - 1e-8))
-    max_allowed = int(math.floor(cap / 0.2 + 1e-8))
-    target_units = min(max_allowed, max(floor_units, wanted_units))
-
-    dead_board = [[symbol, symbol, symbol] for symbol in LOWS]
-    single_line_board = [
-        ["L1", "L2", "L3"],
-        ["L1", "L4", "L5"],
-        ["L1", "L2", "L4"],
-        ["L2", "L3", "L5"],
-        ["L3", "L4", "L5"],
-    ]
-
-    def get_units() -> list[int]:
-        return [round(line_total(f["board"], 1.0, 1.0) / 0.2) for f in included_frames]
-
-    units_per_line = get_units()
-    if sum(units_per_line) * minimum_start > target_units:
-        for idx in range(len(frames) - 1, -1, -1):
-            if sum(units_per_line) * minimum_start <= target_units:
-                break
-            if idx == 0:
-                frames[idx]["board"] = copy.deepcopy(single_line_board)
-            else:
-                frames[idx]["board"] = copy.deepcopy(dead_board)
-                frames[idx]["retriggerSpins"] = 0
-            if surge is not None:
-                new_surge = make_wild_surge(event["bonusType"], frames, event["mode"])
-                event["wildSurge"] = new_surge
-                surge = new_surge
-            included_frames = list(frames)
-            if surge and surge.get("linesAwarded", 0) > 0:
-                included_frames.append(surge["frame"])
-            units_per_line = get_units()
-
-    active_indices = [i for i, u in enumerate(units_per_line) if u > 0]
-    if not active_indices:
-        frames[0]["board"] = copy.deepcopy(single_line_board)
-        units_per_line = get_units()
-        active_indices = [i for i, u in enumerate(units_per_line) if u > 0]
-
-    def selectable_down(value: int) -> int:
-        value = min(cap, max(minimum_start, value))
-        if value <= 10:
-            return value
-        if value < 20:
-            return max(minimum_start, 10)
-        return min(cap, max(20, (value // 10) * 10))
-
-    def next_stop(value: int) -> int:
-        if value < 10:
-            return value + 1
-        if value == 10:
-            return 20
-        return min(cap, value + 10)
-
-    is_jackpot_row = any(math.isclose(booked_payout_x, v, rel_tol=0, abs_tol=0.051) for v in (cap, 24_988.0))
-    if is_jackpot_row:
-        return calibrate_bonus_frame_multipliers(event, booked_payout_x)
-
-    base_multipliers = [int(f["multiplier"]) for f in included_frames]
-    raw_units = sum(units_per_line[i] * base_multipliers[i] for i in active_indices)
-
-    def down_sequence(scale: float) -> tuple[list[int], int]:
-        vals = []
-        prev = minimum_start
-        for v in base_multipliers:
-            r = selectable_down(int(math.floor(v * scale + 1e-9)))
-            r = max(prev, r)
-            vals.append(r)
-            prev = r
-        return vals, sum(units_per_line[i] * vals[i] for i in active_indices)
-
-    low, high = 0.0, max(1.0, target_units / max(raw_units, 1))
-    while down_sequence(high)[1] < target_units and high < 100_000:
-        high *= 2
-    for _ in range(60):
-        mid = (low + high) / 2
-        if down_sequence(mid)[1] <= target_units:
-            low = mid
-        else:
-            high = mid
-
-    multipliers, current_units = down_sequence(low)
-
-    for _ in range(2_000):
-        if current_units >= target_units and current_units >= floor_units:
-            break
-        best = None
-        for start in active_indices:
-            if multipliers[start] >= cap:
-                continue
-            adjusted = list(multipliers)
-            step_val = next_stop(adjusted[start])
-            for idx in range(start, len(adjusted)):
-                adjusted[idx] = max(adjusted[idx], step_val)
-            new_units = sum(units_per_line[i] * adjusted[i] for i in active_indices)
-            if new_units > max_allowed or new_units <= current_units:
-                continue
-            overshoot = max(0, new_units - target_units)
-            dist = abs(target_units - new_units)
-            key = (overshoot > 0 and current_units >= floor_units, dist, new_units - current_units)
-            if best is None or key < best[0]:
-                best = (key, adjusted, new_units)
-        if best is None:
-            break
-        if best[0][0]:
-            if abs(target_units - best[2]) >= abs(target_units - current_units):
-                break
-        _, multipliers, current_units = best
-        if best[2] >= target_units and current_units >= floor_units:
-            break
-
-    for idx, frame in enumerate(included_frames):
-        frame.pop("featureAwardX", None)
-        frame["multiplier"] = multipliers[idx]
-    event.pop("featureAwardX", None)
-    return current_units * 0.2
+    """Rebuild bonus frames and Wild Surge cleanly to hit booked_payout_x with rich premiums & zero repetition."""
+    return rebuild_bonus_event_for_target(event, booked_payout_x)
 
 
 def power_weights_for_return(
@@ -1822,13 +2989,13 @@ def build_structured_mode(
     FRAME_RNG.seed(mode_seed + 20261106)
     target_units = round(TARGET_RTP * cost * 100 * TOTAL_WEIGHT)
 
+    arc_counter = 0
+
     def make_bonus_row(target_x: float, tier: str) -> tuple[int, dict]:
+        nonlocal arc_counter
         meta = board_for_outcome(name, target_x, max_win, tier)
-        meta["bonusSpinFrames"] = make_bonus_spin_frames(
-            meta["bonusType"], meta["bonusSpinsAwarded"], name
-        )
-        meta["wildSurge"] = make_wild_surge(meta["bonusType"], meta["bonusSpinFrames"], name)
-        visible = calibrate_precise_bonus_frames(meta, target_x)
+        visible = rebuild_bonus_event_for_target(meta, target_x, FRAME_RNG, arc_index=arc_counter)
+        arc_counter += 1
         payout = x_to_payout(visible)
         meta["payoutX"] = round(payout / 100.0, 4)
         return payout, meta
@@ -2001,12 +3168,12 @@ def build_structured_mode(
         )
         cur_ret = sum(w * p for w, p in zip(cur_weights, cur_payouts))
 
-        by_payout: dict[int, tuple[int, int, list[list[str]]]] = {}
+        by_payout: dict[int, tuple[int, int, list[list[list[str]]]]] = {}
         for mult in (1, 2, 3):
             cat = line_variant_catalog(name, cost, float(mult))
             for p, boards in sorted(cat.items()):
                 if p <= x_to_payout(80.0) and p not in by_payout:
-                    by_payout[p] = (p, mult, boards[0])
+                    by_payout[p] = (p, mult, boards)
         line_unique = [by_payout[p] for p in sorted(by_payout)[:20]]
         line_payouts = [p for p, _, _ in line_unique]
         line_weights = power_weights_for_return(
@@ -2016,13 +3183,19 @@ def build_structured_mode(
             min_weight_floor=5_000_000,
         )
 
-        for w, (p, mult, board) in zip(line_weights, line_unique):
-            meta = board_for_outcome(name, p / 100.0, max_win, "none")
-            meta["board"] = copy.deepcopy(board)
-            meta["wildMultiplier"] = mult
-            meta["result"] = "small_win" if p < 100 else "line_win"
-            meta["payoutX"] = round(p / 100.0, 4)
-            append_row(w, p, meta)
+        for w, (p, mult, boards) in zip(line_weights, line_unique):
+            n_screens = min(8 if w >= 15_000_000_000 else 6, len(boards))
+            base_w, extra_w = divmod(w, n_screens)
+            for s_idx in range(n_screens):
+                sw = base_w + (1 if s_idx < extra_w else 0)
+                if sw <= 0:
+                    continue
+                meta = board_for_outcome(name, p / 100.0, max_win, "none")
+                meta["board"] = copy.deepcopy(boards[s_idx])
+                meta["wildMultiplier"] = mult
+                meta["result"] = "small_win" if p < 100 else "line_win"
+                meta["payoutX"] = round(p / 100.0, 4)
+                append_row(sw, p, meta)
         for w, (p, m) in zip(cur_weights, cur_rows):
             append_row(w, p, m)
         for w, (p, m) in zip(gho_weights, gho_rows):
@@ -2030,12 +3203,7 @@ def build_structured_mode(
         for w, (p, m) in zip(leg_weights, leg_rows):
             append_row(w, p, m)
 
-        # Restore and advance FRAME_RNG by the exact 10 calls of legacy bonus_chance
-        # so subsequent modes (super_bonus, pirates_chance, feature_spin) are unaffected.
         FRAME_RNG.setstate(saved_frame_rng)
-        for bt, sp in [("legend", 15)] * 4 + [("ghost", 12)] * 2 + [("curse", 10)] * 4:
-            f = make_bonus_spin_frames(bt, sp, name)
-            make_wild_surge(bt, f, name)
 
     return rows, events
 
@@ -2236,16 +3404,19 @@ def _build_legacy_mode_rows(
             px = float(max_win)
         meta = board_for_outcome(name, px, max_win, bonus_tier)
         if meta["bonusTriggered"] and meta["bonusType"] and meta["bonusSpinsAwarded"]:
-            meta["bonusSpinFrames"] = make_bonus_spin_frames(
-                meta["bonusType"], meta["bonusSpinsAwarded"], name
-            )
-            meta["wildSurge"] = make_wild_surge(meta["bonusType"], meta["bonusSpinFrames"], name)
+            rebuild_bonus_event_for_target(meta, max(px, bonus_payout_floor(name, meta["scatterCount"])), FRAME_RNG, arc_index=i)
         if not meta["bonusTriggered"]:
             if payout > 0:
                 multiplier = meta["wildMultiplier"]
-                if line_total(meta["board"], cost, multiplier) <= 0:
-                    force_line_win(meta["board"], "L1", 3)
-                payout = x_to_payout(line_total(meta["board"], cost, multiplier))
+                cat = line_variant_catalog(name, cost, float(multiplier))
+                closest_p = min(cat.keys(), key=lambda p: abs(p - payout)) if cat else 0
+                if closest_p > 0:
+                    meta["board"] = copy.deepcopy(cat[closest_p][i % len(cat[closest_p])])
+                    payout = closest_p
+                else:
+                    if line_total(meta["board"], cost, multiplier) <= 0:
+                        force_line_win(meta["board"], RNG.choices(HIGHS, weights=PREMIUM_PICK_WEIGHTS, k=1)[0], 3, add_wild=True)
+                    payout = x_to_payout(line_total(meta["board"], cost, multiplier))
                 if payout <= 0:
                     raise ValueError(f"{name}: paying outcome {i} rounds below the SDK minimum payout")
                 meta["payoutX"] = round(payout / 100.0, 4)
@@ -2426,13 +3597,14 @@ def _build_legacy_mode_rows(
             events[row_idx]["payoutMultiplier"] = adjusted
             events[row_idx]["events"][0]["payoutX"] = round(adjusted / 100.0, 4)
 
-    # Calibrate the displayed bonus multipliers so all actual line wins,
-    # including the Wild Surge finale, equal the RGS booked round payout.
+    # Calibrate the displayed bonus frames & multipliers so all actual line wins,
+    # including the Wild Surge finale, equal the RGS booked round payout with
+    # rich premiums and zero repeatable formations.
     for row_idx, (_, _, payout) in enumerate(rows):
         event = events[row_idx]["events"][0]
         if event["bonusTriggered"]:
             expected_x = payout / 100.0
-            visible_total = calibrate_bonus_frame_multipliers(event, expected_x)
+            visible_total = rebuild_bonus_event_for_target(event, expected_x, FRAME_RNG, arc_index=row_idx)
             adjusted_payout = x_to_payout(visible_total)
             scatter_count = event["scatterCount"]
             floor = bonus_payout_floor(name, scatter_count)
@@ -2526,6 +3698,175 @@ def _build_legacy_mode_rows(
     return rows, events
 
 
+def expand_mode_book_variety(
+    name: str,
+    cost: float,
+    rows: list[tuple[int, int, int]],
+    events: list[dict],
+) -> tuple[list[tuple[int, int, int]], list[dict]]:
+    """Split single dead boards & bonus rows into multiple distinct, exact-payout books.
+
+    Because every split preserves exact total weight and exact payout per row,
+    RTP, volatility, CVaR, tail liability, and scatter trigger shares remain
+    mathematically unchanged while dramatically multiplying screen & bonus variety.
+    """
+    exp_rng = random.Random(sum((i + 1) * ord(ch) for i, ch in enumerate(name)) + 20261120)
+
+    # Count active bonus rows & total weight per scatter tier
+    tier_row_counts: dict[int, int] = {}
+    tier_weight_sums: dict[int, int] = {}
+    for (_, weight, payout), book in zip(rows, events):
+        if weight <= 0:
+            continue
+        ev = book["events"][0]
+        if ev.get("bonusTriggered"):
+            sc = int(ev["scatterCount"])
+            tier_row_counts[sc] = tier_row_counts.get(sc, 0) + 1
+            tier_weight_sums[sc] = tier_weight_sums.get(sc, 0) + weight
+
+    new_rows: list[tuple[int, int, int]] = []
+    new_events: list[dict] = []
+    seen_dead_boards: set[tuple] = set()
+    allow_dead_tease = name in {"base", "bonus_chance", "super_bonus", "pirates_chance", "unknown_extreme"}
+
+    for orig_idx, (_, weight, payout) in enumerate(rows):
+        ev = events[orig_idx]["events"][0]
+        if weight <= 0:
+            continue
+
+        # 1. Split 0x non-bonus dead boards into 24 distinct rich dead screens
+        if not ev.get("bonusTriggered") and payout == 0 and weight >= 24:
+            n_dead = 24
+            base_w, extra_w = divmod(weight, n_dead)
+            for d_idx in range(n_dead):
+                dw = base_w + (1 if d_idx < extra_w else 0)
+                if dw <= 0:
+                    continue
+                variant = copy.deepcopy(ev)
+                board = make_diverse_dead_board(
+                    exp_rng,
+                    mode=name,
+                    allow_scatters=allow_dead_tease,
+                    seen_boards=seen_dead_boards,
+                )
+                seen_dead_boards.add(board_key(board))
+                variant["board"] = board
+                variant["scatterCount"] = 0  # non-triggering tease never alters booked scatter tier
+                sim_id = len(new_rows)
+                new_rows.append((sim_id, dw, 0))
+                new_events.append({"id": sim_id, "events": [variant], "payoutMultiplier": 0})
+            continue
+
+        # 2. Split bonus rows into multiple distinct pacing arcs & screen sequences at the EXACT same payout!
+        if ev.get("bonusTriggered") and payout > 0:
+            sc = int(ev["scatterCount"])
+            t_count = tier_row_counts.get(sc, 1)
+            t_weight = max(1, tier_weight_sums.get(sc, weight))
+            share = weight / t_weight
+
+            if t_count == 1:
+                n_variants = 14
+            elif t_count <= 4:
+                n_variants = 8
+            elif share >= 0.15:
+                n_variants = 8
+            elif share >= 0.08:
+                n_variants = 6
+            elif share >= 0.04:
+                n_variants = 4
+            elif share >= 0.015:
+                n_variants = 3
+            elif sc in (3, 4):
+                n_variants = 2
+            else:
+                n_variants = 1
+
+            n_variants = min(n_variants, weight)
+            if n_variants <= 1:
+                sim_id = len(new_rows)
+                new_rows.append((sim_id, weight, payout))
+                new_events.append({"id": sim_id, "events": [ev], "payoutMultiplier": payout})
+                continue
+
+            # For single-row non-jackpot bonus tiers (e.g. base 3-scatter, pirates_chance 3/4-scatter),
+            # spread across distinct total win sizes while preserving exact weight AND exact weighted return!
+            payout_x = payout / 100.0
+            is_single_tier_spread = (
+                t_count == 1
+                and sc in (3, 4)
+                and payout_x >= max(cost * 2.0, 20.0)
+                and payout_x <= 2_500.0
+            )
+            variant_specs: list[tuple[int, int]] = []
+            if is_single_tier_spread:
+                step_x = 2.0
+                fl_x = math.ceil(max(bonus_payout_floor(name, sc), cost if payout_x >= cost else 4.0) / step_x) * step_x
+                hi_x = math.floor(min(3_000.0, payout_x * 1.90) / step_x) * step_x
+                factors = (0.42, 0.52, 0.62, 0.72, 0.82, 0.91, 1.00, 1.10, 1.22, 1.35, 1.48, 1.62, 1.76, 1.90)
+                cand_p = sorted({
+                    x_to_payout(min(hi_x, max(fl_x, round((payout_x * f) / step_x) * step_x)))
+                    for f in factors
+                })
+                if len(cand_p) >= 4 and min(cand_p) < payout < max(cand_p):
+                    try:
+                        spread_w = power_weights_for_return(
+                            cand_p,
+                            weight,
+                            weight * payout,
+                            min_weight_floor=max(1, weight // (len(cand_p) * 20)),
+                        )
+                        if sum(spread_w) == weight and sum(sw * sp for sw, sp in zip(spread_w, cand_p)) == weight * payout:
+                            variant_specs = [(sw, sp) for sw, sp in zip(spread_w, cand_p) if sw > 0]
+                    except ValueError:
+                        variant_specs = []
+
+            if not variant_specs:
+                base_w, extra_w = divmod(weight, n_variants)
+                variant_specs = [
+                    (base_w + (1 if v_idx < extra_w else 0), payout)
+                    for v_idx in range(n_variants)
+                ]
+
+            for v_idx, (vw, vp) in enumerate(variant_specs):
+                if vw <= 0:
+                    continue
+                if v_idx == 0 and vp == payout:
+                    variant = ev
+                else:
+                    variant = copy.deepcopy(ev)
+                    # Build fresh diverse trigger board with exact scatterCount (+ WILD if feature_spin)
+                    t_board = make_empty_board(exp_rng)
+                    force_scatters(t_board, sc, exp_rng)
+                    if name == "feature_spin" and count_wilds(t_board) == 0:
+                        avail = [(c, r) for c in range(5) for r in range(3) if t_board[c][r] != "SCATTER"]
+                        wc, wr = exp_rng.choice(avail)
+                        t_board[wc][wr] = "WILD"
+                    variant["board"] = t_board
+                    vis = rebuild_bonus_event_for_target(
+                        variant,
+                        vp / 100.0,
+                        exp_rng,
+                        arc_index=(orig_idx + v_idx) % len(BONUS_PACING_ARCS),
+                    )
+                    if x_to_payout(vis) != vp:
+                        if vp == payout:
+                            variant = copy.deepcopy(ev)
+                        else:
+                            raise ValueError(f"{name}: single-tier spread could not hit exact {vp/100:.2f}x")
+                    variant["payoutX"] = round(vp / 100.0, 4)
+                sim_id = len(new_rows)
+                new_rows.append((sim_id, vw, vp))
+                new_events.append({"id": sim_id, "events": [variant], "payoutMultiplier": vp})
+            continue
+
+        # 3. Ordinary non-bonus winning row (already diversified across many screens)
+        sim_id = len(new_rows)
+        new_rows.append((sim_id, weight, payout))
+        new_events.append({"id": sim_id, "events": [ev], "payoutMultiplier": payout})
+
+    return new_rows, new_events
+
+
 def _finalize_mode(
     name: str,
     cost: float,
@@ -2533,21 +3874,52 @@ def _finalize_mode(
     rows: list[tuple[int, int, int]],
     events: list[dict],
 ) -> dict:
+    # Expand dead boards and bonus rows into distinct, exact-payout variants
+    rows, events = expand_mode_book_variety(name, cost, rows, events)
+
     # Fail generation unless every line payout adds to the SDK's authoritative
-    # round payout, including all saved bonus spins and Wild Surge.
+    # round payout, including all saved bonus spins and Wild Surge, and every
+    # bonus round has zero repeatable formations and hits premium symbols.
     for row_idx, (_, _, payout) in enumerate(rows):
         event = events[row_idx]["events"][0]
-        if event.get("bonusTriggered") and (
-            event.get("bonusType") == "ethereal" or event.get("scatterCount") == 6
-        ):
-            for frame_idx, frame in enumerate(event.get("bonusSpinFrames") or []):
+        if event.get("bonusTriggered"):
+            frames = event.get("bonusSpinFrames") or []
+            seen_f_boards: set[tuple] = set()
+            seen_f_sigs: set[tuple[int, str, int]] = set()
+            win_frames_in_bonus = 0
+            prem_hits_in_bonus = 0
+            for frame_idx, frame in enumerate(frames):
                 f_board = frame["board"]
-                for line in PAYLINES:
-                    if all(f_board[c][r] == "WILD" for c, r in line):
+                bk = board_key(f_board)
+                if bk in seen_f_boards:
+                    raise ValueError(
+                        f"{name}: bonus row {row_idx} repeats identical board on frame {frame_idx}"
+                    )
+                seen_f_boards.add(bk)
+                f_hits = eval_line_hits(f_board)
+                if f_hits:
+                    win_frames_in_bonus += 1
+                    f_sigs = {(h[0], h[1], h[2]) for h in f_hits}
+                    if f_sigs & seen_f_sigs:
                         raise ValueError(
-                            f"{name}: ethereal bonusSpinFrames[{frame_idx}] at row {row_idx} "
-                            f"contains a prohibited full 5-WILD payline"
+                            f"{name}: bonus row {row_idx} repeats winning formation on frame {frame_idx}"
                         )
+                    seen_f_sigs |= f_sigs
+                    if any(h[1] in HIGHS_SET or h[1] == "WILD" for h in f_hits):
+                        prem_hits_in_bonus += 1
+                if event.get("bonusType") == "ethereal" or event.get("scatterCount") == 6:
+                    for line in PAYLINES:
+                        if all(f_board[c][r] == "WILD" for c, r in line):
+                            raise ValueError(
+                                f"{name}: ethereal bonusSpinFrames[{frame_idx}] at row {row_idx} "
+                                f"contains a prohibited full 5-WILD payline"
+                            )
+            min_required_prem = max(1, math.ceil(win_frames_in_bonus * 0.65))
+            if prem_hits_in_bonus < min_required_prem:
+                raise ValueError(
+                    f"{name}: bonus row {row_idx} (sc={event.get('scatterCount')}) has only "
+                    f"{prem_hits_in_bonus}/{win_frames_in_bonus} premium frames (min {min_required_prem})"
+                )
         if payout <= 0:
             continue
         if event["bonusTriggered"]:

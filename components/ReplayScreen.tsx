@@ -47,9 +47,9 @@ export default function ReplayScreen({ replay, mode, amountMicro, currency, isSo
     return sum + sumLinePayouts(evaluated.lineHits);
   }, 0) + (result.wildSurge?.linesAwarded
     ? (() => {
-        const evaluated = evaluateBonusSpinFrame(result.wildSurge.frame, baseBet);
-        return sumLinePayouts(evaluated.lineHits);
-      })()
+      const evaluated = evaluateBonusSpinFrame(result.wildSurge.frame, baseBet);
+      return sumLinePayouts(evaluated.lineHits);
+    })()
     : 0);
 
   const animateBoard = async (board: SymbolId[][], revealFeature = false, scatterCount = 0) => {
@@ -167,24 +167,56 @@ export default function ReplayScreen({ replay, mode, amountMicro, currency, isSo
   };
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-slate-950 text-white flex flex-col items-center justify-center p-2 sm:p-4" data-replay="true">
-      <div className="w-full max-w-5xl h-full max-h-[900px] flex flex-col items-center justify-center gap-2 sm:gap-4">
-        <header className="text-center shrink-0">
-          <div className="text-amber-300 font-black tracking-[.12em] sm:tracking-[.22em] text-xs sm:text-base">SEA RAIDER · {toSocialText(MODE_CONFIGS[mode].name, isSocial)} · {toSocialText('REPLAY', isSocial)}</div>
-      <div className="mt-1 flex flex-wrap justify-center gap-x-3 text-[10px] sm:text-sm text-slate-200">
-            <span>{toSocialText('PLAY AMOUNT', isSocial)}: {formatMoney(baseBet, currency)}</span>
-            {cost !== 1 && <span>{toSocialText('MULTIPLIER', isSocial)}: {cost}× · {toSocialText('REAL COST', isSocial)}: {formatMoney(realCost, currency)}</span>}
-            <span>{toSocialText('WIN', isSocial)}: {formatMoney(displayWin, currency)}</span>
+    <main
+      className="fixed inset-0 flex flex-col items-center justify-center overflow-hidden bg-[#060f1b] p-2 text-[#e8f0f8] sm:p-4"
+      data-replay="true"
+    >
+      <div className="flex h-full max-h-[900px] w-full max-w-5xl flex-col items-center justify-center gap-2 sm:gap-3">
+        <header className="w-full max-w-[950px] shrink-0 rounded-xl border border-[#6e94ba]/20 bg-[#0a1524] px-3 py-2 text-center shadow-[0_16px_40px_rgba(2,8,18,0.62)] sm:px-5 sm:py-3">
+          <div className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-[#d6b46c] sm:text-sm sm:tracking-[0.2em]">
+            SEA RAIDER · {toSocialText(MODE_CONFIGS[mode].name, isSocial)} · {toSocialText('REPLAY', isSocial)}
           </div>
-          {result.bonusTriggered && <div className="mt-1 text-[9px] font-black uppercase tracking-wide text-emerald-300 sm:text-xs">
-            {toSocialText('Feature awarded', isSocial)} · {toSocialText(result.bonusType ?? 'bonus', isSocial)} · {result.bonusSpinsAwarded} {toSocialText('spins', isSocial)} · {toSocialText('full round result', isSocial)}
-          </div>}
-          {result.bonusTriggered && frames.length === 0 && <div className="mt-1 max-w-xl text-[9px] text-amber-100/75 sm:text-xs">
-            {toSocialText('This math version saved the feature trigger and total, but not its individual bonus-spin boards. Publish the updated math version to replay the complete feature.', isSocial)}
-          </div>}
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-[#7f9bb8] sm:text-xs">
+            <span>
+              {toSocialText('PLAY AMOUNT', isSocial)}:{' '}
+              <strong className="font-semibold text-[#eef4fb] tabular-nums">
+                {formatMoney(baseBet, currency)}
+              </strong>
+            </span>
+            {cost !== 1 && (
+              <span>
+                {toSocialText('MULTIPLIER', isSocial)}:{' '}
+                <strong className="font-semibold text-[#eef4fb] tabular-nums">{cost}×</strong> ·{' '}
+                {toSocialText('REAL COST', isSocial)}:{' '}
+                <strong className="font-semibold text-[#eef4fb] tabular-nums">
+                  {formatMoney(realCost, currency)}
+                </strong>
+              </span>
+            )}
+            <span>
+              {toSocialText('WIN', isSocial)}:{' '}
+              <strong
+                className={`font-semibold tabular-nums ${displayWin > 0 ? 'text-[#d6b46c]' : 'text-[#eef4fb]'
+                  }`}
+              >
+                {formatMoney(displayWin, currency)}
+              </strong>
+            </span>
+          </div>
+          {result.bonusTriggered && (
+            <div className="mt-1.5 inline-flex flex-wrap items-center justify-center gap-1 rounded-md border border-[#6093c8]/30 bg-[#0f1f33] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#9cc2e6] sm:text-[11px]">
+              {toSocialText('Feature awarded', isSocial)} · {toSocialText(result.bonusType ?? 'bonus', isSocial)} · {result.bonusSpinsAwarded} {toSocialText('spins', isSocial)} · {toSocialText('full round result', isSocial)}
+            </div>
+          )}
+          {result.bonusTriggered && frames.length === 0 && (
+            <div className="mx-auto mt-1.5 max-w-xl text-[9px] text-[#c7b384] sm:text-xs">
+              {toSocialText('This math version saved the feature trigger and total, but not its individual bonus-spin boards. Publish the updated math version to replay the complete feature.', isSocial)}
+            </div>
+          )}
         </header>
-        <div className="w-full max-w-[950px] flex-1 min-h-0 flex items-center justify-center relative">
-          <ReelGrid grid={grid} spinningReels={stops} teaseReels={[false,false,false,false,false]} winningHits={started ? visibleHits : []} activeHitIndex={activeHitIndex} wildMultiplier={wildMultiplier} isBonusActive={bonusSpinNumber > 0} explosions={[]} onExplosionComplete={() => {}} landedScatterCount={started ? result.scatterCount : 0} captainRevealCount={captainReveal?.count ?? null} captainRevealReel={captainReveal?.reel ?? null} captainRevealRow={captainReveal?.row ?? null} captainRevealPhase={captainReveal?.phase ?? null} isTurbo={false} currency={currency} />
+
+        <div className="relative flex min-h-0 w-full max-w-[950px] flex-1 items-center justify-center">
+          <ReelGrid grid={grid} spinningReels={stops} teaseReels={[false, false, false, false, false]} winningHits={started ? visibleHits : []} activeHitIndex={activeHitIndex} wildMultiplier={wildMultiplier} isBonusActive={bonusSpinNumber > 0} explosions={[]} onExplosionComplete={() => { }} landedScatterCount={started ? result.scatterCount : 0} captainRevealCount={captainReveal?.count ?? null} captainRevealReel={captainReveal?.reel ?? null} captainRevealRow={captainReveal?.row ?? null} captainRevealPhase={captainReveal?.phase ?? null} isTurbo={false} baseBet={baseBet} currency={currency} />
           {result.bonusTriggered && result.bonusType && bonusSpinNumber > 0 && <BonusGameOverlay
             bonusType={result.bonusType}
             spinsRemaining={bonusSpinsRemaining}
@@ -200,8 +232,14 @@ export default function ReplayScreen({ replay, mode, amountMicro, currency, isSo
             <WildSurgeMeter bonusType={result.bonusType} wildCount={bonusWildCount} className="absolute -bottom-10 left-1/2 z-30 -translate-x-1/2 pointer-events-none" />
           )}
         </div>
-        <div className="flex gap-2 shrink-0">
-          <button disabled={playing} onClick={play} className="rounded-lg bg-amber-400 px-4 py-2 text-xs sm:text-base font-black text-black disabled:opacity-60">
+
+        <div className="flex shrink-0 items-center justify-center gap-2">
+          <button
+            type="button"
+            disabled={playing}
+            onClick={play}
+            className="cursor-pointer rounded-xl bg-[#c9a356] px-5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#08121f] transition-colors hover:bg-[#d4b168] active:bg-[#bb9549] disabled:cursor-not-allowed disabled:opacity-45 sm:px-6 sm:py-2.5 sm:text-sm"
+          >
             {started ? toSocialText('PLAY AGAIN', isSocial) : toSocialText('START REPLAY', isSocial)}
           </button>
         </div>

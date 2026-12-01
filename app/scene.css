@@ -873,33 +873,222 @@
 
 /* ---------- Captain cameo on decent wins ---------- */
 /* The swashbuckler stands in the bottom-right corner, mirrored to face the reels, so
-   he never covers Get Bonus / Turbo on the left. Sized by height so he scales with
-   short landscape screens as well as tall phones. */
-.captain-cameo { height: min(64vh, 600px); aspect-ratio: 1319 / 1372; transform-origin: 70% 100%; }
-.captain-cameo__figure { transform: scaleX(-1); filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .75)) drop-shadow(0 0 40px rgba(255, 170, 70, .22)); }
+   he never covers Get Bonus on the left. Sized by height so he scales with short
+   landscape screens as well as tall phones. */
+.captain-cameo {
+  height: min(64vh, 600px);
+  aspect-ratio: 1319 / 1372;
+  transform-origin: 70% 100%;
+}
+.captain-cameo__aura {
+  position: absolute;
+  left: 6%;
+  right: 8%;
+  top: 12%;
+  bottom: 4%;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 48%, rgba(232, 182, 82, 0.28) 0%, rgba(196, 134, 42, 0.12) 48%, transparent 74%),
+    radial-gradient(ellipse 46% 42% at 42% 34%, rgba(120, 224, 232, 0.14) 0%, transparent 66%);
+}
+.captain-cameo__flare {
+  position: absolute;
+  left: 34%;
+  top: 28%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.captain-cameo__flare-ring {
+  position: absolute;
+  left: -96px;
+  top: -96px;
+  width: 192px;
+  height: 192px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 228, 152, 0.88);
+  box-shadow: 0 0 24px rgba(232, 178, 74, 0.6), inset 0 0 16px rgba(255, 222, 138, 0.35);
+  mix-blend-mode: screen;
+}
+.captain-cameo__flare-core {
+  position: absolute;
+  left: -108px;
+  top: -108px;
+  width: 216px;
+  height: 216px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 250, 226, 0.92) 0%, rgba(246, 198, 92, 0.44) 24%, rgba(212, 146, 38, 0.14) 52%, transparent 72%),
+    conic-gradient(from 0deg, transparent 0 38deg, rgba(255, 234, 166, 0.38) 45deg, transparent 52deg 128deg, rgba(255, 234, 166, 0.38) 135deg, transparent 142deg 218deg, rgba(255, 234, 166, 0.38) 225deg, transparent 232deg 308deg, rgba(255, 234, 166, 0.38) 315deg, transparent 322deg);
+  mask-image: radial-gradient(circle, #000 18%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 72%);
+  mix-blend-mode: screen;
+}
+.captain-cameo__flare-spark {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  background: linear-gradient(135deg, #fffdf0 0%, #f5c963 60%, #d49024 100%);
+  clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+  box-shadow: 0 0 10px rgba(255, 214, 108, 0.85);
+}
+.captain-cameo__figure {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .8)) drop-shadow(0 0 34px rgba(236, 182, 76, .24));
+}
 .captain-cameo__shout {
-  position: absolute; right: 66%; top: 2%;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 10px 18px 12px; white-space: nowrap;
-  border-radius: 6px;
-  background: var(--paper-noise), radial-gradient(ellipse at 50% 40%, #f8eacb, #e3c58a 85%);
-  box-shadow: 0 0 0 1px #6b4520, 0 0 0 4px #3a2212, 0 0 0 5px #c8963f, 0 14px 30px rgba(0, 0, 0, .7);
+  position: absolute;
+  right: 64%;
+  top: 4%;
+  z-index: 3;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 22px 11px;
+  white-space: nowrap;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 0%, rgba(232, 184, 86, 0.16) 0%, transparent 70%),
+    linear-gradient(175deg, rgba(16, 18, 24, 0.96) 0%, rgba(8, 9, 13, 0.98) 100%);
+  border: 1.5px solid rgba(226, 178, 86, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 198, 0.28),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.52),
+    0 0 0 3px rgba(6, 7, 11, 0.78),
+    0 14px 32px rgba(0, 0, 0, 0.82),
+    0 0 26px rgba(226, 172, 74, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
-.captain-cameo__shout::after {
-  content: ''; position: absolute; right: 14px; bottom: -14px; width: 22px; height: 16px;
-  background: #e8cc95; clip-path: polygon(0 0, 100% 0, 90% 100%);
+.captain-cameo__shout--big {
+  border-color: rgba(250, 212, 124, 0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 218, 0.42),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.52),
+    0 0 0 3px rgba(6, 7, 11, 0.82),
+    0 16px 36px rgba(0, 0, 0, 0.85),
+    0 0 34px rgba(242, 188, 82, 0.42);
 }
-.captain-cameo__line { font-family: var(--font-pirate), serif; font-size: clamp(16px, 1.7vw, 24px); color: #6e1a10; line-height: 1; }
-.captain-cameo__amount { font-family: var(--font-engraved), serif; font-size: clamp(13px, 1.3vw, 18px); font-weight: 900; color: #1d4d34; }
+.captain-cameo__sheen {
+  position: absolute;
+  inset: -25% auto -25% 0;
+  width: 44%;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 0%, rgba(255, 240, 192, 0.36) 50%, transparent 100%);
+  transform: skewX(-18deg);
+}
+.captain-cameo__kicker-row {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.captain-cameo__diamond {
+  width: 4.5px;
+  height: 4.5px;
+  flex: none;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff3c4, #d49a34);
+  box-shadow: 0 0 6px rgba(245, 198, 92, 0.65);
+}
+.captain-cameo__line {
+  font-family: var(--font-engraved), Georgia, serif;
+  font-size: clamp(10px, 0.95vw, 12.5px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  background: linear-gradient(180deg, #fff5d4 0%, #e5b75a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.captain-cameo__payout-row {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.captain-cameo__amount {
+  font-family: var(--font-engraved), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(16px, 1.65vw, 23px);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+  background: linear-gradient(180deg, #ffffff 0%, #fff4cc 52%, #e8b856 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.72));
+}
+.captain-cameo__mult {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-engraved), ui-sans-serif, sans-serif;
+  font-size: clamp(9.5px, 0.85vw, 11px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  color: #161006;
+  background: linear-gradient(180deg, #fff2bf 0%, #e2ab45 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
 @media (max-width: 640px) and (min-height: 501px) {
   .captain-cameo { height: min(38vh, 62vw * 1.04); }
-  .captain-cameo__shout { right: 46%; top: -30%; padding: 6px 10px 8px; }
+  .captain-cameo__shout { right: 44%; top: -28%; padding: 6px 14px 7px; gap: 2px; }
+  .captain-cameo__diamond { width: 3.5px; height: 3.5px; }
+  .captain-cameo__line { font-size: 9px; letter-spacing: 0.1em; }
+  .captain-cameo__amount { font-size: 14px; }
+  .captain-cameo__mult { padding: 1.5px 5px; font-size: 8.5px; }
 }
 @media (max-height: 500px) {
   .captain-cameo { height: 78vh; }
-  .captain-cameo__shout { right: 62%; top: 0; padding: 5px 9px 7px; }
-  .captain-cameo__line { font-size: 13px; }
-  .captain-cameo__amount { font-size: 11px; }
+  .captain-cameo__shout { right: 60%; top: 2%; padding: 5px 13px 6px; gap: 1px; }
+  .captain-cameo__diamond { width: 3.5px; height: 3.5px; }
+  .captain-cameo__line { font-size: 8.5px; letter-spacing: 0.1em; }
+  .captain-cameo__amount { font-size: 13px; }
+  .captain-cameo__mult { padding: 1px 5px; font-size: 8px; }
+}
+
+/* ---------- Console micro-interactions (Spin arrow orbit & Audio equalizer) ---------- */
+.console-spin__arrow--hover-orbit {
+  animation: spin-arrow-orbit 1.85s linear infinite;
+  will-change: transform;
+}
+@keyframes spin-arrow-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.console-eq-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+}
+.console-eq-bar--1 {
+  animation: console-eq-bounce 0.56s ease-in-out infinite alternate;
+}
+.console-eq-bar--2 {
+  animation: console-eq-bounce 0.44s 0.14s ease-in-out infinite alternate;
+}
+.console-eq-bar--3 {
+  animation: console-eq-bounce 0.62s 0.28s ease-in-out infinite alternate;
+}
+@keyframes console-eq-bounce {
+  0% { transform: scaleY(0.32); }
+  55% { transform: scaleY(1.05); }
+  100% { transform: scaleY(0.5); }
 }
 
 /* ---------- Swashbuckler: wind-up, cutlass slash, follow-through ----------
@@ -988,8 +1177,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .frame-lantern span, .feature-buy__glow, .feature-buy__chest, .feature-buy__sparkle, .feature-buy__sheen,
-  .console-spin__ripple, .sea-backdrop__mist, .living-captain__body, .living-captain__arm, .living-captain__glint,
-  .living-captain__fire, .bounty-card__art, .bounty-card__porthole-glow, .payline-stream__current, .win-cell-pool {
+  .console-spin__ripple, .console-spin__arrow--hover-orbit, .console-eq-bar, .sea-backdrop__mist,
+  .living-captain__body, .living-captain__arm, .living-captain__glint, .living-captain__fire,
+  .bounty-card__art, .bounty-card__porthole-glow, .payline-stream__current, .win-cell-pool {
     animation: none !important;
   }
 }
@@ -1152,4 +1342,565 @@
 }
 @media (max-width: 500px) and (min-height: 501px) and (max-height: 700px) {
   html #game-surface .game-stage { inset: 96px 0 140px; }
+}
+
+/* ==========================================================================
+   Authoritative Stage Layout & Mathematical Reel Centering (All 7 Viewports)
+   Uses `#game-surface#game-surface` specificity so symmetric 3-column grid,
+   expanded cabinet presence, portrait mobile balance & Popout S alignment
+   remain 100% invariant across Base Game and Bonus Game.
+   ========================================================================== */
+
+/* 1. Desktop, Laptop & Wide Tablet (>= 640px wide, >= 501px tall):
+      Symmetric 3-column CSS Grid locks .game-reel-shell to exact 50.0% X
+      in both Base Game (empty Col 3) and Bonus Game (WildSurgeMeter in Col 3). */
+@media (min-width: 640px) and (min-height: 501px) {
+  html body main#game-surface#game-surface .game-stage,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: center !important;
+    justify-items: center !important;
+    column-gap: clamp(10px, 1.4vw, 22px) !important;
+    padding: 0 clamp(8px, 1.2vw, 20px) !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail {
+    grid-column: 1 / 2 !important;
+    grid-row: 1 / 2 !important;
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    justify-self: end !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger {
+    width: clamp(114px, 9.6vw, 148px) !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-turbo__dial-wrap {
+    width: clamp(54px, 4.6vw, 68px) !important;
+    height: clamp(54px, 4.6vw, 68px) !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-reel-shell,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge > .game-reel-shell {
+    grid-column: 2 / 3 !important;
+    grid-row: 1 / 2 !important;
+    width: min(calc(100vw - 290px), calc((100dvh - 170px) * 1.72), 1280px) !important;
+    max-width: 1280px !important;
+    flex: none !important;
+    margin: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail {
+    grid-column: 3 / 4 !important;
+    grid-row: 1 / 2 !important;
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    justify-self: start !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail .wild-surge-meter.wild-surge-meter--vertical {
+    width: clamp(118px, 10.6vw, 156px) !important;
+  }
+
+  html body main#game-surface#game-surface .game-mobile-actions,
+  html body main#game-surface#game-surface .game-wild-surge-rail-compact {
+    display: none !important;
+  }
+}
+
+/* 1b. Standard Desktop 1200x675 & Short Desktop (height 501px..700px):
+       Trim header padding so the expanded reel cabinet & top Multiplier Banner
+       sit generously unclipped between header and Bet Bar. */
+@media (min-width: 640px) and (min-height: 501px) and (max-height: 700px) {
+  html body main#game-surface#game-surface .game-header {
+    padding-block: 4px !important;
+    transform: none !important;
+    margin-bottom: 0 !important;
+  }
+
+  html body main#game-surface#game-surface .game-header > div:first-child > div:first-child {
+    height: 48px !important;
+    width: 170px !important;
+  }
+
+  html body main#game-surface#game-surface .game-header > div:last-child > div:last-child {
+    height: 34px !important;
+    width: 124px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge {
+    column-gap: clamp(8px, 1.1vw, 16px) !important;
+    padding: 0 10px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-reel-shell,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge > .game-reel-shell {
+    width: min(calc(100vw - 266px), calc((100dvh - 148px) * 1.76), 1240px) !important;
+    max-width: 1240px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger {
+    width: clamp(104px, 9.2vw, 120px) !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-turbo__dial-wrap {
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail .wild-surge-meter.wild-surge-meter--vertical {
+    width: clamp(106px, 9.5vw, 122px) !important;
+  }
+}
+
+/* 1c. Laptop 1024x576 (height 501px..620px) */
+@media (min-width: 640px) and (min-height: 501px) and (max-height: 620px) {
+  html body main#game-surface#game-surface .game-header {
+    padding-block: 3px !important;
+  }
+
+  html body main#game-surface#game-surface .game-header > div:first-child > div:first-child {
+    height: 40px !important;
+    width: 142px !important;
+  }
+
+  html body main#game-surface#game-surface .game-header > div:last-child > div:last-child {
+    height: 28px !important;
+    width: 104px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge {
+    column-gap: 8px !important;
+    padding: 0 8px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail,
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail {
+    justify-self: center !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-reel-shell,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge > .game-reel-shell {
+    width: min(calc(100vw - 232px), calc((100dvh - 126px) * 1.76), 1160px) !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger {
+    width: 98px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__plaque {
+    padding: 24% 8px 11px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__title {
+    font-size: 11px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__chip {
+    margin-top: 4px !important;
+    padding: 2.5px 5px !important;
+    font-size: 7px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .game-left-rail__turbo {
+    margin-top: 8px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-turbo__dial-wrap {
+    width: 46px !important;
+    height: 46px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail .wild-surge-meter.wild-surge-meter--vertical {
+    width: 100px !important;
+  }
+}
+
+/* 1d. Narrow Tablet (640px..767px wide, tall) */
+@media (min-width: 640px) and (max-width: 767px) and (min-height: 501px) {
+  html body main#game-surface#game-surface .game-stage > .game-left-rail,
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail {
+    justify-self: center !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-reel-shell,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge > .game-reel-shell {
+    width: min(calc(100vw - 204px), calc((100dvh - 150px) * 1.72)) !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger {
+    width: 88px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__title {
+    font-size: 10px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__chip {
+    display: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-turbo__dial-wrap {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail .wild-surge-meter.wild-surge-meter--vertical {
+    width: 90px !important;
+  }
+}
+
+/* 2. Portrait Mobile (425x812, 375x667, 320x568):
+      Bold edge-to-edge reel cabinet with compact GET BONUS + TURBO side-by-side
+      right above the cabinet (eliminating the empty upper-sky void) and clean
+      horizontal Wild Surge bar between reels and Bet Bar during Bonus Mode. */
+@media (max-width: 639px) and (min-height: 501px) {
+  html body main#game-surface#game-surface .game-header {
+    padding: 6px 10px 2px !important;
+    transform: none !important;
+    margin-bottom: 0 !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 0 0 10px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail,
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail {
+    display: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-mobile-actions {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    width: auto !important;
+    max-width: 96vw !important;
+    margin: 0 auto 22px !important;
+    padding: 0 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  html body main#game-surface#game-surface .game-mobile-actions .bb-trigger--compact .bb-trigger__plaque {
+    height: 38px !important;
+    padding: 0 12px 0 8px !important;
+  }
+
+  html body main#game-surface#game-surface .game-mobile-actions .bb-turbo--compact .bb-turbo__dial-wrap {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-reel-shell,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge > .game-reel-shell {
+    width: min(99vw, calc((100dvh - 255px) * 1.68)) !important;
+    max-width: 99vw !important;
+    flex: 0 0 auto !important;
+    margin: 0 auto !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail-compact {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    flex: 0 0 34px !important;
+    margin-top: 8px !important;
+    transform: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail-compact:empty {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    flex: 0 0 0px !important;
+    margin-top: 0 !important;
+  }
+}
+
+@media (max-width: 359px) and (min-height: 501px) {
+  html body main#game-surface#game-surface .game-stage > .game-mobile-actions {
+    gap: 8px !important;
+    margin-bottom: 18px !important;
+  }
+
+  html body main#game-surface#game-surface .game-mobile-actions .bb-trigger--compact .bb-trigger__plaque {
+    height: 34px !important;
+    padding: 0 10px 0 6px !important;
+  }
+
+  html body main#game-surface#game-surface .game-mobile-actions .bb-turbo--compact .bb-turbo__dial-wrap {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+
+/* 3. Popout L & Landscape Phones (800x450, height <= 500px):
+      Symmetric 3-column grid keeps the reel cabinet dead-center at 50.0% X
+      with compact GET BONUS + TURBO on Col 1 and vertical Wild Surge on Col 3. */
+@media (max-height: 500px) {
+  html body main#game-surface#game-surface .game-header {
+    display: flex !important;
+    padding: 2px 10px !important;
+    transform: none !important;
+    margin-bottom: 0 !important;
+  }
+
+  html body main#game-surface#game-surface .game-header > div:first-child > div:first-child {
+    height: 30px !important;
+    width: 108px !important;
+  }
+
+  html body main#game-surface#game-surface .game-header > div:last-child > div:last-child {
+    height: 22px !important;
+    width: 82px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: center !important;
+    justify-items: center !important;
+    column-gap: 6px !important;
+    padding: 0 6px !important;
+  }
+
+  html body main#game-surface#game-surface .game-mobile-actions,
+  html body main#game-surface#game-surface .game-wild-surge-rail-compact {
+    display: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail {
+    grid-column: 1 / 2 !important;
+    grid-row: 1 / 2 !important;
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    justify-self: center !important;
+    gap: 4px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger {
+    width: 80px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__chest {
+    width: 66% !important;
+    margin-bottom: -25% !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__plaque {
+    padding: 24% 5px 7px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__title {
+    font-size: 9.5px !important;
+    letter-spacing: 0.05em !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__chip {
+    display: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .game-left-rail__turbo {
+    margin-top: 2px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-turbo {
+    padding: 2px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-turbo__dial-wrap {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-reel-shell,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge > .game-reel-shell {
+    grid-column: 2 / 3 !important;
+    grid-row: 1 / 2 !important;
+    width: min(calc(100vw - 196px), calc((100dvh - 102px) * 1.76)) !important;
+    max-width: none !important;
+    flex: none !important;
+    margin: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail {
+    grid-column: 3 / 4 !important;
+    grid-row: 1 / 2 !important;
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    justify-self: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail .wild-surge-meter.wild-surge-meter--vertical {
+    width: 82px !important;
+  }
+}
+
+/* 4. Popout S / Ultra-Compact Landscape (400x225, max-height: 310px):
+      Hides top header, keeps compact GET BONUS + 30px TURBO strictly inside
+      the left rail (0px overlap with reels), maximizes the dead-center reel
+      cabinet cleanly above the slim Bet Bar. */
+@media (max-height: 310px), (max-width: 500px) and (max-height: 500px) {
+  html body main#game-surface#game-surface .game-header {
+    display: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge {
+    column-gap: 4px !important;
+    padding: 2px 4px 0 !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail {
+    gap: 3px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger {
+    width: 52px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__chest {
+    width: 56% !important;
+    margin-bottom: -24% !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__plaque {
+    padding: 20% 2px 4px !important;
+    border-radius: 5px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__title {
+    font-size: 7px !important;
+    letter-spacing: 0.03em !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-trigger__chip {
+    display: none !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .game-left-rail__turbo {
+    margin-top: 1px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-turbo {
+    padding: 1px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-left-rail .bb-turbo__dial-wrap {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-reel-shell,
+  html body main#game-surface#game-surface .game-stage.game-stage--wild-surge > .game-reel-shell {
+    width: min(calc(100vw - 120px), calc((100dvh - 52px) * 1.76)) !important;
+  }
+
+  html body main#game-surface#game-surface .game-reel-shell > .game-multiplier-anchor {
+    top: 3.8% !important;
+    transform: translate(-50%, -44%) !important;
+    width: clamp(72px, 26%, 104px) !important;
+    min-width: 68px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail .wild-surge-meter.wild-surge-meter--vertical {
+    width: 50px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail .wild-surge-meter--vertical .wild-surge-meter__segment {
+    min-height: 13px !important;
+    padding: 1px 2px !important;
+  }
+
+  html body main#game-surface#game-surface .game-stage > .game-wild-surge-rail .wild-surge-meter--vertical .wild-surge-meter__pip {
+    width: 2.8px !important;
+    height: 2.8px !important;
+  }
 }

@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
-import ReelGrid from '../components/ReelGrid';
-import ControlPanel from '../components/common/ControlPanel';
+import ReelGrid, { SpinSpeedMode } from '../components/ReelGrid';
+import ControlDock from '../components/common/ControlDock';
 import EnhancersModal from '../components/EnhancersModal';
 import AutoplayModal, { SpinSpeed } from '../components/common/AutoplayModal';
 import SimulationRunPanel, { SimulationRun } from '../components/common/SimulationRunPanel';
@@ -19,6 +19,7 @@ import ReplayScreen from '../components/ReplayScreen';
 import { ExplosionItem } from '../components/common/ExplosionEffect';
 import SeaBackdrop from '../components/scene/SeaBackdrop';
 import FeatureBuyButton from '../components/scene/FeatureBuyButton';
+import TurboToggle from '../components/scene/TurboToggle';
 import CaptainCameo, { CaptainCameoState, CAMEO_DURATION_MS } from '../components/scene/CaptainCameo';
 import {
   SymbolId,
@@ -42,6 +43,7 @@ import { shouldShowCaptainReveal } from '../lib/captain-reveal';
 import { advanceBonusPayoutProgress, createBonusPayoutProgress, sumLinePayouts } from '../lib/bonus-line-payout';
 import WildSurgeMeter from '../components/common/WildSurgeMeter';
 import WildSurgeAnnouncement from '../components/common/WildSurgeAnnouncement';
+import RetriggerToast from '../components/common/RetriggerToast';
 import bonusStartRanges from '../maths/bonus-multiplier-ranges.json';
 
 // Default Bet Levels by Currency
@@ -62,7 +64,109 @@ function getBonusStartMultiplier(scatterCount: number, frames?: BonusSpinFrame[]
   const range = bonusStartRanges[String(scatterCount) as keyof typeof bonusStartRanges];
   return range?.min ?? bonusStartRanges['3'].min;
 }
-const BONUS_MULTIPLIER_ROLL_MS = 700;
+interface SpinTimingConfig {
+  /** Initial spin travel before Reel 1 (index 0) stops */
+  firstReelStopMs: number;
+  /** Left-to-right stagger between subsequent reels (indices 1..4) */
+  reelStaggerMs: number;
+  /** Suspense anticipation duration per teased reel (2+ scatters) */
+  teaseReelMs: number;
+  /** Post-stop settle pause after Reel 5 stops before payline evaluation */
+  postStopSettleMs: number;
+  /** Slam-stop sequential left-to-right stagger between remaining unstopped reels */
+  slamStopStaggerMs: number;
+  /** Slam-stop deceleration & settle bounce pause after final reel stops */
+  slamStopSettleMs: number;
+  /** Minimum visible spin travel on Reel 1 before slam-stop begins cascading */
+  slamStopMinTravelMs: number;
+  /** Payline highlight step duration (100% identical in base, bonus & Wild Surge) */
+  paylineStepMs: number;
+  /** Pause before opening a Big Win celebration overlay */
+  bigWinPreDelayMs: number;
+  /** Pause before opening Bonus Intro modal after trigger spin */
+  bonusIntroDelayMs: number;
+  /** Pause for bonus retrigger toast */
+  retriggerToastMs: number;
+  /** Pause for Wild Surge finale announcement banner */
+  wildSurgeAnnouncementMs: number;
+  /** Pause between consecutive spins (Autoplay & Bonus Free Spins) on non-win */
+  betweenSpinsNoWinMs: number;
+  /** Pause between consecutive spins (Autoplay & Bonus Free Spins) on win */
+  betweenSpinsWinMs: number;
+  /** Pause before opening Bonus Total celebration after final bonus spin */
+  bonusCompleteDelayMs: number;
+  /** Captain scatter reveal choreography timings */
+  captainRevealPreMs: number;
+  captainRevealCutMs: number;
+  captainRevealSettleMs: number;
+}
+
+/**
+ * Single source of truth for spin & win cadence used identically in base game,
+ * bonus free spins, and Wild Surge finale across Normal / Turbo / Super Turbo.
+ */
+const SPIN_TIMING: Record<SpinSpeedMode, SpinTimingConfig> = {
+  normal: {
+    firstReelStopMs: 560,
+    reelStaggerMs: 145,       // 560 + 4×145 = 1140ms total 5-reel stop
+    teaseReelMs: 1350,
+    postStopSettleMs: 320,    // Matches full weighty 320ms landing bounce
+    slamStopStaggerMs: 75,    // Smooth 75ms/reel left-to-right slam cascade (300ms for 5 reels)
+    slamStopSettleMs: 200,    // Clean 200ms slam-stop landing settle
+    slamStopMinTravelMs: 90,
+    paylineStepMs: 1600,
+    bigWinPreDelayMs: 850,
+    bonusIntroDelayMs: 1200,
+    retriggerToastMs: 1450,
+    wildSurgeAnnouncementMs: 1350,
+    betweenSpinsNoWinMs: 420,
+    betweenSpinsWinMs: 650,
+    bonusCompleteDelayMs: 850,
+    captainRevealPreMs: 180,
+    captainRevealCutMs: 820,
+    captainRevealSettleMs: 950,
+  },
+  turbo: {
+    firstReelStopMs: 370,
+    reelStaggerMs: 90,        // 370 + 4×90 = 730ms total (~36% faster than normal)
+    teaseReelMs: 820,
+    postStopSettleMs: 240,    // Matches crisp weighty 240ms landing bounce
+    slamStopStaggerMs: 70,    // Smooth 70ms/reel left-to-right slam cascade (280ms for 5 reels)
+    slamStopSettleMs: 195,    // Clean 195ms slam-stop landing settle
+    slamStopMinTravelMs: 80,
+    paylineStepMs: 1050,
+    bigWinPreDelayMs: 520,
+    bonusIntroDelayMs: 800,
+    retriggerToastMs: 950,
+    wildSurgeAnnouncementMs: 900,
+    betweenSpinsNoWinMs: 280,
+    betweenSpinsWinMs: 420,
+    bonusCompleteDelayMs: 580,
+    captainRevealPreMs: 120,
+    captainRevealCutMs: 620,
+    captainRevealSettleMs: 720,
+  },
+  super_turbo: {
+    firstReelStopMs: 280,
+    reelStaggerMs: 55,        // 280 + 4×55 = 500ms total (fast arcade, clearly readable)
+    teaseReelMs: 480,
+    postStopSettleMs: 185,    // Matches crisp 185ms mini-bounce
+    slamStopStaggerMs: 55,    // Matches super_turbo stagger (never slows down)
+    slamStopSettleMs: 185,    // Clean 185ms slam-stop settle
+    slamStopMinTravelMs: 70,
+    paylineStepMs: 780,
+    bigWinPreDelayMs: 360,
+    bonusIntroDelayMs: 580,
+    retriggerToastMs: 680,
+    wildSurgeAnnouncementMs: 650,
+    betweenSpinsNoWinMs: 190,
+    betweenSpinsWinMs: 280,
+    bonusCompleteDelayMs: 420,
+    captainRevealPreMs: 90,
+    captainRevealCutMs: 480,
+    captainRevealSettleMs: 560,
+  },
+};
 
 export default function SlotGamePage() {
   // 1. Session & Stake Engine Configuration
@@ -78,6 +182,8 @@ export default function SlotGamePage() {
   });
 
   const [isLoading, setIsLoading] = useState(true);
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [loadStatus, setLoadStatus] = useState('Preparing Sea Raider…');
   const [isOpeningOpen, setIsOpeningOpen] = useState(true);
   const [isRgsAuthenticated, setIsRgsAuthenticated] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
@@ -114,6 +220,12 @@ export default function SlotGamePage() {
   const [isSpinning, setIsSpinning] = useState<boolean>(false);
   const [isTurbo, setIsTurbo] = useState<boolean>(false);
   const [isSuperTurbo, setIsSuperTurbo] = useState<boolean>(false);
+  const [isSlamStopping, setIsSlamStopping] = useState<boolean>(false);
+  const spinSpeed: SpinSpeedMode = isSuperTurbo ? 'super_turbo' : isTurbo ? 'turbo' : 'normal';
+  const spinSpeedRef = useRef<SpinSpeedMode>(spinSpeed);
+  useEffect(() => {
+    spinSpeedRef.current = spinSpeed;
+  }, [spinSpeed]);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [mysteryText, setMysteryText] = useState<string | null>(null);
 
@@ -175,7 +287,7 @@ export default function SlotGamePage() {
   const [skipBonusHasBigWin, setSkipBonusHasBigWin] = useState<boolean>(false);
 
   const isExecutingRef = useRef<boolean>(false);
-  const executeSpinRef = useRef<(mode?: PlayMode, previewOutcome?: SpinResult) => void>(() => {});
+  const executeSpinRef = useRef<(mode?: PlayMode, previewOutcome?: SpinResult) => void>(() => { });
   const isBonusSpinExecutingRef = useRef<boolean>(false);
   const bonusSpinsRemainingRef = useRef<number>(0);
   const bonusAccumulatedWinRef = useRef<number>(0);
@@ -190,12 +302,16 @@ export default function SlotGamePage() {
   const bonusLinePayoutTotalRef = useRef<number>(0);
   const bonusPayoutProgressRef = useRef(createBonusPayoutProgress(0, 0));
   const bonusPayoutBigWinRef = useRef<boolean>(false);
-  const bonusAnimationSpeedRef = useRef<SpinSpeed>(1);
   const skipBonusNowRef = useRef<boolean>(false);
   const skipCurrentSpinRef = useRef<boolean>(false);
   const spinSkipWakeRef = useRef<(() => void) | null>(null);
+  const spinPhaseRef = useRef<'idle' | 'fetching' | 'reels' | 'settling' | 'post'>('idle');
+  const slamStopActiveRef = useRef<boolean>(false);
+  const reelWaitWakeRef = useRef<((interruptedBySlam: boolean) => void) | null>(null);
+  const strictWaitWakeRef = useRef<(() => void) | null>(null);
+  const bonusNextSpinTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const usingRgsRef = useRef<boolean>(false);
-  const runNextFreeSpinRef = useRef<() => void>(() => {});
+  const runNextFreeSpinRef = useRef<() => void>(() => { });
 
   const waitOrSkip = useCallback((ms: number) => {
     if (skipCurrentSpinRef.current || ms <= 0) return Promise.resolve();
@@ -213,14 +329,268 @@ export default function SlotGamePage() {
     });
   }, []);
 
-  const requestSkipCurrentAnimation = useCallback(() => {
-    skipCurrentSpinRef.current = true;
+  /**
+   * Waits during active reel spin. Resolves `true` if woken early by a slam-stop
+   * trigger, or `false` if the timer completed naturally (or bonus skip aborted).
+   */
+  const waitReelTimer = useCallback((ms: number, abortOnBonusSkip = false) => {
+    if (abortOnBonusSkip && skipBonusNowRef.current) return Promise.resolve(false);
+    if (slamStopActiveRef.current) return Promise.resolve(true);
+    if (ms <= 0) return Promise.resolve(false);
+    return new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => {
+        if (reelWaitWakeRef.current === wake) reelWaitWakeRef.current = null;
+        resolve(false);
+      }, ms);
+      const wake = (interruptedBySlam: boolean) => {
+        clearTimeout(timer);
+        if (reelWaitWakeRef.current === wake) reelWaitWakeRef.current = null;
+        resolve(interruptedBySlam);
+      };
+      reelWaitWakeRef.current = wake;
+    });
+  }, []);
+
+  /**
+   * Unskippable smooth cadence wait used for the sequential slam-stop cascade
+   * and final reel landing settle bounce. Only interrupted by an explicit Skip Bonus.
+   */
+  const waitStrict = useCallback((ms: number, abortOnBonusSkip = false) => {
+    if ((abortOnBonusSkip && skipBonusNowRef.current) || ms <= 0) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      const timer = setTimeout(() => {
+        if (strictWaitWakeRef.current === wake) strictWaitWakeRef.current = null;
+        resolve();
+      }, ms);
+      const wake = () => {
+        clearTimeout(timer);
+        if (strictWaitWakeRef.current === wake) strictWaitWakeRef.current = null;
+        resolve();
+      };
+      if (abortOnBonusSkip) {
+        strictWaitWakeRef.current = wake;
+      }
+    });
+  }, []);
+
+  const abortBonusWaits = useCallback(() => {
+    if (bonusNextSpinTimerRef.current) {
+      clearTimeout(bonusNextSpinTimerRef.current);
+      bonusNextSpinTimerRef.current = null;
+    }
+    if (reelWaitWakeRef.current) {
+      const wake = reelWaitWakeRef.current;
+      reelWaitWakeRef.current = null;
+      wake(false);
+    }
+    if (strictWaitWakeRef.current) {
+      const wake = strictWaitWakeRef.current;
+      strictWaitWakeRef.current = null;
+      wake();
+    }
     if (spinSkipWakeRef.current) {
       const wake = spinSkipWakeRef.current;
       spinSkipWakeRef.current = null;
       wake();
     }
   }, []);
+
+  const requestSkipCurrentAnimation = useCallback(() => {
+    const phase = spinPhaseRef.current;
+    // Phase 1: Reels actively spinning — trigger smooth sequential slam-stop once (idempotent)
+    if (phase === 'reels') {
+      if (slamStopActiveRef.current) return;
+      slamStopActiveRef.current = true;
+      setIsSlamStopping(true);
+      setTeaseReels([false, false, false, false, false]);
+      if (reelWaitWakeRef.current) {
+        const wake = reelWaitWakeRef.current;
+        reelWaitWakeRef.current = null;
+        wake(true);
+      }
+      return;
+    }
+
+    // While fetching or waiting on Reel 5's landing settle bounce, ignore extra clicks
+    // so symbols never pop into win state mid-bounce and double-clicks stay safe.
+    if (phase === 'fetching' || phase === 'settling') return;
+
+    // Phase 2: Post-reel animations (payline stepping, captain reveal, retrigger toast)
+    if (phase === 'post') {
+      skipCurrentSpinRef.current = true;
+      if (spinSkipWakeRef.current) {
+        const wake = spinSkipWakeRef.current;
+        spinSkipWakeRef.current = null;
+        wake();
+      }
+    }
+  }, []);
+
+  /**
+   * Unified 5-reel spin, stop, tease, slam-stop cascade, and settle sequence.
+   * Shared 100% identically across base game, bonus free spins, and Wild Surge finale.
+   */
+  const animateReelStops = useCallback(
+    async ({
+      targetGrid,
+      stagedScatter = null,
+      enableScatterTease = false,
+      nearMissMode = false,
+      abortOnBonusSkip = false,
+      onAllReelsStopped,
+    }: {
+      targetGrid: SymbolId[][];
+      stagedScatter?: { reel: number; row: number } | null;
+      enableScatterTease?: boolean;
+      nearMissMode?: boolean;
+      abortOnBonusSkip?: boolean;
+      onAllReelsStopped?: () => void;
+    }): Promise<{ aborted: boolean; landedScatters: number; wasSlamStopped: boolean }> => {
+      const initialSpeed = spinSpeedRef.current;
+
+      slamStopActiveRef.current = false;
+      setIsSlamStopping(false);
+      skipCurrentSpinRef.current = false;
+      spinPhaseRef.current = 'reels';
+      const spinStartAt = performance.now();
+
+      setLandedScatterCount(0);
+      setSpinningReels([true, true, true, true, true]);
+      setTeaseReels([false, false, false, false, false]);
+      soundManager.startReelSpin(initialSpeed !== 'normal');
+
+      let currentScatters = 0;
+      let teaseActive = false;
+
+      for (let reelIdx = 0; reelIdx < 5; reelIdx++) {
+        if (abortOnBonusSkip && skipBonusNowRef.current) {
+          spinPhaseRef.current = 'idle';
+          slamStopActiveRef.current = false;
+          setIsSlamStopping(false);
+          return { aborted: true, landedScatters: currentScatters, wasSlamStopped: false };
+        }
+
+        const timing = SPIN_TIMING[spinSpeedRef.current];
+
+        if (slamStopActiveRef.current) {
+          // Smooth, controlled left-to-right slam-stop finish across remaining reels
+          const cascadeWait = reelIdx === 0
+            ? Math.max(0, timing.slamStopMinTravelMs - (performance.now() - spinStartAt))
+            : timing.slamStopStaggerMs;
+          await waitStrict(cascadeWait, abortOnBonusSkip);
+        } else {
+          let reelDelay: number;
+          if (reelIdx === 0) {
+            reelDelay = timing.firstReelStopMs;
+          } else if (!teaseActive) {
+            reelDelay = timing.reelStaggerMs;
+          } else {
+            reelDelay = timing.teaseReelMs;
+            soundManager.playTeaseRiser(reelDelay / 1000);
+            soundManager.playTeaseHeartbeat();
+          }
+
+          const interruptedBySlam = await waitReelTimer(reelDelay, abortOnBonusSkip);
+          if (interruptedBySlam && reelIdx === 0) {
+            const remainingMinTravel = Math.max(
+              0,
+              timing.slamStopMinTravelMs - (performance.now() - spinStartAt)
+            );
+            if (remainingMinTravel > 0) {
+              await waitStrict(remainingMinTravel, abortOnBonusSkip);
+            }
+          }
+        }
+
+        if (abortOnBonusSkip && skipBonusNowRef.current) {
+          spinPhaseRef.current = 'idle';
+          slamStopActiveRef.current = false;
+          setIsSlamStopping(false);
+          return { aborted: true, landedScatters: currentScatters, wasSlamStopped: slamStopActiveRef.current };
+        }
+
+        // Stop this reel & clear its tease highlight
+        setSpinningReels((prev) => {
+          const next = [...prev];
+          next[reelIdx] = false;
+          return next;
+        });
+        setTeaseReels((prev) => {
+          const next = [...prev];
+          next[reelIdx] = false;
+          return next;
+        });
+
+        // Snap symbols into place (holding back staged scatter behind a natural decoy when booked)
+        const isStagedScatterReel = stagedScatter?.reel === reelIdx;
+        const landedColumn = [...targetGrid[reelIdx]];
+        if (isStagedScatterReel && stagedScatter) {
+          const royalDecoys: SymbolId[] = ['L1', 'L2', 'L3', 'L4', 'L5'];
+          const decoy =
+            royalDecoys.find((sym) => !landedColumn.includes(sym)) ??
+            royalDecoys[(reelIdx + stagedScatter.row) % royalDecoys.length];
+          landedColumn[stagedScatter.row] = decoy;
+        }
+        setGrid((prev) => {
+          const next = [...prev];
+          next[reelIdx] = landedColumn;
+          return next;
+        });
+
+        soundManager.playReelStop(reelIdx);
+
+        if (enableScatterTease) {
+          const colScatters = landedColumn.filter((s) => s === 'SCATTER').length;
+          if (colScatters > 0) {
+            currentScatters += colScatters;
+            setLandedScatterCount(currentScatters);
+            if (currentScatters >= 3) {
+              soundManager.playGrandScatterBell(currentScatters);
+            } else {
+              soundManager.playScatterLand(currentScatters);
+            }
+          }
+
+          if (
+            !slamStopActiveRef.current &&
+            (currentScatters >= 2 || (nearMissMode && currentScatters >= 1)) &&
+            reelIdx < 4
+          ) {
+            teaseActive = true;
+            setTeaseReels((prev) => {
+              const next = [...prev];
+              for (let r = reelIdx + 1; r < 5; r++) next[r] = true;
+              return next;
+            });
+          }
+        }
+      }
+
+      // All 5 reels have stopped: allow HUD updates (e.g. bonus multiplier/wild count)
+      // to animate in sync while Reel 5 completes its smooth landing bounce settle.
+      spinPhaseRef.current = 'settling';
+      onAllReelsStopped?.();
+
+      const wasSlamStopped = slamStopActiveRef.current;
+      const settleTiming = SPIN_TIMING[spinSpeedRef.current];
+      const settleMs = wasSlamStopped ? settleTiming.slamStopSettleMs : settleTiming.postStopSettleMs;
+      await waitStrict(settleMs, abortOnBonusSkip);
+
+      setTeaseReels([false, false, false, false, false]);
+      slamStopActiveRef.current = false;
+      setIsSlamStopping(false);
+      skipCurrentSpinRef.current = false;
+
+      if (abortOnBonusSkip && skipBonusNowRef.current) {
+        spinPhaseRef.current = 'idle';
+        return { aborted: true, landedScatters: currentScatters, wasSlamStopped };
+      }
+
+      spinPhaseRef.current = 'post';
+      return { aborted: false, landedScatters: currentScatters, wasSlamStopped };
+    },
+    [waitReelTimer, waitStrict]
+  );
 
   // Robust Autoplay Refs to prevent stale closure loops
   const isAutoActiveRef = useRef<boolean>(false);
@@ -233,16 +603,9 @@ export default function SlotGamePage() {
   const isSimulationBonusPreviewRef = useRef<boolean>(false);
   const simulationRunRef = useRef<SimulationRun | null>(null);
   const simulationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const simulationTickRef = useRef<() => void>(() => {});
+  const simulationTickRef = useRef<() => void>(() => { });
   const simulationModeRef = useRef<PlayMode>('base');
   const simulationStopBonusesRef = useRef<BonusType[]>([]);
-  const autoSpeedFactorRef = useRef<SpinSpeed>(1);
-
-  useEffect(() => {
-    if (isAutoActiveRef.current && !isSimulationRunRef.current) {
-      autoSpeedFactorRef.current = isSuperTurbo ? 2 : 1;
-    }
-  }, [isTurbo, isSuperTurbo]);
 
   const stopAutoplay = useCallback((reason = 'Stopped by player.') => {
     if (simulationTimerRef.current) clearTimeout(simulationTimerRef.current);
@@ -320,7 +683,10 @@ export default function SlotGamePage() {
   useEffect(() => {
     const initTimer = setTimeout(() => {
       const finishLoading = () => {
-        void preloadGameAssets()
+        void preloadGameAssets((percent, label) => {
+          setLoadProgress(percent);
+          setLoadStatus(label);
+        })
           .then(() => setIsLoading(false))
           .catch((error) => {
             setConnectionError(error instanceof Error ? error.message : 'Game assets could not be loaded.');
@@ -366,7 +732,7 @@ export default function SlotGamePage() {
         const amount = Number(params.get('amount'));
         const replayAmount = Number.isSafeInteger(amount) && amount > 0 ? amount : 1_000_000;
         if (!supportedMode || !params.get('game') || !params.get('version') || !params.get('event') || !rgsUrlParam) {
-            setConnectionError(toSocialText('This replay link is incomplete or invalid.', socialParam));
+          setConnectionError(toSocialText('This replay link is incomplete or invalid.', socialParam));
           finishLoading();
           return;
         }
@@ -418,8 +784,8 @@ export default function SlotGamePage() {
             const authenticatedBalance = typeof data.balance === 'number'
               ? data.balance
               : typeof data.balance?.amount === 'number'
-              ? data.balance.amount
-              : undefined;
+                ? data.balance.amount
+                : undefined;
             if (authenticatedBalance !== undefined) {
               setBalance(microToStandard(authenticatedBalance));
             }
@@ -478,7 +844,7 @@ export default function SlotGamePage() {
                 setIsCelebrationOpen(true);
                 rgsEndRound({ rgsUrl: normalizedUrl, sessionID: sessionId })
                   .then((ended) => { if (ended.balance !== undefined) setBalance(ended.balance); })
-                  .catch(() => {});
+                  .catch(() => { });
               }
             }
             finishLoading();
@@ -519,7 +885,7 @@ export default function SlotGamePage() {
     const interval = setInterval(() => {
       currentIndex = (currentIndex + 1) % winningHits.length;
       setActiveHitIndex(currentIndex);
-    }, 1200);
+    }, 2100);
 
     return () => {
       clearTimeout(initialT);
@@ -549,10 +915,6 @@ export default function SlotGamePage() {
       const modeToUse = overrideMode || activeMode;
       const config = MODE_CONFIGS[modeToUse];
       const spinCost = currentBet * config.costMultiplier;
-      const animationSpeed = isSimulationRunRef.current || isAutoActiveRef.current
-        ? autoSpeedFactorRef.current
-        : isSuperTurbo ? 4 : isTurbo ? 2 : 1;
-      const pace = (milliseconds: number) => Math.max(25, Math.round(milliseconds / animationSpeed));
 
       // Stake Engine Rule [222]: Insufficient balance check
       const isBonusPreview = Boolean(previewOutcome);
@@ -571,6 +933,7 @@ export default function SlotGamePage() {
       if (isExecutingRef.current) return;
       if (isBonusIntroOpen || pendingBonus || isBonusActive || isCelebrationOpen || isMenuOpen || isPaytableOpen || isEnhancersOpen || isAutoOpen || isSkipBonusConfirmOpen) return;
       isExecutingRef.current = true;
+      spinPhaseRef.current = 'fetching';
       skipCurrentSpinRef.current = false;
       setIsSpinning(true);
       setWinningHits([]);
@@ -609,6 +972,7 @@ export default function SlotGamePage() {
           outcome = sampleBookSpin(modeToUse, currentBet);
         }
       } catch (err) {
+        spinPhaseRef.current = 'idle';
         isExecutingRef.current = false;
         setIsSpinning(false);
         setWarningMessage(
@@ -618,11 +982,6 @@ export default function SlotGamePage() {
         stopAutoplay();
         return;
       }
-
-      // Set all 5 reels spinning
-      setSpinningReels([true, true, true, true, true]);
-      setTeaseReels([false, false, false, false, false]);
-      soundManager.startReelSpin(isTurbo);
 
       // Stage one scatter that is already part of the booked result. The reel
       // briefly lands without it, then the captain reveals it with a sword slash.
@@ -634,89 +993,26 @@ export default function SlotGamePage() {
         : null;
       let captainRevealShown = false;
 
-      let currentScatters = 0;
-      let teaseActive = false;
+      const nearMissMode = modeToUse === 'bonus_chance' || modeToUse === 'unknown_extreme';
+      const reelResult = await animateReelStops({
+        targetGrid: outcome.grid,
+        stagedScatter,
+        enableScatterTease: true,
+        nearMissMode,
+      });
+      let currentScatters = reelResult.landedScatters;
 
-      // Sequential Dynamic Reel Stop Loop
-      for (let reelIdx = 0; reelIdx < 5; reelIdx++) {
-        let reelDelay: number;
-        if (reelIdx === 0) {
-          reelDelay = isSuperTurbo ? 75 : isTurbo ? 170 : pace(820);
-        } else if (!teaseActive) {
-          reelDelay = isSuperTurbo ? 40 : isTurbo ? 95 : pace(340);
-        } else {
-          // PROPER BUILDUP: Extended suspense anticipation spin!
-          reelDelay = isSuperTurbo ? 220 : isTurbo ? 520 : pace(1700);
-          if (!skipCurrentSpinRef.current) {
-            soundManager.playTeaseRiser(reelDelay / 1000);
-            soundManager.playTeaseHeartbeat();
-          }
-        }
-
-        await waitOrSkip(reelDelay);
-
-        // Stop this reel
-        setSpinningReels((prev) => {
-          const next = [...prev];
-          next[reelIdx] = false;
-          return next;
-        });
-        setTeaseReels((prev) => {
-          const next = [...prev];
-          next[reelIdx] = false;
-          return next;
-        });
-
-        // Snap symbols into place. For one booked scatter only, briefly show
-        // the underlying reel symbol so the reveal animation has a clear target.
-        const isStagedScatterReel = stagedScatter?.reel === reelIdx;
-        const landedColumn = [...outcome.grid[reelIdx]];
-        if (isStagedScatterReel && stagedScatter) landedColumn[stagedScatter.row] = 'L2';
-        setGrid((prev) => {
-          const next = [...prev];
-          next[reelIdx] = landedColumn;
-          return next;
-        });
-
-        // Check Scatters landed on this column
-        const colScatters = landedColumn.filter((s) => s === 'SCATTER').length;
-        soundManager.playReelStop(reelIdx);
-        if (colScatters > 0) {
-          currentScatters += colScatters;
-          setLandedScatterCount(currentScatters);
-
-          if (currentScatters >= 3) {
-            // High tier scatter gong!
-            soundManager.playGrandScatterBell(currentScatters);
-          } else {
-            soundManager.playScatterLand(currentScatters);
-          }
-        }
-
-        // Normal spins tease after two scatters; the high-frequency and
-        // Unknown Extreme modes also build anticipation from a single scatter.
-        const nearMissMode = modeToUse === 'bonus_chance' || modeToUse === 'unknown_extreme';
-        if (!skipCurrentSpinRef.current && (currentScatters >= 2 || (nearMissMode && currentScatters >= 1)) && reelIdx < 4) {
-          teaseActive = true;
-          setTeaseReels((prev) => {
-            const next = [...prev];
-            for (let r = reelIdx + 1; r < 5; r++) next[r] = true;
-            return next;
-          });
-        }
-      }
-
-      // Reset skip flag after reels land so a second click can skip post-spin animations
-      skipCurrentSpinRef.current = false;
-
-      // Let all five reels land first. Then the captain reveals the held-back
-      // scatter with a sword slash, matching the booked board exactly.
+      // Only on ~30% of bonus boards (stagedScatter !== null): the final scatter
+      // was held back behind a decoy symbol. Once reels settle, Swashbuckler leaps in,
+      // slashes that decoy cleanly in two, and reveals the Scatter underneath.
+      // On the other ~70% of bonus boards, all scatters land naturally with no pirate cut.
       if (stagedScatter) {
         captainRevealShown = true;
-        await waitOrSkip(pace(280));
+        const revealTiming = SPIN_TIMING[spinSpeedRef.current];
+        await waitOrSkip(revealTiming.captainRevealPreMs);
         setCaptainReveal({ count: outcome.scatterCount, reel: stagedScatter.reel, row: stagedScatter.row, phase: 'cut' });
-        soundManager.playTeaseRiser(0.52);
-        await waitOrSkip(1400);
+        soundManager.playTeaseRiser(0.45);
+        await waitOrSkip(revealTiming.captainRevealCutMs);
         setCaptainReveal({ count: outcome.scatterCount, reel: stagedScatter.reel, row: stagedScatter.row, phase: 'scatter' });
         triggerExplosion((stagedScatter.reel + 0.5) * 20, (stagedScatter.row + 0.5) * 33.33, 'wild');
         setGrid((prev) => {
@@ -727,26 +1023,19 @@ export default function SlotGamePage() {
         currentScatters += 1;
         setLandedScatterCount(currentScatters);
         soundManager.playGrandScatterBell(currentScatters);
-        await waitOrSkip(1050);
+        await waitOrSkip(revealTiming.captainRevealSettleMs);
         setCaptainReveal(null);
       }
 
-      // All 5 reels have stopped! Complete spin evaluation
+      // All 5 reels have stopped & settled cleanly! Complete spin evaluation.
       setTeaseReels([false, false, false, false, false]);
       if (!captainRevealShown) setCaptainReveal(null);
-      setIsSpinning(false);
-      // Hold the input lock until the awarded bonus is entered.
-      isExecutingRef.current = Boolean(outcome.bonusTriggered);
 
       const isBigWinOutcome =
         outcome.totalWin >= currentBet * 100 ||
         outcome.totalWin / spinCost >= 30 ||
         outcome.isMaxWin;
-      if (outcome.bonusTriggered) {
-        bonusAnimationSpeedRef.current = isSimulationRunRef.current || isAutoActiveRef.current
-          ? autoSpeedFactorRef.current
-          : isSuperTurbo ? 4 : isTurbo ? 2 : 1;
-      }
+
       // Handle win — published books already include full feature value when a bonus triggers.
       if (outcome.totalWin > 0) {
         // Bonus totals are revealed connection by connection below; standard
@@ -754,14 +1043,14 @@ export default function SlotGamePage() {
         setLastWin(outcome.bonusTriggered ? 0 : outcome.totalWin);
         setWinningHits(outcome.lineHits);
         setWildMultiplier(outcome.wildMultiplier);
-        // Only bring the swashbuckler out occasionally on notable wins (>= 5x spin cost, 25% chance)
+        // Bring Swashbuckler out to celebrate notable base-game wins (>= 3x bet; guaranteed >= 5x)
         if (
           !outcome.bonusTriggered &&
           !isBigWinOutcome &&
-          outcome.totalWin >= spinCost * 5 &&
-          Math.random() < 0.25
+          outcome.totalWin >= currentBet * 3 &&
+          (outcome.totalWin >= currentBet * 5 || Math.random() < 0.65)
         ) {
-          showCaptainCameo(outcome.totalWin, outcome.totalWin / spinCost);
+          showCaptainCameo(outcome.totalWin, outcome.totalWin / currentBet);
         }
         if (outcome.bonusTriggered) {
           let bonusLineWins = (outcome.bonusSpinFrames || []).reduce((sum, frame) => {
@@ -779,12 +1068,11 @@ export default function SlotGamePage() {
         }
 
         skipCurrentSpinRef.current = false;
-        const lineStepMs = isSuperTurbo ? 35 : isTurbo ? 90 : pace(310);
         for (let idx = 0; idx < outcome.lineHits.length; idx++) {
           setActiveHitIndex(idx);
           if (!skipCurrentSpinRef.current) {
             soundManager.playLineWin(idx);
-            await waitOrSkip(lineStepMs);
+            await waitOrSkip(SPIN_TIMING[spinSpeedRef.current].paylineStepMs);
           }
         }
 
@@ -803,14 +1091,11 @@ export default function SlotGamePage() {
           setBalance((prev) => prev + outcome.totalWin);
         }
         if (isBigWinOutcome && !outcome.bonusTriggered) {
-          await waitOrSkip(isSuperTurbo ? 220 : isTurbo ? 450 : pace(950));
+          await waitOrSkip(SPIN_TIMING[spinSpeedRef.current].bigWinPreDelayMs);
           setIsCelebrationTotal(false);
           setCelebrationAmount(outcome.totalWin);
           celebrationPendingRef.current = true;
           setIsCelebrationOpen(true);
-          if (Math.random() < 0.45) {
-            showCaptainCameo(outcome.totalWin, outcome.totalWin / spinCost);
-          }
           soundManager.playWin(true);
         } else if (!outcome.bonusTriggered) {
           soundManager.playWin(false);
@@ -833,6 +1118,11 @@ export default function SlotGamePage() {
         setLastWin(0);
       }
 
+      setIsSpinning(false);
+      spinPhaseRef.current = 'idle';
+      // Hold the input lock until the awarded bonus is entered.
+      isExecutingRef.current = Boolean(outcome.bonusTriggered);
+
       // Mystery text if Unknown Bonus or Extreme (only if bonus not triggered)
       if (outcome.mysteryOutcomeText && !outcome.bonusTriggered) {
         setMysteryText(outcome.mysteryOutcomeText);
@@ -842,17 +1132,18 @@ export default function SlotGamePage() {
 
       // Trigger Bonus Free Spins Intro Screen if awarded!
       if (outcome.bonusTriggered && outcome.bonusType) {
+        const introDelay = SPIN_TIMING[spinSpeedRef.current].bonusIntroDelayMs;
         setTimeout(() => {
           const finalScatters =
             currentScatters >= 3
               ? currentScatters
               : outcome.bonusType === 'ethereal'
-              ? 6
-              : outcome.bonusType === 'legend'
-              ? 5
-              : outcome.bonusType === 'ghost'
-              ? 4
-              : 3;
+                ? 6
+                : outcome.bonusType === 'legend'
+                  ? 5
+                  : outcome.bonusType === 'ghost'
+                    ? 4
+                    : 3;
           setPendingBonus({
             bonusType: outcome.bonusType!,
             scatterCount: finalScatters,
@@ -860,7 +1151,7 @@ export default function SlotGamePage() {
             startMultiplier: getBonusStartMultiplier(finalScatters, outcome.bonusSpinFrames),
           });
           setIsBonusIntroOpen(true);
-        }, pace(1600));
+        }, introDelay);
       }
 
       // Autoplay loop continuation using robust refs
@@ -907,7 +1198,10 @@ export default function SlotGamePage() {
             // The celebration owns the pause. Resume only after the player closes it.
             autoResumeAfterCelebrationRef.current = true;
           } else {
-          const pauseTime = pace(outcome.totalWin > 0 ? (isTurbo ? 900 : 2000) : (isTurbo ? 350 : 800));
+            const nextTiming = SPIN_TIMING[spinSpeedRef.current];
+            const pauseTime = outcome.totalWin > 0
+              ? nextTiming.betweenSpinsWinMs
+              : nextTiming.betweenSpinsNoWinMs;
             setTimeout(() => {
               if (isAutoActiveRef.current && !isBonusActive) executeSpinRef.current();
             }, pauseTime);
@@ -921,8 +1215,6 @@ export default function SlotGamePage() {
       activeMode,
       balance,
       currentBet,
-      isTurbo,
-      isSuperTurbo,
       isMenuOpen,
       isPaytableOpen,
       isEnhancersOpen,
@@ -933,8 +1225,11 @@ export default function SlotGamePage() {
       isBonusIntroOpen,
       pendingBonus,
       isCelebrationOpen,
+      animateReelStops,
       stopAutoplay,
       showCaptainCameo,
+      triggerExplosion,
+      waitOrSkip,
     ]
   );
 
@@ -993,57 +1288,56 @@ export default function SlotGamePage() {
     requestSkipCurrentAnimation,
   ]);
   // ----------------------------------------------------
-  // Controlled Sequential Free Spins Executor
+  // Controlled Sequential Free Spins Executor (100% speed parity with base game)
   // ----------------------------------------------------
   const runNextFreeSpin = useCallback(async () => {
     if (skipBonusNowRef.current) return;
     if (isBonusSpinExecutingRef.current) return;
-    const animationSpeed = Math.max(
-      bonusAnimationSpeedRef.current,
-      isSuperTurbo ? 4 : isTurbo ? 2 : 1
-    );
-    const pace = (milliseconds: number) => Math.max(25, Math.round(milliseconds / animationSpeed));
+    if (bonusNextSpinTimerRef.current) {
+      clearTimeout(bonusNextSpinTimerRef.current);
+      bonusNextSpinTimerRef.current = null;
+    }
+
     if (bonusSpinsRemainingRef.current <= 0) {
       const surge = wildSurgeRef.current;
       if (surge && surge.linesAwarded > 0 && wildSurgePhaseRef.current === 'pending') {
         isBonusSpinExecutingRef.current = true;
         skipCurrentSpinRef.current = false;
+        spinPhaseRef.current = 'post';
         setIsSpinning(true);
         wildSurgePhaseRef.current = 'announcement';
         setWildSurgeAnnouncement({ wildCount: surge.wildCount, linesAwarded: surge.linesAwarded });
-        await waitOrSkip(pace(1400));
+        await waitOrSkip(SPIN_TIMING[spinSpeedRef.current].wildSurgeAnnouncementMs);
         if (skipBonusNowRef.current) return;
 
         setWildSurgeAnnouncement(null);
         wildSurgePhaseRef.current = 'spin';
         setWildSurgeFinaleActive(true);
         setBonusWildCount(surge.wildCount);
-        setIsSpinning(true);
-        setSpinningReels([true, true, true, true, true]);
-        soundManager.startReelSpin(isTurbo);
+        setWinningHits([]);
+        setActiveHitIndex(null);
+
         const surgeResult = evaluateBonusSpinFrame(surge.frame, currentBet);
-        skipCurrentSpinRef.current = false;
-        for (let reel = 0; reel < 5; reel++) {
-          await waitOrSkip(isSuperTurbo ? 45 : isTurbo ? 110 : pace(360));
-          if (skipBonusNowRef.current) return;
-          setSpinningReels((previous) => previous.map((value, index) => index === reel ? false : value));
-          setGrid((previous) => previous.map((column, index) => index === reel ? surgeResult.grid[reel] : column));
-          soundManager.playReelStop(reel);
-        }
-        const previousMultiplier = bonusMultiplierRef.current;
-        setBonusMultiplierRollCue(surgeResult.multiplier > previousMultiplier ? 'rise' : 'hold');
-        setBonusMultiplierRollId((rollId) => rollId + 1);
-        bonusMultiplierRef.current = surgeResult.multiplier;
-        setBonusMultiplier(surgeResult.multiplier);
-        setWildMultiplier(surgeResult.multiplier);
-        await waitOrSkip(isSuperTurbo ? 90 : isTurbo ? 180 : pace(BONUS_MULTIPLIER_ROLL_MS));
-        if (skipBonusNowRef.current) return;
+        const surgeStopResult = await animateReelStops({
+          targetGrid: surgeResult.grid,
+          enableScatterTease: false,
+          abortOnBonusSkip: true,
+          onAllReelsStopped: () => {
+            const previousMultiplier = bonusMultiplierRef.current;
+            setBonusMultiplierRollCue(surgeResult.multiplier > previousMultiplier ? 'rise' : 'hold');
+            setBonusMultiplierRollId((rollId) => rollId + 1);
+            bonusMultiplierRef.current = surgeResult.multiplier;
+            setBonusMultiplier(surgeResult.multiplier);
+            setWildMultiplier(surgeResult.multiplier);
+          },
+        });
+        if (surgeStopResult.aborted || skipBonusNowRef.current) return;
+
         const surgeHits = surgeResult.lineHits;
         setWinningHits(surgeHits);
         const spinWinBeforeConnections = bonusAccumulatedWinRef.current;
         let finalWinShown = false;
         skipCurrentSpinRef.current = false;
-        const surgeLineStepMs = isSuperTurbo ? 40 : isTurbo ? 95 : pace(300);
         for (let index = 0; index < surgeHits.length; index++) {
           setActiveHitIndex(index);
           setLastWin(advanceBonusPayoutProgress(
@@ -1053,7 +1347,7 @@ export default function SlotGamePage() {
           ));
           if (!skipCurrentSpinRef.current) {
             soundManager.playLineWin(index);
-            await waitOrSkip(surgeLineStepMs);
+            await waitOrSkip(SPIN_TIMING[spinSpeedRef.current].paylineStepMs);
           }
           if (skipBonusNowRef.current) return;
           finalWinShown = true;
@@ -1064,9 +1358,13 @@ export default function SlotGamePage() {
         setActiveHitIndex(null);
         setWildSurgeFinaleActive(false);
         setIsSpinning(false);
+        spinPhaseRef.current = 'idle';
         isBonusSpinExecutingRef.current = false;
         wildSurgePhaseRef.current = 'done';
-        setTimeout(() => runNextFreeSpinRef.current(), isSuperTurbo ? 120 : isTurbo ? 240 : pace(450));
+        bonusNextSpinTimerRef.current = setTimeout(
+          () => runNextFreeSpinRef.current(),
+          SPIN_TIMING[spinSpeedRef.current].betweenSpinsNoWinMs
+        );
         return;
       }
 
@@ -1086,7 +1384,7 @@ export default function SlotGamePage() {
           .then((ended) => {
             if (ended.balance !== undefined) setBalance(ended.balance);
           })
-          .catch(() => {});
+          .catch(() => { });
       }
       bonusPayoutPrepaidRef.current = 0;
       isSimulationBonusPreviewRef.current = false;
@@ -1096,74 +1394,56 @@ export default function SlotGamePage() {
       wildSurgeRef.current = undefined;
       wildSurgePhaseRef.current = 'done';
       setIsSpinning(false);
+      spinPhaseRef.current = 'idle';
       isBonusSpinExecutingRef.current = false;
-      setTimeout(() => {
+      bonusNextSpinTimerRef.current = setTimeout(() => {
         setIsBonusActive(false);
         setBonusMultiplierRollCue(null);
         setIsCelebrationTotal(true);
         setCelebrationAmount(finalBonusTotal);
         setIsCelebrationOpen(true);
-        if (finalBonusTotal > 0 && Math.random() < 0.35) {
-          showCaptainCameo(finalBonusTotal, finalBonusTotal / currentBet);
-        }
         settlePausedSimulation('Bonus round complete. Resume the remaining simulation spins.');
-      }, isSuperTurbo ? 350 : isTurbo ? 550 : 900);
+      }, SPIN_TIMING[spinSpeedRef.current].bonusCompleteDelayMs);
       return;
     }
 
     isBonusSpinExecutingRef.current = true;
     skipCurrentSpinRef.current = false;
     setIsSpinning(true);
-
-    // Initial spin pause - comfortable slot pacing
-    await waitOrSkip(isSuperTurbo ? 45 : isTurbo ? 110 : pace(360));
-    if (skipBonusNowRef.current) return;
-
-    setSpinningReels([true, true, true, true, true]);
-    soundManager.startReelSpin(isTurbo);
+    setWinningHits([]);
+    setActiveHitIndex(null);
 
     // Compute free spin result
     const recordedFrame = bonusSpinFramesRef.current.shift();
     const freeRes = recordedFrame
       ? evaluateBonusSpinFrame(recordedFrame, currentBet)
       : playBonusFreeSpin(
-          bonusTypeRef.current,
-          currentBet,
-          bonusMultiplierRef.current
+        bonusTypeRef.current,
+        currentBet,
+        bonusMultiplierRef.current
+      );
+
+    // Run the EXACT same 5-reel spin, stop, tease, slam-stop & settle sequence as base game!
+    const stopResult = await animateReelStops({
+      targetGrid: freeRes.grid,
+      enableScatterTease: true,
+      abortOnBonusSkip: true,
+      onAllReelsStopped: () => {
+        const previousMultiplier = bonusMultiplierRef.current;
+        setBonusMultiplierRollCue(freeRes.multiplier > previousMultiplier ? 'rise' : 'hold');
+        setBonusMultiplierRollId((rollId) => rollId + 1);
+        bonusMultiplierRef.current = freeRes.multiplier;
+        // Keep the published frame multiplier and paytable line values intact.
+        setBonusMultiplier(freeRes.multiplier);
+        const wildsOnBoard = freeRes.grid.reduce(
+          (count, reel) => count + reel.filter((symbol) => symbol === 'WILD').length,
+          0
         );
-
-    // Sequential stops across the 5 reels with visible rolling & deceleration
-    for (let r = 0; r < 5; r++) {
-      const delay = isSuperTurbo ? 40 : isTurbo ? 105 : pace(340);
-      await waitOrSkip(delay);
-      if (skipBonusNowRef.current) return;
-
-      setSpinningReels((prev) => {
-        const next = [...prev];
-        next[r] = false;
-        return next;
-      });
-
-      setGrid((prev) => {
-        const next = [...prev];
-        next[r] = freeRes.grid[r];
-        return next;
-      });
-
-      soundManager.playReelStop(r);
-    }
-
-    const previousMultiplier = bonusMultiplierRef.current;
-    setBonusMultiplierRollCue(freeRes.multiplier > previousMultiplier ? 'rise' : 'hold');
-    setBonusMultiplierRollId((rollId) => rollId + 1);
-    bonusMultiplierRef.current = freeRes.multiplier;
-    // Keep the published frame multiplier and paytable line values intact.
-    setBonusMultiplier(freeRes.multiplier);
-    await waitOrSkip(isSuperTurbo ? 75 : isTurbo ? 160 : pace(420));
-    if (skipBonusNowRef.current) return;
-    const wildsOnBoard = freeRes.grid.reduce((count, reel) => count + reel.filter((symbol) => symbol === 'WILD').length, 0);
-    bonusWildCountRef.current += wildsOnBoard;
-    setBonusWildCount(bonusWildCountRef.current);
+        bonusWildCountRef.current += wildsOnBoard;
+        setBonusWildCount(bonusWildCountRef.current);
+      },
+    });
+    if (stopResult.aborted || skipBonusNowRef.current) return;
 
     // Deduct 1 spin from remaining
     bonusSpinsRemainingRef.current -= 1;
@@ -1175,7 +1455,7 @@ export default function SlotGamePage() {
       setBonusTotalSpins(bonusTotalSpinsRef.current);
       setRetriggerSpins(freeRes.retriggerSpins);
       soundManager.playScatterLand(3);
-      await waitOrSkip(isSuperTurbo ? 260 : isTurbo ? 550 : pace(1100));
+      await waitOrSkip(SPIN_TIMING[spinSpeedRef.current].retriggerToastMs);
       if (skipBonusNowRef.current) return;
       setRetriggerSpins(0);
     }
@@ -1183,14 +1463,13 @@ export default function SlotGamePage() {
     setBonusSpinsRemaining(bonusSpinsRemainingRef.current);
 
     // Show each exact paytable connection and add that same amount to the
-    // running round total.
+    // running round total (using the exact same paylineStepMs as base game).
     const lineHitsToShow = freeRes.lineHits;
     const hasAnotherFrame = bonusSpinFramesRef.current.length > 0;
     const hasSurge = Boolean(wildSurgeRef.current?.linesAwarded);
     const isFinalBonusFrame = !hasAnotherFrame && !hasSurge;
     setWinningHits(lineHitsToShow);
     skipCurrentSpinRef.current = false;
-    const freeSpinLineStepMs = isSuperTurbo ? 35 : isTurbo ? 85 : pace(280);
     for (let idx = 0; idx < lineHitsToShow.length; idx++) {
       setActiveHitIndex(idx);
       setLastWin(advanceBonusPayoutProgress(
@@ -1200,7 +1479,7 @@ export default function SlotGamePage() {
       ));
       if (!skipCurrentSpinRef.current) {
         soundManager.playLineWin(idx);
-        await waitOrSkip(freeSpinLineStepMs);
+        await waitOrSkip(SPIN_TIMING[spinSpeedRef.current].paylineStepMs);
       }
       if (skipBonusNowRef.current) return;
     }
@@ -1213,42 +1492,37 @@ export default function SlotGamePage() {
     const spinWin = freeRes.spinWin;
     const isBig = spinWin >= currentBet * 30;
     soundManager.playWin(isBig);
-    // Only bring the swashbuckler out occasionally on strong free spin hits (>= 8x bet, 22% chance)
-    if (spinWin >= currentBet * 8 && Math.random() < 0.22) {
+    // Bring Swashbuckler out on strong free-spin wins (>= 5x bet; guaranteed >= 10x) when not opening Big Win modal
+    if (!isBig && spinWin >= currentBet * 5 && (spinWin >= currentBet * 10 || Math.random() < 0.6)) {
       showCaptainCameo(spinWin, spinWin / currentBet);
     }
     if (isBig) {
-      await waitOrSkip(isSuperTurbo ? 200 : isTurbo ? 420 : pace(900));
+      await waitOrSkip(SPIN_TIMING[spinSpeedRef.current].bigWinPreDelayMs);
       if (skipBonusNowRef.current) return;
       setActiveHitIndex(null);
       setIsCelebrationTotal(false);
       setCelebrationAmount(spinWin);
       setIsCelebrationOpen(true);
       isBonusSpinExecutingRef.current = false;
+      spinPhaseRef.current = 'idle';
       setIsSpinning(false);
       return;
     }
 
-    await waitOrSkip(
-      lineHitsToShow.length
-        ? isSuperTurbo ? 70 : isTurbo ? 160 : pace(420)
-        : isSuperTurbo ? 45 : isTurbo ? 110 : pace(280)
-    );
-    if (skipBonusNowRef.current) return;
-
     setActiveHitIndex(null);
     setIsSpinning(false);
+    spinPhaseRef.current = 'idle';
     isBonusSpinExecutingRef.current = false;
 
-    // Check if more spins remain or if finished
-    if (bonusSpinsRemainingRef.current > 0) {
-      setTimeout(() => {
-        runNextFreeSpinRef.current();
-      }, isSuperTurbo ? 55 : isTurbo ? 130 : pace(360));
-    } else {
-      setTimeout(() => runNextFreeSpinRef.current(), isSuperTurbo ? 90 : isTurbo ? 180 : 350);
-    }
-  }, [currentBet, isTurbo, isSuperTurbo, sessionParams.rgsUrl, sessionParams.sessionId, settlePausedSimulation, showCaptainCameo, waitOrSkip]);
+    // Schedule next free spin using the exact same inter-spin pacing as base Autoplay
+    const nextTiming = SPIN_TIMING[spinSpeedRef.current];
+    const nextDelayMs = bonusSpinsRemainingRef.current > 0
+      ? (lineHitsToShow.length > 0 ? nextTiming.betweenSpinsWinMs : nextTiming.betweenSpinsNoWinMs)
+      : nextTiming.betweenSpinsNoWinMs;
+    bonusNextSpinTimerRef.current = setTimeout(() => {
+      runNextFreeSpinRef.current();
+    }, nextDelayMs);
+  }, [animateReelStops, currentBet, sessionParams.rgsUrl, sessionParams.sessionId, settlePausedSimulation, showCaptainCameo, waitOrSkip]);
 
   // Keep runNextFreeSpinRef synced
   useEffect(() => {
@@ -1286,14 +1560,18 @@ export default function SlotGamePage() {
     setPendingBonus(null);
 
     // Start the feature only after the saved opening multiplier has settled.
-    setTimeout(() => {
+    bonusNextSpinTimerRef.current = setTimeout(() => {
       runNextFreeSpinRef.current();
-    }, 300);
+    }, SPIN_TIMING[spinSpeedRef.current].betweenSpinsNoWinMs);
   };
 
   const handleConfirmSkipBonus = () => {
     setIsSkipBonusConfirmOpen(false);
     skipBonusNowRef.current = true;
+    abortBonusWaits();
+    spinPhaseRef.current = 'idle';
+    slamStopActiveRef.current = false;
+    setIsSlamStopping(false);
     wildSurgePhaseRef.current = 'done';
     wildSurgeRef.current = undefined;
     setWildSurgeAnnouncement(null);
@@ -1336,13 +1614,14 @@ export default function SlotGamePage() {
   const handleCelebrationDismiss = () => {
     celebrationPendingRef.current = false;
     setIsCelebrationOpen(false);
+    const resumeDelay = SPIN_TIMING[spinSpeedRef.current].betweenSpinsNoWinMs;
 
     if (!isCelebrationTotal && autoResumeAfterCelebrationRef.current) {
       autoResumeAfterCelebrationRef.current = false;
       if (isAutoActiveRef.current && autoSpinsRemainingRef.current > 0) {
         setTimeout(() => {
           if (isAutoActiveRef.current && autoSpinsRemainingRef.current > 0) executeSpinRef.current();
-        }, isTurbo ? 350 : 850);
+        }, resumeDelay);
       }
     }
 
@@ -1361,20 +1640,16 @@ export default function SlotGamePage() {
           if (isAutoActiveRef.current && autoSpinsRemainingRef.current > 0) {
             executeSpinRef.current();
           }
-        }, isTurbo ? 350 : 850);
+        }, resumeDelay);
       }
       return;
     }
 
     // If inside active free spins
     if (isBonusActive) {
-      if (bonusSpinsRemainingRef.current > 0) {
-        setTimeout(() => {
-          runNextFreeSpinRef.current();
-        }, 400);
-      } else {
-        setTimeout(() => runNextFreeSpinRef.current(), 300);
-      }
+      bonusNextSpinTimerRef.current = setTimeout(() => {
+        runNextFreeSpinRef.current();
+      }, resumeDelay);
     }
   };
 
@@ -1385,9 +1660,9 @@ export default function SlotGamePage() {
 
   const handleToggleFullscreen = () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      document.documentElement.requestFullscreen().catch(() => { });
     } else {
-      document.exitFullscreen().catch(() => {});
+      document.exitFullscreen().catch(() => { });
     }
   };
 
@@ -1395,7 +1670,6 @@ export default function SlotGamePage() {
     isSimulationRunRef.current = false;
     simulationRunRef.current = null;
     setSimulationRun(null);
-    autoSpeedFactorRef.current = isSuperTurbo ? 2 : 1;
     isAutoActiveRef.current = true;
     autoSpinsRemainingRef.current = opts.spins;
     autoStopOnWinRef.current = opts.stopOnWin;
@@ -1453,7 +1727,6 @@ export default function SlotGamePage() {
     };
     simulationModeRef.current = mode;
     simulationStopBonusesRef.current = opts.stopOnBonuses;
-    autoSpeedFactorRef.current = opts.speed;
     isSimulationRunRef.current = true;
     simulationRunRef.current = initial;
     setSimulationRun(initial);
@@ -1488,8 +1761,6 @@ export default function SlotGamePage() {
     isSimulationRunRef.current = true;
     isSimulationBonusPreviewRef.current = true;
     setIsSimulationBonusPreview(true);
-    autoSpeedFactorRef.current = current.speed;
-    bonusAnimationSpeedRef.current = current.speed;
     executeSpinRef.current(current.mode, outcome);
   };
 
@@ -1594,7 +1865,6 @@ export default function SlotGamePage() {
   }, [balance, currentBet, sessionParams, stopAutoplay]);
 
   const handleSimulationSpeedChange = (speed: SpinSpeed) => {
-    autoSpeedFactorRef.current = speed;
     setSimulationRun((current) => {
       if (!current) return current;
       const updated = { ...current, speed };
@@ -1615,7 +1885,13 @@ export default function SlotGamePage() {
 
   // Loader Screen (Stake Engine [275])
   if (isLoading) {
-    return <StudioLoadingScreen gameName="Loading Sea Raider…" />;
+    return (
+      <StudioLoadingScreen
+        gameName="Loading Sea Raider…"
+        progress={loadProgress}
+        statusText={loadStatus}
+      />
+    );
   }
 
   if (connectionError) {
@@ -1638,8 +1914,8 @@ export default function SlotGamePage() {
       id="game-surface"
       className="relative w-screen h-screen overflow-hidden flex flex-col justify-between select-none bg-black"
     >
-      {/* Living backdrop: rolling ocean, ship sway and flickering deck lanterns */}
-      <SeaBackdrop glow={sceneGlow} />
+      {/* Living backdrop: rolling ocean, ship sway, flickering lanterns & bonus tempest */}
+      <SeaBackdrop glow={sceneGlow} isBonusActive={isBonusActive} />
 
       {/* Feature mode selector */}
       {isEnhancersOpen ? (
@@ -1664,6 +1940,7 @@ export default function SlotGamePage() {
                   alt="Sea Raider"
                   fill
                   priority
+                  unoptimized
                   sizes="(max-width: 640px) 112px, 256px"
                   className="object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]"
                 />
@@ -1698,6 +1975,7 @@ export default function SlotGamePage() {
                   alt="Ethereal Gold Studios"
                   fill
                   priority
+                  unoptimized
                   sizes="(max-width: 640px) 80px, 192px"
                   className="object-contain drop-shadow-[0_2px_10px_rgba(255,255,255,0.4)]"
                 />
@@ -1705,58 +1983,39 @@ export default function SlotGamePage() {
             </div>
           </header>
 
-          {/* Mobile-Only Top Action Bar for feature modes and Turbo */}
-          <div className="game-mobile-actions sm:hidden relative z-20 flex items-center justify-between px-3 w-full max-w-[440px] mx-auto -my-1 shrink-0">
-            <FeatureBuyButton
-              compact
-              onClick={() => setIsEnhancersOpen(true)}
-              isSocial={sessionParams.isSocial}
-              activeModeName={activeMode !== 'base' ? MODE_CONFIGS[activeMode].name.split(' ')[0] : null}
-            />
-
-            <button
-              onClick={cycleTurbo}
-              aria-label={isSuperTurbo ? 'Switch turbo off' : isTurbo ? 'Enable ultra turbo' : 'Enable turbo'}
-              title={isSuperTurbo ? 'Ultra Turbo · click to turn off' : isTurbo ? 'Turbo · click for Ultra Turbo' : 'Turbo off · click for Turbo'}
-              className="relative flex h-9 min-w-9 flex-col items-center justify-center active:scale-95 transition-transform"
-            >
-              <Image
-                src={
-                  isTurbo
-                    ? '/assets/aistudio/spin_speed_on_1eeebfcd.webp'
-                    : '/assets/aistudio/spin_speed_off_12664d81.webp'
-                }
-                alt="Turbo Spin"
-                fill
-                sizes="32px"
-                className="object-contain"
-              />
-              <span className="absolute -bottom-1 rounded bg-black/85 px-1 text-[6px] font-black leading-tight text-amber-200">
-                {isSuperTurbo ? 'ULTRA' : isTurbo ? 'TURBO' : 'OFF'}
-              </span>
-            </button>
-          </div>
-
-          {/* Center Stage: feature controls, reels, and bonus meter */}
-          <section className={`game-stage relative z-10 flex-1 flex items-center justify-center px-1 sm:px-4 md:px-6 w-full max-h-[74vh] min-h-0 gap-2 sm:gap-4 md:gap-6 ${isBonusActive ? 'game-stage--wild-surge' : ''}`}>
-            {/* Desktop left feature-mode button */}
-            <div className="hidden sm:flex flex-col items-center justify-center shrink-0">
+          {/* Center Stage: symmetric 3-column grid on desktop/laptop/landscape popouts (keeps reels dead-center 50.0% X)
+              and a tight centered vertical stack on portrait mobile */}
+          <section className={`game-stage relative z-10 flex-1 w-full min-h-0 ${isBonusActive ? 'game-stage--wild-surge' : ''}`}>
+            {/* Left Rail (Desktop, Laptop, Popout L & Popout S): GET BONUS + TURBO cleanly stacked in Col 1 */}
+            <div className="game-left-rail hidden sm:flex flex-col items-center justify-center shrink-0">
               <FeatureBuyButton
                 onClick={() => setIsEnhancersOpen(true)}
                 isSocial={sessionParams.isSocial}
                 activeModeName={activeMode !== 'base' ? MODE_CONFIGS[activeMode].name : null}
               />
-              <button
+              <TurboToggle
+                isTurbo={isTurbo}
+                isSuperTurbo={isSuperTurbo}
                 onClick={cycleTurbo}
-                title={isSuperTurbo ? 'Ultra Turbo · click to turn off' : isTurbo ? 'Turbo · click for Ultra Turbo' : 'Turbo off · click for Turbo'}
-                aria-label={isSuperTurbo ? 'Switch turbo off' : isTurbo ? 'Enable ultra turbo' : 'Enable turbo'}
-                className={`turbo-toggle mt-4 ${isTurbo ? 'turbo-toggle--on' : ''} ${isSuperTurbo ? 'turbo-toggle--ultra' : ''}`}
-              >
-                <span className="turbo-toggle__icon relative h-9 w-9 sm:h-10 sm:w-10">
-                  <Image src={isTurbo ? '/assets/aistudio/spin_speed_on_1eeebfcd.webp' : '/assets/aistudio/spin_speed_off_12664d81.webp'} alt="" fill sizes="40px" className="object-contain" />
-                </span>
-                <span className="turbo-toggle__label">{isSuperTurbo ? 'ULTRA TURBO' : isTurbo ? 'TURBO' : 'TURBO OFF'}</span>
-              </button>
+                className="game-left-rail__turbo mt-3"
+              />
+            </div>
+
+            {/* Portrait-Only Compact Action Row: GET BONUS + TURBO cleanly side-by-side right above the reels */}
+            <div className="game-mobile-actions sm:hidden relative z-20 flex items-center justify-center shrink-0">
+              <FeatureBuyButton
+                compact
+                onClick={() => setIsEnhancersOpen(true)}
+                isSocial={sessionParams.isSocial}
+                activeModeName={activeMode !== 'base' ? MODE_CONFIGS[activeMode].name : null}
+              />
+
+              <TurboToggle
+                compact
+                isTurbo={isTurbo}
+                isSuperTurbo={isSuperTurbo}
+                onClick={cycleTurbo}
+              />
             </div>
 
             {/* Central 5x3 Reel Grid Frame — Click/tap during active spin or win animation to fast-forward/finish */}
@@ -1767,7 +2026,7 @@ export default function SlotGamePage() {
                   requestSkipCurrentAnimation();
                 }
               }}
-              className="game-reel-shell relative flex-1 max-w-[1600px] flex items-center justify-center min-h-0"
+              className="game-reel-shell relative flex items-center justify-center min-h-0"
             >
               {/* Round line multiplier banner pinned above the reel frame */}
               <div className="game-multiplier-anchor absolute left-1/2 z-30 pointer-events-none">
@@ -1786,25 +2045,30 @@ export default function SlotGamePage() {
                 teaseReels={teaseReels}
                 winningHits={winningHits}
                 activeHitIndex={activeHitIndex}
-                wildMultiplier={wildMultiplier}
+                wildMultiplier={isBonusActive ? bonusMultiplier : wildMultiplier}
                 isBonusActive={isBonusActive}
                 explosions={explosions}
                 onExplosionComplete={handleExplosionComplete}
                 landedScatterCount={landedScatterCount}
-            captainRevealCount={captainReveal?.count ?? null}
-            captainRevealReel={captainReveal?.reel ?? null}
-            captainRevealRow={captainReveal?.row ?? null}
-            captainRevealPhase={captainReveal?.phase ?? null}
+                captainRevealCount={captainReveal?.count ?? null}
+                captainRevealReel={captainReveal?.reel ?? null}
+                captainRevealRow={captainReveal?.row ?? null}
+                captainRevealPhase={captainReveal?.phase ?? null}
                 isTurbo={isTurbo}
+                spinSpeed={spinSpeed}
+                isSlamStopping={isSlamStopping}
+                baseBet={currentBet}
                 currency={sessionParams.currency}
                 lanternBlaze={isCelebrationOpen}
               />
             </div>
 
-            {/* Give wide screens a side rail and small screens a horizontal meter below the reels. */}
-            <div className="game-wild-surge-rail hidden md:flex shrink-0 items-center justify-center">
+            {/* Right Rail (Col 3 on Desktop/Laptop/Popouts): symmetric 1fr track keeps reels dead-center even when empty */}
+            <div className="game-wild-surge-rail hidden sm:flex shrink-0 items-center justify-center">
               {isBonusActive && <WildSurgeMeter bonusType={bonusType} wildCount={bonusWildCount} orientation="vertical" />}
             </div>
+
+            {/* Portrait Mobile Horizontal Wild Surge Meter (shown cleanly below reels during bonus mode) */}
             <div className="game-wild-surge-rail-compact">
               {isBonusActive && <WildSurgeMeter bonusType={bonusType} wildCount={bonusWildCount} orientation="horizontal" />}
             </div>
@@ -1812,9 +2076,15 @@ export default function SlotGamePage() {
 
           {/* Bottom Control Bar Panel with Integrated Free Spins Dock */}
           <footer className="game-footer relative z-20 pb-2 sm:pb-3 w-full">
-            <ControlPanel
+            <ControlDock
               balance={balance}
               betLevel={currentBet}
+              betLevels={betLevels}
+              currentBetIndex={currentBetIndex}
+              onSelectBetIndex={(idx) => {
+                setCurrentBetIndex(idx);
+                soundManager.playSpinClick(1.08);
+              }}
               onIncreaseBet={handleIncreaseBet}
               onDecreaseBet={handleDecreaseBet}
               lastWin={lastWin}
@@ -1842,6 +2112,8 @@ export default function SlotGamePage() {
               bonusFinale={isBonusActive && isSpinning && bonusSpinsRemaining === 0 && wildSurgeFinaleActive}
               isSimulationPaused={Boolean(simulationRun?.isPaused || simulationRun?.isRunning)}
               isTurbo={isTurbo}
+              isSuperTurbo={isSuperTurbo}
+              onCycleTurbo={cycleTurbo}
               onSkipBonus={() => {
                 setSkipBonusHasBigWin(bonusPayoutBigWinRef.current);
                 setIsSkipBonusConfirmOpen(true);
@@ -1947,6 +2219,7 @@ export default function SlotGamePage() {
         />
       )}
       <CaptainCameo cameo={captainCameo} elevated={isCelebrationOpen} currency={sessionParams.currency} />
+      <RetriggerToast extraSpins={retriggerSpins} />
       {wildSurgeAnnouncement && (
         <WildSurgeAnnouncement
           wildCount={wildSurgeAnnouncement.wildCount}

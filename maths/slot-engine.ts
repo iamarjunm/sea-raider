@@ -126,18 +126,18 @@ export const PAYLINES: [number, number][][] = [
   [[0, 0], [1, 2], [2, 1], [3, 0], [4, 2]], // 20
 ];
 
-// Calibrated Reel Strips
+// Calibrated Reel Strips (balanced ~50% pirate premiums H1–H4, ~40% royals L1–L5, rich WILDs)
 export const BASE_REEL_STRIPS: SymbolId[][] = [
-  // Reel 0
-  ['H1', 'L5', 'H2', 'L4', 'H3', 'L3', 'H4', 'L2', 'L1', 'L5', 'L4', 'L3', 'L2', 'L1', 'H1', 'H2', 'H3', 'H4', 'L5', 'L4', 'L3', 'L2', 'L1', 'L5', 'L4', 'L3', 'L2', 'L1', 'H1', 'H2', 'L5', 'L4', 'L3', 'L2', 'L1', 'WILD'],
-  // Reel 1
-  ['L5', 'WILD', 'L4', 'L3', 'L5', 'L2', 'L1', 'H1', 'H2', 'H3', 'H4', 'L4', 'SCATTER', 'L3', 'L2', 'L1', 'WILD', 'L5', 'L4', 'L3', 'L2', 'L1', 'H1', 'H2', 'H3', 'H4', 'L5', 'L4', 'L3', 'L2', 'L1', 'WILD', 'H1', 'L5', 'L4', 'L3'],
-  // Reel 2
-  ['L5', 'WILD', 'L4', 'L3', 'L5', 'L2', 'L1', 'H1', 'H2', 'H3', 'H4', 'L4', 'SCATTER', 'L3', 'L2', 'L1', 'WILD', 'L5', 'L4', 'L3', 'L2', 'L1', 'H1', 'H2', 'H3', 'H4', 'L5', 'L4', 'L3', 'L2', 'L1', 'WILD', 'H1', 'L5', 'L4', 'L3'],
-  // Reel 3
-  ['L5', 'L4', 'L3', 'L2', 'L1', 'H4', 'H3', 'H2', 'H1', 'L5', 'WILD', 'L4', 'L3', 'L2', 'L1', 'SCATTER', 'L5', 'L4', 'L3', 'L2', 'L1', 'H4', 'H3', 'H2', 'H1', 'L5', 'L4', 'L3', 'L2', 'L1', 'WILD', 'H4', 'H3', 'L5', 'L4', 'L3'],
-  // Reel 4
-  ['L5', 'L4', 'L3', 'L2', 'L1', 'H4', 'H3', 'H2', 'H1', 'L5', 'L4', 'L3', 'L2', 'L1', 'SCATTER', 'L5', 'L4', 'L3', 'L2', 'L1', 'H4', 'H3', 'H2', 'H1', 'L5', 'L4', 'L3', 'L2', 'L1', 'H4', 'H3', 'H2', 'H1', 'L5', 'L4', 'SCATTER'],
+  // Reel 0 (36: 18H, 16L, 2W, 0S)
+  ['H1', 'L5', 'H2', 'L4', 'H3', 'L3', 'H4', 'L2', 'H1', 'L1', 'H2', 'WILD', 'H3', 'L5', 'H4', 'L4', 'H2', 'L3', 'H3', 'L2', 'H1', 'L1', 'H4', 'L4', 'H2', 'L5', 'H3', 'L3', 'H4', 'L2', 'H1', 'L1', 'H3', 'L4', 'H2', 'WILD'],
+  // Reel 1 (36: 18H, 14L, 3W, 1S)
+  ['H2', 'WILD', 'L4', 'H3', 'L5', 'H4', 'L1', 'H1', 'H2', 'L3', 'H4', 'L2', 'SCATTER', 'H3', 'L1', 'H1', 'WILD', 'H4', 'L4', 'H2', 'L3', 'H3', 'H1', 'L2', 'H2', 'H4', 'L5', 'H3', 'L4', 'H1', 'L1', 'WILD', 'H2', 'L3', 'H4', 'L2'],
+  // Reel 2 (36: 18H, 14L, 3W, 1S)
+  ['H3', 'WILD', 'L5', 'H1', 'L3', 'H4', 'L2', 'H2', 'H3', 'L1', 'H1', 'L4', 'SCATTER', 'H4', 'L2', 'H2', 'WILD', 'H3', 'L5', 'H1', 'L3', 'H4', 'H2', 'L1', 'H3', 'H1', 'L4', 'H4', 'L5', 'H2', 'L1', 'WILD', 'H1', 'L3', 'H3', 'L2'],
+  // Reel 3 (36: 18H, 15L, 2W, 1S)
+  ['H4', 'L4', 'H3', 'L2', 'H1', 'L1', 'H2', 'L5', 'H3', 'L3', 'WILD', 'H4', 'L4', 'H2', 'L1', 'SCATTER', 'H1', 'L5', 'H3', 'L2', 'H4', 'L3', 'H2', 'H1', 'L4', 'H3', 'L5', 'H2', 'L2', 'H4', 'WILD', 'H1', 'H3', 'L3', 'H2', 'L1'],
+  // Reel 4 (36: 18H, 15L, 1W, 2S)
+  ['H1', 'L5', 'H4', 'L2', 'H2', 'L1', 'H3', 'L4', 'H1', 'L3', 'H4', 'L5', 'H2', 'L1', 'SCATTER', 'H3', 'L4', 'H1', 'L2', 'H4', 'L3', 'H2', 'H3', 'L5', 'H1', 'L4', 'H4', 'L2', 'H2', 'WILD', 'H3', 'L3', 'H4', 'L1', 'H1', 'SCATTER'],
 ];
 
 export type PlayMode =
@@ -794,6 +794,9 @@ export function playSpin(mode: PlayMode, baseBet: number = 1.0): SpinResult {
   };
 }
 
+const RECENT_FREE_SPIN_BOARDS: string[] = [];
+const RECENT_FREE_SPIN_MAX = 24;
+
 /**
  * Executes a single free spin in bonus mode
  */
@@ -809,46 +812,57 @@ export function playBonusFreeSpin(
   multiplier: number;
   retriggerSpins: number;
 } {
-  const grid = generateRandomGrid();
+  let grid = generateRandomGrid();
 
   // Bonus mode perks:
   let multiplier = currentMultiplier;
 
-  if (bonusType === 'curse') {
-    // Random wild multipliers 2x to 5x
-    multiplier = Math.floor(Math.random() * 4) + 2;
-    if (Math.random() < 0.4) {
-      grid[Math.floor(Math.random() * 5)][Math.floor(Math.random() * 3)] = 'WILD';
-    }
-  } else if (bonusType === 'ghost') {
-    // Sticky / enhanced wilds with growing multiplier
-    multiplier = Math.min(currentMultiplier + 1, 20);
-    grid[1][1] = 'WILD';
-    if (Math.random() < 0.5) {
+  for (let attempt = 0; attempt < 16; attempt++) {
+    grid = generateRandomGrid();
+    if (bonusType === 'curse') {
+      // Progressive or energetic wild multipliers 2x to 6x
+      multiplier = Math.min(20, Math.max(currentMultiplier, Math.floor(Math.random() * 4) + 2));
+      if (Math.random() < 0.55) {
+        grid[Math.floor(Math.random() * 4) + 1][Math.floor(Math.random() * 3)] = 'WILD';
+      }
+    } else if (bonusType === 'ghost') {
+      // Enhanced roving wilds with growing multiplier (varied reel positions, not fixed [1][1])
+      multiplier = Math.min(currentMultiplier + 1, 25);
+      grid[1][Math.floor(Math.random() * 3)] = 'WILD';
+      if (Math.random() < 0.6) {
+        grid[Math.random() < 0.5 ? 2 : 3][Math.floor(Math.random() * 3)] = 'WILD';
+      }
+    } else if (bonusType === 'legend') {
+      // Guaranteed multiple wilds every spin
+      multiplier = Math.min(currentMultiplier + 2, 50);
+      grid[1][Math.floor(Math.random() * 3)] = 'WILD';
+      grid[2][Math.floor(Math.random() * 3)] = 'WILD';
       grid[3][Math.floor(Math.random() * 3)] = 'WILD';
-    }
-  } else if (bonusType === 'legend') {
-    // Guaranteed multiple wilds every spin
-    multiplier = Math.min(currentMultiplier + 2, 50);
-    grid[1][Math.floor(Math.random() * 3)] = 'WILD';
-    grid[2][Math.floor(Math.random() * 3)] = 'WILD';
-    grid[3][Math.floor(Math.random() * 3)] = 'WILD';
-  } else if (bonusType === 'ethereal') {
-    // Ethereal Cataclysm: Huge multipliers and connecting Wilds (full Wild lines reserved for Wild Surge)
-    multiplier = Math.min(currentMultiplier + 5, 100);
-    for (let c = 1; c <= 3; c++) {
-      if (Math.random() < 0.65) {
-        grid[c][Math.floor(Math.random() * 3)] = 'WILD';
+    } else if (bonusType === 'ethereal') {
+      // Ethereal Cataclysm: Huge multipliers and connecting Wilds (full Wild lines reserved for Wild Surge)
+      multiplier = Math.min(currentMultiplier + 5, 100);
+      for (let c = 1; c <= 3; c++) {
+        if (Math.random() < 0.65) {
+          grid[c][Math.floor(Math.random() * 3)] = 'WILD';
+        }
+      }
+      if (Math.random() < 0.35) {
+        grid[4][Math.floor(Math.random() * 3)] = 'WILD';
+      }
+      // Prevent full 5-of-a-kind Wild lines on free spins so Wild Surge retains its climax
+      for (const line of PAYLINES) {
+        if (line.every(([c, r]) => grid[c][r] === 'WILD')) {
+          grid[0][line[0][1]] = 'H1';
+        }
       }
     }
-    if (Math.random() < 0.35) {
-      grid[4][Math.floor(Math.random() * 3)] = 'WILD';
-    }
-    // Prevent full 5-of-a-kind Wild lines on free spins so Wild Surge retains its climax
-    for (const line of PAYLINES) {
-      if (line.every(([c, r]) => grid[c][r] === 'WILD')) {
-        grid[0][line[0][1]] = 'H1';
+    const sig = grid.map((col) => col.join(',')).join('|');
+    if (!RECENT_FREE_SPIN_BOARDS.includes(sig)) {
+      RECENT_FREE_SPIN_BOARDS.push(sig);
+      if (RECENT_FREE_SPIN_BOARDS.length > RECENT_FREE_SPIN_MAX) {
+        RECENT_FREE_SPIN_BOARDS.shift();
       }
+      break;
     }
   }
 

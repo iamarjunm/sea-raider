@@ -1,0 +1,637 @@
+/* ==========================================================================
+   Sea Raider — Ambient Night Cove & Bonus Tempest Scene Animations
+   Pure GPU-composited (transform / opacity) layers for oceanic deck swell,
+   low sea-mist, upper-sky storm lightning, night sky stars, shooting stars,
+   distant lighthouse beacon, volumetric deck lanterns, harbor fireflies &
+   bonus spectral sea-mist motes.
+   ========================================================================== */
+
+/* ---------- Visibility & Reduced-Motion Pause Controls ---------- */
+.sea-backdrop--paused,
+.sea-backdrop--paused *,
+.sea-backdrop--paused *::before,
+.sea-backdrop--paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- 0. Stable Ship-Deck Stage (zero full-viewport WebGL+SVG rotation stall) ---------- */
+.sea-backdrop__stage {
+  contain: layout paint size;
+}
+
+/* ---------- 0b. Bonus-Mode Upper-Sky Emerald-Amber Tempest Cloud Wash ---------- */
+.sea-tempest-sky {
+  position: absolute;
+  top: 0;
+  left: -8%;
+  width: 116%;
+  height: 38%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  background:
+    radial-gradient(ellipse 46% 68% at 24% 38%, rgba(16, 185, 129, 0.16) 0%, rgba(13, 148, 136, 0.06) 52%, transparent 78%),
+    radial-gradient(ellipse 48% 64% at 74% 34%, rgba(20, 184, 166, 0.15) 0%, rgba(245, 158, 11, 0.055) 56%, transparent 80%),
+    radial-gradient(ellipse 62% 52% at 50% 78%, rgba(217, 119, 6, 0.09) 0%, transparent 74%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.72) 64%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.72) 64%, transparent 100%);
+  transition: opacity 1.2s ease-in-out;
+  animation: sea-tempest-cloud-drift 18s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.sea-backdrop--bonus .sea-tempest-sky {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+@keyframes sea-tempest-cloud-drift {
+  0% {
+    transform: translate3d(-3.2%, 0, 0) scaleX(1.02);
+  }
+  100% {
+    transform: translate3d(3.2%, -1.4%, 0) scaleX(1);
+  }
+}
+
+/* ---------- 1. Subtle Drifting Low Sea-Mist (strictly above deck railings) ---------- */
+.sea-ambient-fog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+  /* Strictly mask mist above the wooden balustrade railings (which begin around 61.5%) */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 36%,
+    rgba(0, 0, 0, 0.85) 45%,
+    rgba(0, 0, 0, 0.78) 52%,
+    transparent 58.5%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 36%,
+    rgba(0, 0, 0, 0.85) 45%,
+    rgba(0, 0, 0, 0.78) 52%,
+    transparent 58.5%,
+    transparent 100%
+  );
+}
+
+.sea-ambient-fog__bank {
+  position: absolute;
+  left: -24%;
+  width: 148%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: background 1.2s ease;
+}
+
+.sea-ambient-fog__bank--far {
+  top: 39%;
+  height: 15%;
+  background:
+    radial-gradient(ellipse 26% 46% at 26% 56%, rgba(140, 192, 214, 0.09) 0%, transparent 72%),
+    radial-gradient(ellipse 32% 44% at 52% 52%, rgba(154, 204, 224, 0.085) 0%, transparent 74%),
+    radial-gradient(ellipse 26% 46% at 76% 58%, rgba(132, 186, 210, 0.08) 0%, transparent 72%);
+  animation: sea-fog-drift-far 38s ease-in-out infinite alternate;
+}
+
+.sea-ambient-fog__bank--near {
+  top: 46%;
+  height: 12%;
+  background:
+    radial-gradient(ellipse 30% 48% at 36% 54%, rgba(132, 198, 218, 0.085) 0%, transparent 72%),
+    radial-gradient(ellipse 28% 46% at 64% 52%, rgba(124, 192, 214, 0.08) 0%, transparent 74%);
+  animation: sea-fog-drift-near 26s ease-in-out infinite alternate;
+}
+
+.sea-ambient-fog__horizon {
+  position: absolute;
+  left: -14%;
+  width: 128%;
+  top: 41%;
+  height: 11%;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 38% 60% at 44% 55%, rgba(156, 206, 226, 0.085) 0%, transparent 72%),
+    radial-gradient(ellipse 34% 58% at 68% 58%, rgba(136, 188, 214, 0.075) 0%, transparent 74%);
+  will-change: transform, opacity;
+  animation: sea-fog-horizon-breathe 21s ease-in-out infinite alternate;
+}
+
+/* Bonus-mode spectral emerald-gold mist enrichment */
+.sea-backdrop--bonus .sea-ambient-fog__bank--far {
+  background:
+    radial-gradient(ellipse 28% 48% at 26% 56%, rgba(52, 211, 153, 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 34% 46% at 52% 52%, rgba(45, 212, 191, 0.13) 0%, transparent 74%),
+    radial-gradient(ellipse 28% 48% at 76% 58%, rgba(251, 191, 36, 0.1) 0%, transparent 72%);
+  animation-duration: 24s;
+}
+
+.sea-backdrop--bonus .sea-ambient-fog__bank--near {
+  background:
+    radial-gradient(ellipse 32% 50% at 36% 54%, rgba(45, 212, 191, 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 30% 48% at 64% 52%, rgba(52, 211, 153, 0.13) 0%, transparent 74%);
+  animation-duration: 18s;
+}
+
+.sea-backdrop--bonus .sea-ambient-fog__horizon {
+  background:
+    radial-gradient(ellipse 40% 62% at 44% 55%, rgba(94, 234, 212, 0.13) 0%, transparent 72%),
+    radial-gradient(ellipse 36% 60% at 68% 58%, rgba(251, 191, 36, 0.095) 0%, transparent 74%);
+  animation-duration: 15s;
+}
+
+@keyframes sea-fog-drift-far {
+  0% {
+    transform: translate3d(-6%, 0%, 0) scaleY(1);
+    opacity: 0.58;
+  }
+  50% {
+    transform: translate3d(0%, -1.2%, 0) scaleY(1.03);
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(6%, 0.4%, 0) scaleY(0.98);
+    opacity: 0.66;
+  }
+}
+
+@keyframes sea-fog-drift-near {
+  0% {
+    transform: translate3d(5.5%, 0.4%, 0) scaleX(1.02);
+    opacity: 0.52;
+  }
+  50% {
+    transform: translate3d(-0.5%, -1%, 0) scaleX(1);
+    opacity: 0.84;
+  }
+  100% {
+    transform: translate3d(-5.5%, 0.2%, 0) scaleX(1.02);
+    opacity: 0.6;
+  }
+}
+
+@keyframes sea-fog-horizon-breathe {
+  0% {
+    transform: translate3d(-2.5%, 0, 0);
+    opacity: 0.48;
+  }
+  100% {
+    transform: translate3d(2.5%, -0.6%, 0);
+    opacity: 0.86;
+  }
+}
+
+/* ---------- 2. Distant Atmospheric Storm Sheet-Lightning (strictly upper sky 0..38%) ---------- */
+.sea-lightning-primary {
+  opacity: 0;
+  mix-blend-mode: screen;
+  will-change: opacity;
+  animation: sea-sheet-lightning-primary 16.4s linear infinite;
+}
+
+.sea-lightning-secondary {
+  opacity: 0;
+  mix-blend-mode: screen;
+  will-change: opacity;
+  animation: sea-sheet-lightning-secondary 19.2s linear infinite;
+}
+
+@keyframes sea-sheet-lightning-primary {
+  0%, 73%   { opacity: 0; }
+  74%       { opacity: 0.22; }
+  74.8%     { opacity: 0.05; }
+  75.7%     { opacity: 0.36; }
+  76.8%     { opacity: 0.1; }
+  79.5%     { opacity: 0; }
+  100%      { opacity: 0; }
+}
+
+@keyframes sea-sheet-lightning-secondary {
+  0%, 35%   { opacity: 0; }
+  36.1%     { opacity: 0.24; }
+  37%       { opacity: 0.06; }
+  38%       { opacity: 0.16; }
+  40.8%     { opacity: 0; }
+  100%      { opacity: 0; }
+}
+
+/* Bonus-mode tempest double-flash lightning (~180ms atmospheric double-flash every 7.4..10.4s) */
+.sea-tempest-lightning {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.sea-backdrop--bonus .sea-tempest-lightning {
+  opacity: 1;
+}
+
+.sea-tempest-flash {
+  opacity: 0;
+  mix-blend-mode: screen;
+  will-change: opacity;
+}
+
+.sea-tempest-flash--a {
+  /* 8.6s cycle: 2.1% window = ~180ms double-flash */
+  animation: sea-tempest-double-flash-a 8.6s linear infinite paused;
+}
+
+.sea-tempest-flash--b {
+  /* 10.4s cycle: 1.75% window = ~182ms double-flash */
+  animation: sea-tempest-double-flash-b 10.4s -4.2s linear infinite paused;
+}
+
+.sea-tempest-flash--c {
+  /* 7.4s cycle: 2.45% window = ~181ms double-flash */
+  animation: sea-tempest-double-flash-c 7.4s -1.8s linear infinite paused;
+}
+
+.sea-backdrop--bonus .sea-tempest-flash {
+  animation-play-state: running;
+}
+
+@keyframes sea-tempest-double-flash-a {
+  0%, 76.0%   { opacity: 0; }
+  76.45%      { opacity: 0.34; }
+  76.95%      { opacity: 0.07; }
+  77.55%      { opacity: 0.48; }
+  78.15%      { opacity: 0.12; }
+  79.4%       { opacity: 0; }
+  100%        { opacity: 0; }
+}
+
+@keyframes sea-tempest-double-flash-b {
+  0%, 42.0%   { opacity: 0; }
+  42.38%      { opacity: 0.28; }
+  42.82%      { opacity: 0.05; }
+  43.35%      { opacity: 0.42; }
+  43.82%      { opacity: 0.09; }
+  44.9%       { opacity: 0; }
+  100%        { opacity: 0; }
+}
+
+@keyframes sea-tempest-double-flash-c {
+  0%, 60.0%   { opacity: 0; }
+  60.55%      { opacity: 0.24; }
+  61.15%      { opacity: 0.05; }
+  61.85%      { opacity: 0.36; }
+  62.45%      { opacity: 0.08; }
+  63.8%       { opacity: 0; }
+  100%        { opacity: 0; }
+}
+
+/* ---------- 3. Twinkling Night Sky Stars & Rare Shooting Stars ---------- */
+.sea-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: sea-star-twinkle var(--star-dur, 3.2s) var(--star-delay, 0s) ease-in-out infinite;
+}
+
+@keyframes sea-star-twinkle {
+  0%, 100% {
+    opacity: 0.26;
+    transform: scale(0.78);
+  }
+  50% {
+    opacity: 0.98;
+    transform: scale(1.28);
+  }
+}
+
+/* Shooting stars */
+.sea-meteor {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.sea-meteor--a {
+  animation: sea-meteor-a 9.8s 1.6s ease-out infinite;
+}
+
+.sea-meteor--b {
+  animation: sea-meteor-b 13.4s 6.1s ease-out infinite;
+}
+
+@keyframes sea-meteor-a {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  2.5% {
+    opacity: 0.95;
+  }
+  11% {
+    opacity: 0.88;
+    transform: translate3d(260px, 92px, 0);
+  }
+  15%, 100% {
+    opacity: 0;
+    transform: translate3d(340px, 120px, 0);
+  }
+}
+
+@keyframes sea-meteor-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  2% {
+    opacity: 0.9;
+  }
+  9% {
+    opacity: 0.82;
+    transform: translate3d(-230px, 78px, 0);
+  }
+  13%, 100% {
+    opacity: 0;
+    transform: translate3d(-300px, 102px, 0);
+  }
+}
+
+/* ---------- 4. Distant Lighthouse Beacon Pulse ---------- */
+.sea-lighthouse-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  animation: sea-lighthouse-pulse 6.8s ease-in-out infinite;
+}
+
+@keyframes sea-lighthouse-pulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.86);
+  }
+  42% {
+    opacity: 0.78;
+    transform: scale(1.16);
+  }
+  56% {
+    opacity: 0.42;
+    transform: scale(0.96);
+  }
+}
+
+/* ---------- 5. Warm Deck Lantern Breathing & Volumetric Amber Light Pools ---------- */
+.sea-deck-lanterns {
+  transition: opacity 0.45s ease;
+}
+
+.sea-deck-lantern__group {
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.sea-deck-lantern__pool {
+  transform-box: fill-box;
+  transform-origin: 50% 42%;
+  will-change: transform, opacity;
+  animation: sea-lantern-volumetric-breathe 4.8s ease-in-out infinite;
+}
+
+.sea-deck-lantern__pool--right {
+  animation-duration: 5.4s;
+  animation-delay: -2.1s;
+}
+
+.sea-deck-lantern__core {
+  transform-box: fill-box;
+  transform-origin: 50% 62%;
+  will-change: transform, opacity;
+  animation: sea-lantern-flame 2.45s ease-in-out infinite;
+}
+
+.sea-deck-lantern__core--right {
+  animation-duration: 2.85s;
+  animation-delay: -1.1s;
+}
+
+.sea-deck-lantern__bloom {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: sea-lantern-bloom 2.45s ease-in-out infinite;
+}
+
+.sea-deck-lantern__bloom--right {
+  animation-duration: 2.85s;
+  animation-delay: -1.1s;
+}
+
+.sea-deck-lantern__post {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: opacity, transform;
+  animation: sea-lantern-post-wash 2.45s ease-in-out infinite;
+}
+
+.sea-deck-lantern__post--right {
+  animation-duration: 2.85s;
+  animation-delay: -1.1s;
+}
+
+.sea-backdrop--bonus .sea-deck-lantern__pool {
+  animation-duration: 3.6s;
+}
+
+@keyframes sea-lantern-volumetric-breathe {
+  0%, 100% {
+    opacity: calc(0.64 + var(--sea-win-glow, 0) * 0.34);
+    transform: scale(calc(0.96 + var(--sea-win-glow, 0) * 0.08));
+  }
+  50% {
+    opacity: calc(0.92 + var(--sea-win-glow, 0) * 0.08);
+    transform: scale(calc(1.05 + var(--sea-win-glow, 0) * 0.1));
+  }
+}
+
+@keyframes sea-lantern-flame {
+  0%   { opacity: 0.84; transform: scale(1, 1) translateY(0); }
+  12%  { opacity: 1;    transform: scale(1.05, 1.09) translateY(-1.5px); }
+  22%  { opacity: 0.74; transform: scale(0.96, 0.93) translateY(1px); }
+  38%  { opacity: 0.94; transform: scale(1.03, 1.06) translateY(-1px); }
+  51%  { opacity: 0.8;  transform: scale(0.98, 0.97) translateY(0.5px); }
+  66%  { opacity: 1;    transform: scale(1.06, 1.1) translateY(-2px); }
+  77%  { opacity: 0.72; transform: scale(0.95, 0.92) translateY(1px); }
+  90%  { opacity: 0.92; transform: scale(1.02, 1.04) translateY(-0.5px); }
+  100% { opacity: 0.84; transform: scale(1, 1) translateY(0); }
+}
+
+@keyframes sea-lantern-bloom {
+  0%   { opacity: 0.76; transform: scale(0.98); }
+  12%  { opacity: 0.96; transform: scale(1.05); }
+  22%  { opacity: 0.68; transform: scale(0.95); }
+  38%  { opacity: 0.88; transform: scale(1.02); }
+  66%  { opacity: 0.98; transform: scale(1.06); }
+  77%  { opacity: 0.66; transform: scale(0.94); }
+  100% { opacity: 0.76; transform: scale(0.98); }
+}
+
+@keyframes sea-lantern-post-wash {
+  0%   { opacity: 0.62; transform: scale(1); }
+  12%  { opacity: 0.86; transform: scale(1.03); }
+  22%  { opacity: 0.54; transform: scale(0.97); }
+  66%  { opacity: 0.9;  transform: scale(1.04); }
+  77%  { opacity: 0.52; transform: scale(0.96); }
+  100% { opacity: 0.62; transform: scale(1); }
+}
+
+/* ---------- 6. Floating Golden Harbor Fireflies, Lantern Embers & Bonus Spectral Motes ---------- */
+.sea-mote-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.sea-mote-layer--bonus {
+  opacity: 0;
+  transition: opacity 1.1s ease-in-out;
+}
+
+.sea-backdrop--bonus .sea-mote-layer--bonus {
+  opacity: 1;
+}
+
+.sea-mote-layer--bonus .sea-ember,
+.sea-mote-layer--bonus .sea-spectral-mote {
+  animation-play-state: paused;
+}
+
+.sea-backdrop--bonus .sea-mote-layer--bonus .sea-ember,
+.sea-backdrop--bonus .sea-mote-layer--bonus .sea-spectral-mote {
+  animation-play-state: running;
+}
+
+.sea-ember,
+.sea-firefly,
+.sea-spectral-mote {
+  position: absolute;
+  border-radius: 999px;
+  will-change: transform, opacity;
+}
+
+.sea-ember {
+  animation: sea-ember-rise var(--mote-dur, 5s) var(--mote-delay, 0s) ease-out infinite;
+}
+
+.sea-firefly {
+  animation: sea-firefly-drift var(--mote-dur, 6.8s) var(--mote-delay, 0s) ease-in-out infinite;
+}
+
+.sea-spectral-mote {
+  animation: sea-spectral-rise var(--mote-dur, 5.8s) var(--mote-delay, 0s) ease-in-out infinite;
+}
+
+@keyframes sea-ember-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.45);
+  }
+  18% {
+    opacity: 0.88;
+    transform: translate3d(var(--mote-drift-a, 10px), -18px, 0) scale(1.1);
+  }
+  58% {
+    opacity: 0.68;
+    transform: translate3d(var(--mote-drift-b, -12px), -68px, 0) scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--mote-drift-a, 10px), -120px, 0) scale(0.32);
+  }
+}
+
+@keyframes sea-firefly-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.5);
+  }
+  20% {
+    opacity: 0.78;
+    transform: translate3d(var(--mote-drift-a, 12px), -12px, 0) scale(1.08);
+  }
+  44% {
+    opacity: 0.34;
+    transform: translate3d(calc(var(--mote-drift-b, -11px) * 0.6), -36px, 0) scale(0.82);
+  }
+  70% {
+    opacity: 0.86;
+    transform: translate3d(var(--mote-drift-b, -11px), -62px, 0) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--mote-drift-a, 12px) * 0.7), -92px, 0) scale(0.38);
+  }
+}
+
+@keyframes sea-spectral-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.45);
+  }
+  22% {
+    opacity: 0.84;
+    transform: translate3d(var(--mote-drift-a, 14px), -24px, 0) scale(1.16);
+  }
+  56% {
+    opacity: 0.56;
+    transform: translate3d(var(--mote-drift-b, -14px), -82px, 0) scale(0.92);
+  }
+  82% {
+    opacity: 0.72;
+    transform: translate3d(calc(var(--mote-drift-a, 14px) * 0.85), -134px, 0) scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--mote-drift-b, -14px), -176px, 0) scale(0.3);
+  }
+}
+
+/* ---------- Reduced Motion Compliance ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sea-backdrop__stage,
+  .sea-tempest-sky,
+  .sea-ambient-fog__bank,
+  .sea-ambient-fog__horizon,
+  .sea-lightning-primary,
+  .sea-lightning-secondary,
+  .sea-tempest-flash,
+  .sea-star,
+  .sea-meteor,
+  .sea-lighthouse-beacon,
+  .sea-deck-lantern__pool,
+  .sea-deck-lantern__core,
+  .sea-deck-lantern__bloom,
+  .sea-deck-lantern__post,
+  .sea-ember,
+  .sea-firefly,
+  .sea-spectral-mote {
+    animation: none !important;
+  }
+
+  .sea-backdrop__stage {
+    transform: none !important;
+  }
+
+  .sea-lightning-primary,
+  .sea-lightning-secondary,
+  .sea-tempest-flash,
+  .sea-meteor,
+  .sea-ember,
+  .sea-firefly,
+  .sea-spectral-mote {
+    opacity: 0 !important;
+  }
+}

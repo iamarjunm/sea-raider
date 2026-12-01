@@ -5,7 +5,8 @@ import Image from 'next/image';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { PlayMode, MODE_CONFIGS } from '../lib/slot-engine';
 import { formatMoney, toSocialText } from '../lib/currency';
-import { X } from 'lucide-react';
+import { Check, Flame, Sparkles, X } from 'lucide-react';
+import '../app/styles/bonus-buy.css';
 
 interface EnhancersModalProps {
   isOpen: boolean;
@@ -17,109 +18,124 @@ interface EnhancersModalProps {
   isSocial: boolean;
 }
 
-interface CustomCardDef {
-  mode: PlayMode;
-  title: string;
-  multiplierBadge: string;
-  subtitle: string;
-  odds: { label: string; value: string; highlight?: boolean }[];
-  type: 'enhancer';
+type FeatureTier = 'emerald' | 'violet' | 'crimson' | 'gold' | 'amber' | 'ethereal';
+
+interface StatPill {
+  label: string;
+  value: string;
+  highlight?: boolean;
 }
 
-const CUSTOM_CARDS: CustomCardDef[] = [
+interface FeatureCardDef {
+  mode: PlayMode;
+  title: string;
+  tier: FeatureTier;
+  tag: string;
+  multiplierBadge: string;
+  summary: string;
+  bannerSrc: string;
+  bannerAlt: string;
+  stats: StatPill[];
+  ctaVerb: 'ACTIVATE' | 'BUY';
+}
+
+const FEATURE_CARDS: FeatureCardDef[] = [
   {
     mode: 'bonus_chance',
     title: 'BONUS CHANCE',
+    tier: 'emerald',
+    tag: 'BONUS BOOST',
     multiplierBadge: '5×',
-    subtitle: '10% TRIGGER · 3-SCATTER RETURNS AT LEAST 5× COST',
-    odds: [
-      { label: '3 SCATTER', value: '96%' },
-      { label: '4 SCATTER', value: '3.5%' },
-      { label: '5 SCATTER', value: '0.5%' },
+    summary: 'Higher bonus frequency on every spin',
+    bannerSrc: '/assets/sea-raider/ui/feature-bonus-chance.jpg',
+    bannerAlt: 'Golden compass on pirate treasure map',
+    stats: [
+      { label: '3 SCAT', value: '96%' },
+      { label: '4 SCAT', value: '3.5%' },
+      { label: '5 SCAT', value: '0.5%', highlight: true },
     ],
-    type: 'enhancer',
+    ctaVerb: 'ACTIVATE',
   },
   {
     mode: 'super_bonus',
-    title: 'SUPER BONUS CHANCE',
+    title: 'SUPER BONUS',
+    tier: 'violet',
+    tag: 'SUPER BOOST',
     multiplierBadge: '7×',
-    subtitle: '5.5% TRIGGER · 3-SCATTER RETURNS AT LEAST 7× COST',
-    odds: [
-      { label: '3 SCATTER', value: '55%' },
-      { label: '4 SCATTER', value: '40%' },
-      { label: '5 SCATTER', value: '5%' },
+    summary: 'Elevated odds for 4 & 5 Scatter bonuses',
+    bannerSrc: '/assets/sea-raider/ui/feature-super-bonus.jpg',
+    bannerAlt: 'Ghost galleon sailing through purple storm lightning',
+    stats: [
+      { label: '3 SCAT', value: '55%' },
+      { label: '4 SCAT', value: '40%', highlight: true },
+      { label: '5 SCAT', value: '5%', highlight: true },
     ],
-    type: 'enhancer',
+    ctaVerb: 'ACTIVATE',
   },
   {
     mode: 'pirates_chance',
     title: "PIRATES' CHANCE",
+    tier: 'crimson',
+    tag: 'LEGEND HUNT',
     multiplierBadge: '25×',
-    subtitle: 'SCATTER OUTCOMES WHEN FEATURE TRIGGERS',
-    odds: [
-      { label: '3 SCATTER', value: '~ 15%' },
-      { label: '4 SCATTER', value: '~ 25%' },
-      { label: '5 SCATTER', value: '~ 60%', highlight: true },
+    summary: 'Massive 60% odds for 5-Scatter Legend',
+    bannerSrc: '/assets/sea-raider/ui/feature-pirates-chance.jpg',
+    bannerAlt: 'Captain Sea Raider raising his cutlass on moonlit deck',
+    stats: [
+      { label: '3 SCAT', value: '~15%' },
+      { label: '4 SCAT', value: '~25%' },
+      { label: '5 SCAT', value: '~60%', highlight: true },
     ],
-    type: 'enhancer',
+    ctaVerb: 'ACTIVATE',
   },
   {
     mode: 'feature_spin',
     title: 'FEATURE SPIN',
+    tier: 'gold',
+    tag: 'INSTANT FEATURE',
     multiplierBadge: '10×',
-    subtitle: 'WILD SURGE FEATURE · GUARANTEED WILD',
-    odds: [
-      { label: 'WILD SURGE', value: '100% Guaranteed', highlight: true },
-      { label: 'MULTIPLIER', value: 'Up to 10x' },
-      { label: 'OUTCOME', value: 'Instant Round' },
+    summary: 'Guaranteed Wild Surge with multiplier',
+    bannerSrc: '/assets/sea-raider/ui/feature-spin.jpg',
+    bannerAlt: 'Crowned golden skull medallion erupting with lightning',
+    stats: [
+      { label: 'WILD SURGE', value: '100%', highlight: true },
+      { label: 'MULTIPLIER', value: 'UP TO 10×', highlight: true },
     ],
-    type: 'enhancer',
+    ctaVerb: 'BUY',
   },
   {
     mode: 'unknown_bonus',
     title: 'UNKNOWN BONUS',
+    tier: 'amber',
+    tag: 'MYSTERY BONUS',
     multiplierBadge: '250×',
-    subtitle: '100% FEATURE · ETHEREAL 6-SCATTER RETURNS ≥8,000×',
-    odds: [
-      { label: '3 SCATTER', value: '~ 52.0%' },
-      { label: '4 SCATTER', value: '~ 36.9%' },
-      { label: '5 SCATTER', value: '~ 11.0%' },
-      { label: 'ETHEREAL (6 SCAT)', value: '~ 0.1%', highlight: true },
+    summary: 'Instant Bonus · Chance at 50,000× Ethereal',
+    bannerSrc: '/assets/sea-raider/ui/feature-unknown-bonus.jpg',
+    bannerAlt: 'Pirate treasure chest bursting with golden amber light',
+    stats: [
+      { label: '3–4 SCAT', value: '88.9%' },
+      { label: '5 SCAT', value: '11.0%', highlight: true },
+      { label: 'ETHEREAL', value: '0.1%', highlight: true },
     ],
-    type: 'enhancer',
+    ctaVerb: 'BUY',
   },
   {
     mode: 'unknown_extreme',
     title: 'UNKNOWN EXTREME',
+    tier: 'ethereal',
+    tag: 'EXTREME HUNT',
     multiplierBadge: '500×',
-    subtitle: '15% FEATURE · 5-SCATTER ≥750× · ETHEREAL ≥8,000×',
-    odds: [
-      { label: 'NO FEATURE', value: '~ 85.0%' },
-      { label: 'HIDDEN BONUS (5 SCAT)', value: '~ 13.0%', highlight: true },
-      { label: 'ETHEREAL BONUS (6 SCAT)', value: '~ 2.0%', highlight: true },
+    summary: 'High-stakes hunt for Legend & Ethereal',
+    bannerSrc: '/assets/sea-raider/ui/feature-unknown-extreme.jpg',
+    bannerAlt: 'Phantom flagship over bioluminescent cyan-gold maelstrom',
+    stats: [
+      { label: '5 SCAT', value: '13%', highlight: true },
+      { label: 'ETHEREAL', value: '2%', highlight: true },
+      { label: 'NO BONUS', value: '85%' },
     ],
-    type: 'enhancer',
+    ctaVerb: 'BUY',
   },
 ];
-
-const MODE_ACCENT: Partial<Record<PlayMode, string>> = {
-  bonus_chance: '#2ccfd1',
-  super_bonus: '#d99b38',
-  pirates_chance: '#cf3a2b',
-  feature_spin: '#38b5c9',
-  unknown_bonus: '#e09a2b',
-  unknown_extreme: '#2de0d4',
-};
-
-const FEATURE_ART: Record<PlayMode, { src: string; label: string }> = {
-  base: { src: '/assets/sea-raider/scatter.png', label: 'Galleon' },
-  bonus_chance: { src: '/assets/sea-raider/scatter.png', label: 'Galleon' },
-  super_bonus: { src: '/assets/sea-raider/compass.png', label: 'Compass' },
-  pirates_chance: { src: '/assets/sea-raider/captain.png', label: 'Captain' },
-  feature_spin: { src: '/assets/sea-raider/wild.png', label: 'Wild crest' },
-  unknown_bonus: { src: '/assets/sea-raider/treasure-chest.png', label: 'Treasure chest' },
-  unknown_extreme: { src: '/assets/sea-raider/wild.png', label: 'Wild crest' },
-};
 
 export default function EnhancersModal({
   isOpen,
@@ -151,7 +167,7 @@ export default function EnhancersModal({
 
   if (!isOpen) return null;
 
-  const handleCardClick = (mode: PlayMode) => {
+  const handleCardSelect = (mode: PlayMode) => {
     const config = MODE_CONFIGS[mode];
     if (activeMode === mode) {
       onSelectMode('base');
@@ -173,158 +189,214 @@ export default function EnhancersModal({
     onClose();
   };
 
-  const accentFor = (mode: PlayMode) => MODE_ACCENT[mode] ?? '#2ccfd1';
+  const confirmCard = confirmBuyMode
+    ? FEATURE_CARDS.find((card) => card.mode === confirmBuyMode) ?? null
+    : null;
+  const confirmConfig = confirmBuyMode ? MODE_CONFIGS[confirmBuyMode] : null;
+  const confirmCost = confirmConfig ? betLevel * confirmConfig.costMultiplier : 0;
 
   return (
     <div
-      className="bonus-modal feature-harbor fixed inset-0 z-50 flex flex-col select-none overflow-x-hidden"
+      className="bb-overlay fixed inset-0 z-50 flex flex-col select-none overflow-hidden"
       role="dialog"
       aria-modal="true"
-      aria-label={toSocialText('Feature Modes', isSocial)}
+      aria-label={toSocialText('Feature Buy', isSocial)}
     >
-      {/* Quarterdeck Carved Header Bar */}
-      <header className="feature-harbor__header relative z-30 flex w-full shrink-0 items-center justify-between gap-3">
-        <div className="feature-harbor__bet-pill hidden sm:flex items-center gap-2">
-          <span className="feature-harbor__bet-label">{toSocialText('BASE BET', isSocial)}</span>
-          <strong className="feature-harbor__bet-val tabular-nums">{formatMoney(betLevel, currency)}</strong>
-        </div>
-        <div className="w-10 sm:hidden" />
+      {/* Atmospheric Night-Watch Backdrop */}
+      <div className="bb-overlay__stage" aria-hidden="true">
+        <Image
+          src="/assets/sea-raider/night-watch-background.jpg"
+          alt=""
+          fill
+          unoptimized
+          sizes="100vw"
+          className="bb-overlay__bg-img object-cover pointer-events-none select-none"
+        />
+        <div className="bb-overlay__vignette" />
+      </div>
 
-        <motion.div
-          className="flex flex-col items-center text-center"
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <p className="feature-harbor__kicker">{toSocialText('CHOOSE YOUR VOYAGE', isSocial)}</p>
-          <h1 className="feature-harbor__title">{toSocialText('Feature Modes', isSocial)}</h1>
-          <p className="feature-harbor__sub">
-            {toSocialText('Pick a mode once, then spin or run autoplay at its cost per spin', isSocial)}
-          </p>
-        </motion.div>
+      <div className="bb-shell relative z-10 flex flex-1 min-h-0 flex-col">
+        {/* Top Header Bar */}
+        <header className="bb-header shrink-0">
+          <div className="bb-bet-pill">
+            <span className="bb-bet-pill__label">{toSocialText('BASE BET', isSocial)}</span>
+            <strong className="bb-bet-pill__val">{formatMoney(betLevel, currency)}</strong>
+          </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={toSocialText('Close Buy Bonus', isSocial)}
-          className="ship-seal-close ship-seal-close--large shrink-0"
-        >
-          <X size={22} strokeWidth={3} />
-        </button>
-      </header>
+          <motion.div
+            className="bb-title-block"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="bb-title-row">
+              <span className="bb-title-ornament bb-title-ornament--left" aria-hidden="true" />
+              <h1 className="bb-title">{toSocialText('BUY BONUS', isSocial)}</h1>
+              <span className="bb-title-ornament bb-title-ornament--right" aria-hidden="true" />
+            </div>
+          </motion.div>
 
-      {/* Responsive 6-Card Bounty Grid — Zero Horizontal Scroll */}
-      <div className="feature-harbor__scroll custom-scrollbar relative z-20 flex-1 w-full overflow-y-auto overflow-x-hidden">
-        <div className="bounty-grid mx-auto w-full max-w-[1320px]">
-          {CUSTOM_CARDS.map((card, idx) => {
-            const config = MODE_CONFIGS[card.mode];
-            const isCardActive = activeMode === card.mode;
-            const cost = betLevel * config.costMultiplier;
-            const accent = accentFor(card.mode);
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={toSocialText('Close Feature Buy', isSocial)}
+            className="bb-close shrink-0"
+          >
+            <X size={18} strokeWidth={2.5} />
+          </button>
+        </header>
 
-            return (
-              <motion.article
-                key={card.mode}
-                data-mode={card.mode}
-                initial={
-                  shouldReduceMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, y: 18, scale: 0.96 }
-                }
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                whileHover={shouldReduceMotion ? {} : { y: -4 }}
-                whileTap={shouldReduceMotion ? {} : { scale: 0.985 }}
-                transition={{
-                  duration: 0.32,
-                  delay: shouldReduceMotion ? 0 : idx * 0.04,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                onClick={() => handleCardClick(card.mode)}
-                className={`bounty-card group relative flex cursor-pointer flex-col ${
-                  isCardActive ? 'bounty-card--active' : ''
-                }`}
-                style={{ '--accent': accent } as React.CSSProperties}
-              >
-                {/* Brass Corner Rivets & Top Pin */}
-                <span className="bounty-card__pin" aria-hidden="true" />
-                <span className="bounty-card__rivet bounty-card__rivet--tl" aria-hidden="true" />
-                <span className="bounty-card__rivet bounty-card__rivet--tr" aria-hidden="true" />
-                <span className="bounty-card__rivet bounty-card__rivet--bl" aria-hidden="true" />
-                <span className="bounty-card__rivet bounty-card__rivet--br" aria-hidden="true" />
+        {/* 6-Card Painterly Pirate Feature Grid */}
+        <div className="bb-grid-scroll custom-scrollbar flex flex-1 min-h-0 w-full flex-col overflow-y-auto overflow-x-hidden">
+          <div className="bb-grid">
+            {FEATURE_CARDS.map((card, idx) => {
+              const config = MODE_CONFIGS[card.mode];
+              const isCardActive = activeMode === card.mode;
+              const cost = betLevel * config.costMultiplier;
+              const ctaText = toSocialText(card.ctaVerb, isSocial);
 
-                {isCardActive && <span className="bounty-card__active">ACTIVE</span>}
+              return (
+                <motion.article
+                  key={card.mode}
+                  data-mode={card.mode}
+                  data-tier={card.tier}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isCardActive}
+                  title={
+                    isCardActive
+                      ? `${toSocialText(card.title, isSocial)} — Turn off`
+                      : `${ctaText} ${toSocialText(card.title, isSocial)}`
+                  }
+                  initial={
+                    shouldReduceMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0, y: 12, scale: 0.98 }
+                  }
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
+                  transition={{
+                    duration: 0.22,
+                    delay: shouldReduceMotion ? 0 : idx * 0.03,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  onClick={() => handleCardSelect(card.mode)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleCardSelect(card.mode);
+                    }
+                  }}
+                  className={`bb-card bb-card--${card.tier} ${isCardActive ? 'bb-card--active' : ''}`}
+                >
+                  {/* Carved Brass Corner Studs */}
+                  <span className="bb-card__rivet bb-card__rivet--tl" aria-hidden="true" />
+                  <span className="bb-card__rivet bb-card__rivet--tr" aria-hidden="true" />
+                  <span className="bb-card__rivet bb-card__rivet--bl" aria-hidden="true" />
+                  <span className="bb-card__rivet bb-card__rivet--br" aria-hidden="true" />
 
-                {/* Top Header Row: Porthole Art + Mode Title + Wax Cost Multiplier Seal */}
-                <div className="bounty-card__top">
-                  <div className="bounty-card__porthole shrink-0">
-                    <span className="bounty-card__porthole-glow" aria-hidden="true" />
-                    <div className="bounty-card__art">
-                      <Image
-                        src={FEATURE_ART[card.mode].src}
-                        alt={FEATURE_ART[card.mode].label}
-                        fill
-                        sizes="96px"
-                        className="object-contain"
-                      />
+                  {/* Full-Bleed Painterly Pirate Hero Scene */}
+                  <div className="bb-card__hero">
+                    <Image
+                      src={card.bannerSrc}
+                      alt={card.bannerAlt}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 600px) 92vw, (max-width: 1024px) 46vw, 380px"
+                      className="bb-card__hero-img"
+                    />
+                    <div className="bb-card__hero-scrim" aria-hidden="true" />
+
+                    {/* Top Floating Tag + Gold Multiplier Seal */}
+                    <div className="bb-card__hero-top">
+                      {isCardActive ? (
+                        <span className="bb-card__status-chip">
+                          <span className="bb-card__status-dot" aria-hidden="true" />
+                          ACTIVE
+                        </span>
+                      ) : (
+                        <span className="bb-card__tier-chip">
+                          {card.tier === 'ethereal' && (
+                            <Sparkles size={10} strokeWidth={2.5} aria-hidden="true" />
+                          )}
+                          {card.tier === 'crimson' && (
+                            <Flame size={10} strokeWidth={2.5} aria-hidden="true" />
+                          )}
+                          <span>{toSocialText(card.tag, isSocial)}</span>
+                        </span>
+                      )}
+
+                      <span
+                        className="bb-card__mult"
+                        aria-label={`${config.costMultiplier} times ${toSocialText('base bet', isSocial)}`}
+                      >
+                        {card.multiplierBadge}
+                      </span>
+                    </div>
+
+                    {/* Engraved Pirate-Gold Title Seated on Artwork Horizon */}
+                    <div className="bb-card__hero-bottom">
+                      <h2 className="bb-card__title">{toSocialText(card.title, isSocial)}</h2>
                     </div>
                   </div>
 
-                  <div className="bounty-card__heading min-w-0 flex-1">
-                    <h2 className="bounty-card__title">{card.title}</h2>
-                    <span className="bounty-card__tag">
-                      {config.costMultiplier}× {toSocialText('BASE BET', isSocial)}
-                    </span>
+                  {/* Lower Smoked-Mahogany Deck: Summary + Crisp Odds Tiles + Price/CTA */}
+                  <div className="bb-card__body">
+                    <p className="bb-card__summary">{toSocialText(card.summary, isSocial)}</p>
+
+                    <div
+                      className="bb-card__stats"
+                      style={{
+                        gridTemplateColumns: `repeat(${card.stats.length}, minmax(0, 1fr))`,
+                      }}
+                    >
+                      {card.stats.map((stat) => (
+                        <div
+                          key={stat.label}
+                          className={`bb-card__stat ${stat.highlight ? 'bb-card__stat--hi' : ''}`}
+                        >
+                          <span className="bb-card__stat-label">
+                            {toSocialText(stat.label, isSocial)}
+                          </span>
+                          <strong className="bb-card__stat-val">{stat.value}</strong>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="bb-card__dock">
+                      <div className="bb-card__price-col">
+                        <span className="bb-card__price-label">
+                          {toSocialText('COST', isSocial)}
+                        </span>
+                        <span className="bb-card__price">{formatMoney(cost, currency)}</span>
+                      </div>
+
+                      {isCardActive ? (
+                        <span className="bb-card__cta bb-card__cta--active">
+                          <Check size={14} strokeWidth={2.8} aria-hidden="true" />
+                          <span>TURN OFF</span>
+                        </span>
+                      ) : (
+                        <span className={`bb-card__cta bb-card__cta--${card.tier}`}>
+                          <span className="bb-card__cta-sheen" aria-hidden="true" />
+                          <span className="relative z-10">{ctaText}</span>
+                        </span>
+                      )}
+                    </div>
                   </div>
-
-                  <span
-                    className="bounty-card__seal shrink-0"
-                    aria-label={`${config.costMultiplier} times the base bet`}
-                  >
-                    {card.multiplierBadge}
-                  </span>
-                </div>
-
-                {/* High-Contrast Legible Description Banner */}
-                <div className="bounty-card__subtitle">{card.subtitle}</div>
-
-                {/* Trigger Odds Table (Ship's Ledger) */}
-                <div className="bounty-card__ledger-wrap">
-                  <div className="bounty-card__ledger-head">
-                    <span>TRIGGER OUTCOME</span>
-                    <span>ODDS</span>
-                  </div>
-                  <ul className="bounty-card__ledger">
-                    {card.odds.map((item) => (
-                      <li key={item.label} className={item.highlight ? 'is-highlight' : ''}>
-                        <span className="bounty-card__odds-label">{item.label}</span>
-                        <i aria-hidden="true" />
-                        <b className="bounty-card__odds-val tabular-nums">{item.value}</b>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Carved Wood & Brass Footer: Big Cost + Activate CTA */}
-                <div className="bounty-card__footer">
-                  <div className="bounty-card__price-block">
-                    <div className="bounty-card__cost-label">{toSocialText('Cost per spin', isSocial)}</div>
-                    <div className="bounty-card__cost tabular-nums">{formatMoney(cost, currency)}</div>
-                  </div>
-                  <span className="bounty-card__cta">
-                    {isCardActive ? 'Turn off' : 'Activate'}
-                  </span>
-                </div>
-              </motion.article>
-            );
-          })}
+                </motion.article>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Confirmation for modes costing more than 2x base bet */}
+      {/* Cohesive Carved-Gold Confirmation Dialog */}
       <AnimatePresence>
-        {confirmBuyMode && (
+        {confirmBuyMode && confirmConfig && confirmCard && (
           <motion.div
-            className="ship-overlay fixed inset-0 z-60 flex items-center justify-center p-4"
+            className="bb-confirm-backdrop fixed inset-0 z-60 flex items-center justify-center p-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -332,55 +404,84 @@ export default function EnhancersModal({
             onClick={() => setConfirmBuyMode(null)}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="confirm-mode-heading"
+            aria-labelledby="bb-confirm-heading"
           >
             <motion.div
-              className="ship-dialog bounty-confirm-dialog w-full max-w-[440px] p-6 flex flex-col items-center text-center"
-              initial={shouldReduceMotion ? { opacity: 0 } : { scale: 0.9, y: 14 }}
+              data-tier={confirmCard.tier}
+              className={`bb-confirm-dialog bb-confirm-dialog--${confirmCard.tier}`}
+              initial={shouldReduceMotion ? { opacity: 0 } : { scale: 0.94, y: 12, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.94, y: 10, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 460, damping: 30 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0.96, y: 8, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 34 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bounty-confirm-dialog__emblem">
+              {/* Hero Painting Banner */}
+              <div className="bb-confirm-hero">
                 <Image
-                  src={FEATURE_ART[confirmBuyMode].src}
-                  alt=""
+                  src={confirmCard.bannerSrc}
+                  alt={confirmCard.bannerAlt}
                   fill
-                  sizes="72px"
-                  className="object-contain"
+                  unoptimized
+                  sizes="420px"
+                  className="bb-confirm-hero__img"
                 />
+                <div className="bb-confirm-hero__scrim" aria-hidden="true" />
+                <span className="bb-confirm-hero__tag">
+                  {toSocialText(confirmCard.tag, isSocial)}
+                </span>
+                <span className="bb-confirm-hero__mult">{confirmCard.multiplierBadge}</span>
+                <h3 id="bb-confirm-heading" className="bb-confirm-title">
+                  {toSocialText(confirmCard.title, isSocial)}
+                </h3>
               </div>
-              <p className="ship-kicker mt-2">{toSocialText('Feature mode charter', isSocial)}</p>
-              <h3 id="confirm-mode-heading" className="ship-heading mt-1 text-3xl sm:text-4xl">
-                Hoist the colours?
-              </h3>
-              <div className="ship-rule my-3 w-full" aria-hidden="true" />
-              <p className="ship-body text-base">
-                {toSocialText('Start', isSocial)}{' '}
-                <strong className="font-bold text-[#6e180c]">{MODE_CONFIGS[confirmBuyMode].name}</strong>{' '}
-                {toSocialText('at', isSocial)}{' '}
-                <strong className="font-bold text-[#14472c] tabular-nums">
-                  {formatMoney(betLevel * MODE_CONFIGS[confirmBuyMode].costMultiplier, currency)}
-                </strong>{' '}
-                {toSocialText('per spin?', isSocial)}
-              </p>
 
-              <div className="flex items-center gap-3 mt-6 w-full">
-                <button
-                  type="button"
-                  onClick={() => setConfirmBuyMode(null)}
-                  className="ship-button ship-button--ghost flex-1"
+              <div className="bb-confirm-body">
+                <p className="bb-confirm-desc">
+                  {toSocialText(confirmCard.summary, isSocial)}
+                </p>
+
+                <div
+                  className="bb-card__stats bb-confirm-stats"
+                  style={{
+                    gridTemplateColumns: `repeat(${confirmCard.stats.length}, minmax(0, 1fr))`,
+                  }}
                 >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmPurchase}
-                  className="ship-button flex-1"
-                >
-                  Confirm &amp; activate
-                </button>
+                  {confirmCard.stats.map((stat) => (
+                    <div
+                      key={stat.label}
+                      className={`bb-card__stat ${stat.highlight ? 'bb-card__stat--hi' : ''}`}
+                    >
+                      <span className="bb-card__stat-label">
+                        {toSocialText(stat.label, isSocial)}
+                      </span>
+                      <strong className="bb-card__stat-val">{stat.value}</strong>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="bb-confirm-price-box">
+                  <span className="bb-confirm-price-sub">
+                    {confirmConfig.costMultiplier}× {toSocialText('BASE BET', isSocial)}
+                  </span>
+                  <span className="bb-confirm-price">{formatMoney(confirmCost, currency)}</span>
+                </div>
+
+                <div className="bb-confirm-actions">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmBuyMode(null)}
+                    className="bb-confirm-btn bb-confirm-btn--ghost"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConfirmPurchase}
+                    className="bb-confirm-btn bb-confirm-btn--primary"
+                  >
+                    {toSocialText(confirmCard.ctaVerb === 'BUY' ? 'Buy Now' : 'Activate', isSocial)}
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

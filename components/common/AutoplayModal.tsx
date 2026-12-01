@@ -88,7 +88,7 @@ export default function AutoplayModal({
       {isOpen && (
         <motion.div
           key="autoplay-modal-backdrop"
-          className="hud-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 select-none"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#040a14]/80 p-1.5 sm:p-4 backdrop-blur-md select-none"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -99,79 +99,91 @@ export default function AutoplayModal({
           aria-labelledby="autoplay-modal-title"
         >
           <motion.div
-            className="hud-cabinet hud-autoplay"
-            initial={{ y: 24, scale: 0.96, opacity: 0 }}
+            className="flex w-full max-w-[520px] max-h-[calc(100dvh-12px)] sm:max-h-[calc(100dvh-32px)] flex-col overflow-hidden rounded-2xl border border-[#6e94ba]/20 bg-[#0a1524] text-[#e8f0f8] shadow-[0_24px_64px_rgba(2,8,18,0.72)]"
+            initial={{ y: 18, scale: 0.96, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
-            exit={{ y: 18, scale: 0.97, opacity: 0, transition: { duration: 0.14 } }}
+            exit={{ y: 12, scale: 0.97, opacity: 0, transition: { duration: 0.14 } }}
             transition={{ type: 'spring', stiffness: 440, damping: 34 }}
             onClick={(event) => event.stopPropagation()}
           >
-            <span className="hud-cabinet__bracket hud-cabinet__bracket--tl" aria-hidden="true" />
-            <span className="hud-cabinet__bracket hud-cabinet__bracket--tr" aria-hidden="true" />
-            <span className="hud-cabinet__bracket hud-cabinet__bracket--bl" aria-hidden="true" />
-            <span className="hud-cabinet__bracket hud-cabinet__bracket--br" aria-hidden="true" />
-
             {/* Header */}
-            <header className="hud-autoplay__header">
-              <div className="hud-autoplay__badge" aria-hidden="true">
-                <Repeat size={18} strokeWidth={2.4} />
+            <header className="flex shrink-0 items-center gap-3 border-b border-[#6e94ba]/15 bg-[#08111e] px-3.5 py-2.5 sm:px-5 sm:py-3.5">
+              <div
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#6e94ba]/20 bg-[#0f1f33] text-[#d6b46c]"
+                aria-hidden="true"
+              >
+                <Repeat size={17} strokeWidth={2.2} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="hud-kicker">{toSocialText('AUTOMATED HELM CONTROL', isSocial)}</p>
-                <h2 id="autoplay-modal-title" className="hud-title">
-                  {toSocialText('Autoplay Settings', isSocial)}
+                <p className="truncate text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7f9bb8]">
+                  SEA RAIDER
+                </p>
+                <h2
+                  id="autoplay-modal-title"
+                  className="truncate text-sm sm:text-base font-semibold tracking-wide text-[#eef4fb]"
+                >
+                  {toSocialText('Autoplay', isSocial)}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close autoplay settings"
-                className="hud-close-btn"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#6e94ba]/20 bg-[#0f1f33] text-[#9db6d0] transition-colors hover:border-[#8bb3d9]/35 hover:bg-[#152942] hover:text-[#eef4fb]"
               >
-                <X size={17} strokeWidth={2.6} />
+                <X size={17} strokeWidth={2.4} />
               </button>
             </header>
 
             {/* Mode Switcher */}
-            <div className="hud-segmented" role="tablist">
-              {(['auto', 'simulate'] as const).map((key) => {
-                const active = tab === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setTab(key)}
-                    className={`hud-segmented__btn ${active ? 'is-active' : ''}`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="autoplay-seg-pill"
-                        className="hud-segmented__pill"
-                        transition={{ type: 'spring', stiffness: 480, damping: 36 }}
-                      />
-                    )}
-                    <span className="relative z-10 flex items-center justify-center gap-1.5">
-                      {key === 'auto' ? <Repeat size={13} /> : <Compass size={13} />}
-                      {key === 'auto' ? 'Autoplay' : 'Voyage Simulator'}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="shrink-0 border-b border-[#6e94ba]/15 bg-[#08111e] px-3.5 py-2 sm:px-5 sm:py-2.5">
+              <div
+                className="relative grid grid-cols-2 gap-1 rounded-xl border border-[#6e94ba]/15 bg-[#060e19] p-1"
+                role="tablist"
+              >
+                {(['auto', 'simulate'] as const).map((key) => {
+                  const active = tab === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setTab(key)}
+                      className={`relative cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        active ? 'text-[#eef4fb]' : 'text-[#7f9bb8] hover:text-[#c9dced]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="autoplay-seg-pill"
+                          className="absolute inset-0 rounded-lg border border-[#6093c8]/40 bg-[#162d47]"
+                          transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center justify-center gap-1.5">
+                        {key === 'auto' ? <Repeat size={13} /> : <Compass size={13} />}
+                        {key === 'auto' ? 'Autoplay' : 'Voyage Simulator'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Body */}
-            <div className="hud-autoplay__body custom-scrollbar">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 space-y-3 custom-scrollbar">
               {/* Spin Count Chips */}
               <section>
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="hud-section-label">NUMBER OF SPINS</h3>
-                  <span className="text-[10px] font-bold tracking-wider text-[#9db4b8] tabular-nums">
-                    {isInfinite ? 'CONTINUOUS RUN' : `${resolvedSpins} SPINS SELECTED`}
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7f9bb8]">
+                    NUMBER OF SPINS
+                  </h3>
+                  <span className="text-[10px] font-semibold tracking-wider text-[#9db6d0] tabular-nums">
+                    {isInfinite ? 'UNTIL STOPPED' : `${resolvedSpins} SPINS`}
                   </span>
                 </div>
-                <div className="hud-spin-chips">
+                <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6 sm:gap-2">
                   {SPIN_COUNT_OPTIONS.map((opt) => {
                     const active = selectedOption === opt.value;
                     const displayLabel =
@@ -184,10 +196,22 @@ export default function AutoplayModal({
                         type="button"
                         onClick={() => setSelectedOption(opt.value)}
                         aria-pressed={active}
-                        className={`hud-spin-chip ${active ? 'is-active' : ''}`}
+                        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border px-2 py-2 transition-colors ${
+                          active
+                            ? 'border-[#6093c8]/60 bg-[#1a3758] text-[#eef4fb]'
+                            : 'border-[#6e94ba]/15 bg-[#0f1f33] text-[#c4d6e8] hover:border-[#8bb3d9]/30 hover:bg-[#152942]'
+                        }`}
                       >
-                        <span className="hud-spin-chip__num tabular-nums">{displayLabel}</span>
-                        <span className="hud-spin-chip__sub">{displaySub}</span>
+                        <span className="text-sm sm:text-base font-semibold leading-none tabular-nums">
+                          {displayLabel}
+                        </span>
+                        <span
+                          className={`mt-1 text-[8px] font-semibold uppercase tracking-[0.12em] ${
+                            active ? 'text-[#a8ccef]' : 'text-[#7f9bb8]'
+                          }`}
+                        >
+                          {displaySub}
+                        </span>
                       </button>
                     );
                   })}
@@ -199,32 +223,34 @@ export default function AutoplayModal({
                 {tab === 'auto' ? (
                   <motion.section
                     key="auto-panel"
-                    className="hud-inset-panel"
+                    className="rounded-xl border border-[#6e94ba]/15 bg-[#0f1f33] p-3 sm:p-3.5"
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.14 }}
                   >
-                    <h3 className="hud-section-label mb-2">STOP CONDITIONS</h3>
-                    <div className="flex flex-col divide-y divide-[#b58538]/15">
+                    <h3 className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7f9bb8]">
+                      STOP CONDITIONS
+                    </h3>
+                    <div className="flex flex-col divide-y divide-[#6e94ba]/12">
                       <ToggleRow
-                        icon={<Sparkles size={14} className="text-[#4de2d1]" />}
+                        icon={<Sparkles size={14} className="text-[#d6b46c]" />}
                         title={toSocialText('Stop on Bonus Feature', isSocial)}
-                        subtitle="Halt autoplay when 3+ Scatters trigger Free Spins"
+                        subtitle="Pause when 3+ Scatters trigger Free Spins"
                         checked={stopOnFeature}
                         onChange={setStopOnFeature}
                       />
                       <ToggleRow
-                        icon={<Trophy size={14} className="text-[#f2c464]" />}
-                        title={toSocialText('Stop on Single Win', isSocial)}
-                        subtitle="Halt autoplay immediately when any winning spin lands"
+                        icon={<Trophy size={14} className="text-[#94bee6]" />}
+                        title={toSocialText('Stop on Any Win', isSocial)}
+                        subtitle="Pause as soon as a winning spin lands"
                         checked={stopOnWin}
                         onChange={setStopOnWin}
                       />
                       <ToggleRow
-                        icon={<ShieldAlert size={14} className="text-[#e08b6b]" />}
-                        title="Stop on Insufficient Balance"
-                        subtitle="Automatically stops if balance cannot cover the active spin cost"
+                        icon={<ShieldAlert size={14} className="text-[#94bee6]" />}
+                        title="Stop on Low Balance"
+                        subtitle="Stops automatically if balance cannot cover a spin"
                         checked={stopOnLossGuard}
                         onChange={setStopOnLossGuard}
                       />
@@ -233,24 +259,28 @@ export default function AutoplayModal({
                 ) : (
                   <motion.section
                     key="sim-panel"
-                    className="hud-inset-panel space-y-3"
+                    className="space-y-3 rounded-xl border border-[#6e94ba]/15 bg-[#0f1f33] p-3 sm:p-3.5"
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.14 }}
                   >
                     <div>
-                      <h3 className="hud-section-label mb-2">
-                        <Gauge size={12} /> SIMULATION SPEED
+                      <h3 className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7f9bb8]">
+                        <Gauge size={12} className="text-[#94bee6]" /> SIMULATION SPEED
                       </h3>
-                      <div className="grid grid-cols-4 gap-2">
+                      <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
                         {SPEEDS.map((value) => (
                           <button
                             key={value}
                             type="button"
                             onClick={() => setSpeed(value)}
                             aria-pressed={speed === value}
-                            className={`hud-speed-chip tabular-nums ${speed === value ? 'is-active' : ''}`}
+                            className={`cursor-pointer rounded-lg border py-1.5 text-xs font-semibold tabular-nums transition-colors ${
+                              speed === value
+                                ? 'border-[#6093c8]/60 bg-[#29507a] text-[#eef4fb]'
+                                : 'border-[#6e94ba]/18 bg-[#091422] text-[#9db6d0] hover:border-[#8bb3d9]/35 hover:bg-[#152942] hover:text-[#eef4fb]'
+                            }`}
                           >
                             {value}×
                           </button>
@@ -259,15 +289,20 @@ export default function AutoplayModal({
                     </div>
 
                     <div>
-                      <h3 className="hud-section-label mb-1.5">PAUSE ON BONUS TIERS</h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 divide-y sm:divide-y-0 divide-[#b58538]/15">
+                      <h3 className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7f9bb8]">
+                        PAUSE ON BONUS TIERS
+                      </h3>
+                      <div className="grid grid-cols-1 gap-x-4 divide-y divide-[#6e94ba]/12 sm:grid-cols-2 sm:divide-y-0">
                         {BONUS_CHOICES.map(({ key, label, scatters }) => (
                           <ToggleRow
                             key={key}
                             compact
                             title={
                               <span>
-                                <strong className="text-[#f2c464] tabular-nums">{scatters} Scatters</strong> · {label}
+                                <strong className="font-semibold text-[#eef4fb] tabular-nums">
+                                  {scatters} Scatters
+                                </strong>{' '}
+                                <span className="text-[#8fa9c4]">· {label}</span>
                               </span>
                             }
                             checked={stopBonuses.includes(key)}
@@ -279,33 +314,40 @@ export default function AutoplayModal({
                           />
                         ))}
                       </div>
-                      <p className="mt-2 text-[11px] leading-snug text-[#9eb0b5]">
-                        Each spin is a real RGS play and debits this {isDemo ? 'demo' : 'live'} session. Pauses on selected bonuses.
+                      <p className="mt-2 text-[11px] leading-snug text-[#7f9bb8]">
+                        {toSocialText(
+                          `Each spin uses your ${isDemo ? 'demo' : 'live'} balance and pauses on selected bonuses.`,
+                          isSocial
+                        )}
                       </p>
                     </div>
                   </motion.section>
                 )}
               </AnimatePresence>
 
-              {/* Dark Wood & Brass Summary Ledger (Parchment-Free) */}
-              <div className="hud-summary-strip">
-                <div className="hud-summary-strip__cell">
-                  <span className="hud-summary-strip__label">ACTIVE MODE</span>
-                  <strong className="hud-summary-strip__value text-[#f4ead5]">
+              {/* Summary Ledger */}
+              <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#6e94ba]/15 bg-[#08111e] px-3 py-2.5">
+                <div className="min-w-0">
+                  <span className="block truncate text-[9px] font-semibold uppercase tracking-[0.14em] text-[#7f9bb8]">
+                    MODE
+                  </span>
+                  <strong className="mt-0.5 block truncate text-xs font-semibold text-[#eef4fb]">
                     {toSocialText(MODE_CONFIGS[activeMode].name, isSocial)}
                   </strong>
                 </div>
-                <div className="hud-summary-strip__cell">
-                  <span className="hud-summary-strip__label">{toSocialText('COST / SPIN', isSocial)}</span>
-                  <strong className="hud-summary-strip__value text-[#f2c464] tabular-nums">
+                <div className="min-w-0">
+                  <span className="block truncate text-[9px] font-semibold uppercase tracking-[0.14em] text-[#7f9bb8]">
+                    {toSocialText('BET / SPIN', isSocial)}
+                  </span>
+                  <strong className="mt-0.5 block truncate text-xs font-semibold text-[#eef4fb] tabular-nums">
                     {formatMoney(spinCost, currency)}
                   </strong>
                 </div>
-                <div className="hud-summary-strip__cell text-right">
-                  <span className="hud-summary-strip__label">
-                    {isInfinite ? 'SESSION LIMIT' : 'MAX OUTLAY'}
+                <div className="min-w-0 text-right">
+                  <span className="block truncate text-[9px] font-semibold uppercase tracking-[0.14em] text-[#7f9bb8]">
+                    {isInfinite ? 'LIMIT' : 'TOTAL'}
                   </span>
-                  <strong className="hud-summary-strip__value text-[#56dcd4] tabular-nums">
+                  <strong className="mt-0.5 block truncate text-xs font-semibold text-[#d6b46c] tabular-nums">
                     {isInfinite ? 'Until Stopped' : formatMoney(maxOutlay, currency)}
                   </strong>
                 </div>
@@ -313,17 +355,17 @@ export default function AutoplayModal({
             </div>
 
             {/* Footer & Start Button */}
-            <footer className="hud-autoplay__footer">
+            <footer className="shrink-0 space-y-2 border-t border-[#6e94ba]/15 bg-[#08111e] px-3.5 py-2.5 sm:px-5 sm:py-3.5">
               {tab === 'simulate' && !canStartSimulation && (
-                <p className="hud-warning-banner">
+                <p className="rounded-lg border border-[#d6b46c]/30 bg-[#231c12] px-3 py-2 text-[11px] leading-snug text-[#dfc489]">
                   {toSocialText(
-                    'This preview has no authenticated RGS wallet. Open Sea Raider through Engine Play Game to connect a demo or live session.',
+                    'Connect a demo or live game session to run Voyage Simulator.',
                     isSocial
                   )}
                 </p>
               )}
               {!canAffordOneSpin && (
-                <p className="hud-warning-banner">
+                <p className="rounded-lg border border-[#d6b46c]/30 bg-[#231c12] px-3 py-2 text-[11px] leading-snug text-[#dfc489]">
                   Your balance cannot cover one spin at {formatMoney(spinCost, currency)}.
                 </p>
               )}
@@ -332,13 +374,13 @@ export default function AutoplayModal({
                 type="button"
                 onClick={start}
                 disabled={startDisabled}
-                className="hud-primary-cta"
+                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-[#c9a356] px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold tracking-wide text-[#08121f] transition-colors hover:bg-[#d4b168] active:bg-[#bb9549] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <span className="flex items-center gap-2">
-                  <Play size={16} fill="currentColor" />
+                  <Play size={15} fill="currentColor" />
                   <span>{tab === 'auto' ? 'START AUTOPLAY' : 'START VOYAGE'}</span>
                 </span>
-                <span className="hud-primary-cta__badge tabular-nums">
+                <span className="rounded-md bg-[#08121f]/15 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-[#08121f] tabular-nums">
                   {isInfinite ? '∞ SPINS' : `${resolvedSpins} SPINS`}
                 </span>
               </button>
@@ -366,12 +408,22 @@ function ToggleRow({
   compact?: boolean;
 }) {
   return (
-    <label className={`hud-toggle-row ${compact ? 'hud-toggle-row--compact' : ''} ${checked ? 'is-on' : ''}`}>
+    <label
+      className={`flex cursor-pointer items-center justify-between gap-3 ${
+        compact ? 'py-2' : 'py-2.5'
+      }`}
+    >
       <div className="flex min-w-0 items-center gap-2.5">
-        {icon && <span className="shrink-0">{icon}</span>}
+        {icon && (
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#6e94ba]/15 bg-[#091422]">
+            {icon}
+          </span>
+        )}
         <div className="min-w-0">
-          <div className="hud-toggle-row__title">{title}</div>
-          {subtitle && <div className="hud-toggle-row__sub">{subtitle}</div>}
+          <div className="text-xs font-semibold leading-snug text-[#eef4fb]">{title}</div>
+          {subtitle && (
+            <div className="mt-0.5 text-[11px] leading-snug text-[#7f9bb8]">{subtitle}</div>
+          )}
         </div>
       </div>
       <input
@@ -380,8 +432,19 @@ function ToggleRow({
         onChange={(e) => onChange(e.target.checked)}
         className="sr-only"
       />
-      <span className="hud-switch" aria-hidden="true">
-        <span className="hud-switch__thumb" />
+      <span
+        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
+          checked
+            ? 'border-[#6093c8]/60 bg-[#3b6ea5]'
+            : 'border-[#6e94ba]/25 bg-[#091422]'
+        }`}
+        aria-hidden="true"
+      >
+        <span
+          className={`inline-block h-3.5 w-3.5 rounded-full bg-[#eef4fb] transition-transform ${
+            checked ? 'translate-x-[18px]' : 'translate-x-[2px]'
+          }`}
+        />
       </span>
     </label>
   );

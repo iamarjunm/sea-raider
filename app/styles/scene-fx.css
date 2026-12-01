@@ -79,75 +79,91 @@ html #game-surface .frame-lantern__core {
 }
 
 html #game-surface .frame-lantern__halo {
-  inset: -6%;
+  inset: -12%;
   border-radius: 50%;
   background: radial-gradient(
-    ellipse 48% 54% at 50% 50%,
-    rgba(255, 214, 124, 0.42) 0%,
-    rgba(255, 170, 66, 0.22) 25%,
-    rgba(255, 128, 32, 0.085) 50%,
-    rgba(255, 96, 16, 0.024) 72%,
-    transparent 88%
+    ellipse 50% 58% at 50% 50%,
+    rgba(255, 216, 128, 0.44) 0%,
+    rgba(255, 172, 68, 0.24) 26%,
+    rgba(255, 128, 34, 0.095) 52%,
+    rgba(255, 96, 18, 0.03) 74%,
+    transparent 90%
   );
-  animation: lantern-halo-organic 2.35s ease-in-out infinite;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  animation: lantern-halo-organic 2.65s ease-in-out infinite;
+  transition: scale 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease, opacity 0.45s ease;
   will-change: transform, opacity;
 }
 
-/* Repurpose __rays from conic sun-bursts into subtle warm bounce light on the adjacent frame column */
+/* Repurpose __rays from conic sun-bursts into subtle warm volumetric bounce light on the adjacent frame column */
 html #game-surface .frame-lantern__rays {
-  inset: -16% -36% -22% 14%;
+  inset: -22% -42% -28% 10%;
   border-radius: 50%;
-  opacity: 0.85;
+  opacity: 0.88;
   mask-image: none;
   -webkit-mask-image: none;
   background: radial-gradient(
-    ellipse 56% 68% at 62% 50%,
-    rgba(255, 192, 86, 0.22) 0%,
-    rgba(255, 144, 42, 0.095) 44%,
-    transparent 76%
+    ellipse 58% 72% at 60% 50%,
+    rgba(255, 198, 92, 0.24) 0%,
+    rgba(255, 148, 44, 0.11) 46%,
+    rgba(217, 108, 20, 0.03) 70%,
+    transparent 84%
   );
-  animation: lantern-cast-organic 2.35s ease-in-out infinite;
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  animation: lantern-cast-organic 3.4s ease-in-out infinite;
+  transition: scale 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease, opacity 0.45s ease;
+  will-change: transform, opacity;
 }
 
 html #game-surface .frame-lantern--right .frame-lantern__rays {
-  inset: -16% 14% -22% -36%;
+  inset: -22% 10% -28% -42%;
   background: radial-gradient(
-    ellipse 56% 68% at 38% 50%,
-    rgba(255, 192, 86, 0.22) 0%,
-    rgba(255, 144, 42, 0.095) 44%,
-    transparent 76%
+    ellipse 58% 72% at 40% 50%,
+    rgba(255, 198, 92, 0.24) 0%,
+    rgba(255, 148, 44, 0.11) 46%,
+    rgba(217, 108, 20, 0.03) 70%,
+    transparent 84%
   );
 }
 
 html #game-surface .frame-lantern--right .frame-lantern__core,
 html #game-surface .frame-lantern--right .frame-lantern__halo,
 html #game-surface .frame-lantern--right .frame-lantern__rays {
-  animation-duration: 2.85s;
+  animation-duration: 3.05s;
   animation-delay: -1.15s;
 }
 
 html #game-surface .frame-lantern.is-blazing .frame-lantern__halo {
-  transform: scale(1.24);
-  filter: brightness(1.22);
-  animation-duration: 1.35s;
+  scale: 1.24;
+  filter: brightness(1.26);
+  animation-duration: 1.3s;
 }
 
 html #game-surface .frame-lantern.is-blazing .frame-lantern__core {
-  filter: brightness(1.18);
-  animation-duration: 1.35s;
+  filter: brightness(1.2);
+  animation-duration: 1.3s;
 }
 
 html #game-surface .frame-lantern.is-blazing .frame-lantern__rays {
-  opacity: 1;
-  transform: scale(1.14);
+  scale: 1.18;
+  filter: brightness(1.18);
   animation: lantern-cast-organic 1.35s ease-in-out infinite;
 }
 
 html #game-surface .frame-lantern.is-tense .frame-lantern__halo {
-  transform: scale(1.14);
-  animation-duration: 1.5s;
+  scale: 1.14;
+  animation-duration: 1.45s;
+}
+
+/* Bonus-mode tempest synergy: warm foreground lanterns glow richer against the emerald storm */
+html #game-surface:has(.game-stage--wild-surge) .frame-lantern__halo,
+html #game-surface .sea-backdrop--bonus ~ * .frame-lantern__halo {
+  scale: 1.12;
+  filter: brightness(1.14);
+}
+
+html #game-surface:has(.game-stage--wild-surge) .frame-lantern__rays,
+html #game-surface .sea-backdrop--bonus ~ * .frame-lantern__rays {
+  scale: 1.08;
+  filter: brightness(1.12);
 }
 
 @keyframes lantern-core-organic {
@@ -231,13 +247,51 @@ html #game-surface .game-console {
 
 html #game-surface .captain-scatter-reveal.animate-captain-reveal {
   transform-origin: 55% 90%;
-  animation: scatter-pirate-sequence 2.45s both;
+  animation: scatter-pirate-sequence var(--reveal-dur, 1.77s) both;
   filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.78));
   will-change: transform, opacity;
 }
 
 html #game-surface .captain-scatter-figure {
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+  transform: scaleX(-1);
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 24px rgba(246, 198, 92, 0.28));
+}
+
+html #game-surface .captain-scatter-badge {
+  position: absolute;
+  bottom: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  white-space: nowrap;
+  border-radius: 999px;
+  font-family: var(--font-engraved), Georgia, serif;
+  font-size: clamp(9px, 1.05vw, 12.5px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff2c4;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 0%, rgba(232, 184, 86, 0.18) 0%, transparent 70%),
+    linear-gradient(175deg, rgba(16, 18, 24, 0.96) 0%, rgba(8, 9, 13, 0.98) 100%);
+  border: 1.5px solid rgba(236, 188, 92, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 204, 0.3),
+    0 0 0 2.5px rgba(6, 7, 11, 0.8),
+    0 10px 24px rgba(0, 0, 0, 0.82),
+    0 0 20px rgba(236, 184, 78, 0.32);
+}
+
+html #game-surface .captain-scatter-badge__diamond {
+  width: 4.5px;
+  height: 4.5px;
+  flex: none;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff5cc, #d49a34);
+  box-shadow: 0 0 6px rgba(245, 198, 92, 0.72);
 }
 
 @keyframes scatter-pirate-sequence {
@@ -473,73 +527,67 @@ html #game-surface .captain-scatter-figure {
   }
 }
 
-/* Synchronise ReelGrid's cross-reel slash vector & target cell impact with the 2.45s sequence */
+/* Synchronise ReelGrid's cross-reel slash vector & diagonal cleave with var(--reveal-dur) */
 html #game-surface .captain-sword-slash {
-  animation: captain-slash-overlay 1.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: none;
   filter: none;
 }
 
 html #game-surface .captain-slash-trail {
-  stroke-width: 10;
-  filter: drop-shadow(0 0 4px rgba(254, 240, 138, 0.85));
+  stroke-width: 11;
+  stroke-dasharray: none !important;
+  filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.92));
 }
 
 html #game-surface .captain-strike-flare {
-  animation: captain-impact-spark 0.92s 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: captain-impact-spark calc(var(--reveal-dur, 1.77s) * 0.24) calc(var(--reveal-dur, 1.77s) * 0.28) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 html #game-surface .captain-cut-flash {
-  animation: captain-cut-flash-sync 0.92s 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: captain-cut-flash-sync calc(var(--reveal-dur, 1.77s) * 0.22) calc(var(--reveal-dur, 1.77s) * 0.28) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* True diagonal sword-cleave halves matching the -42deg slash line */
 html #game-surface .captain-slice-upper {
-  animation: captain-slice-upper-sync 0.98s 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+  clip-path: polygon(0 0, 100% 0, 100% 10%, 0 90%);
+  animation: captain-slice-upper-sync calc(var(--reveal-dur, 1.77s) * 0.19) calc(var(--reveal-dur, 1.77s) * 0.28) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 html #game-surface .captain-slice-lower {
-  animation: captain-slice-lower-sync 0.98s 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+  clip-path: polygon(0 90%, 100% 10%, 100% 100%, 0 100%);
+  animation: captain-slice-lower-sync calc(var(--reveal-dur, 1.77s) * 0.19) calc(var(--reveal-dur, 1.77s) * 0.28) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 html #game-surface .captain-scatter-appearance > img {
-  animation: captain-scatter-pop-sync 0.82s cubic-bezier(0.22, 1.38, 0.36, 1) both;
-}
-
-@keyframes captain-slash-overlay {
-  0%, 18% { opacity: 0; }
-  26%, 48% { opacity: 1; }
-  72%, 100% { opacity: 0; }
+  animation: captain-scatter-pop-sync 0.68s cubic-bezier(0.22, 1.38, 0.36, 1) both;
 }
 
 @keyframes captain-impact-spark {
   0%   { opacity: 0; transform: scale(0.15) rotate(-12deg); }
-  14%  { opacity: 1; transform: scale(1.18) rotate(0deg); }
-  /* ~80ms hit-stop hold */
-  28%  { opacity: 1; transform: scale(1.25) rotate(8deg); }
-  100% { opacity: 0; transform: scale(1.65) rotate(28deg); }
+  22%  { opacity: 1; transform: scale(1.25) rotate(0deg); }
+  45%  { opacity: 1; transform: scale(1.32) rotate(10deg); }
+  100% { opacity: 0; transform: scale(1.75) rotate(28deg); }
 }
 
 @keyframes captain-cut-flash-sync {
-  0%   { opacity: 0; transform: rotate(-42deg) scaleX(0.15); }
-  16%  { opacity: 1; transform: rotate(-42deg) scaleX(1.2); }
-  /* ~80ms hit-stop hold */
-  30%  { opacity: 1; transform: rotate(-42deg) scaleX(1.24); }
-  100% { opacity: 0; transform: rotate(-42deg) scaleX(1.35); }
+  0%   { opacity: 0; transform: rotate(-42deg) scaleX(0.1); }
+  20%  { opacity: 1; transform: rotate(-42deg) scaleX(1.22); }
+  45%  { opacity: 1; transform: rotate(-42deg) scaleX(1.28); }
+  100% { opacity: 0; transform: rotate(-42deg) scaleX(1.4); }
 }
 
 @keyframes captain-slice-upper-sync {
   0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
-  /* Hit-stop freeze on cut line before halves separate */
-  14%  { transform: translate3d(-1.5%, -2.5%, 0) rotate(-1.5deg); opacity: 1; }
-  58%  { transform: translate3d(-8%, -15%, 0) rotate(-10deg); opacity: 0.92; }
-  100% { transform: translate3d(-16%, -26%, 0) rotate(-16deg); opacity: 0; }
+  18%  { transform: translate3d(-2%, -3%, 0) rotate(-2deg); opacity: 1; }
+  65%  { transform: translate3d(-12%, -18%, 0) rotate(-11deg); opacity: 0.92; }
+  100% { transform: translate3d(-22%, -30%, 0) rotate(-18deg); opacity: 0; }
 }
 
 @keyframes captain-slice-lower-sync {
   0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
-  /* Hit-stop freeze on cut line before halves separate */
-  14%  { transform: translate3d(1.5%, 2.5%, 0) rotate(1.5deg); opacity: 1; }
-  58%  { transform: translate3d(8%, 15%, 0) rotate(10deg); opacity: 0.92; }
-  100% { transform: translate3d(16%, 26%, 0) rotate(16deg); opacity: 0; }
+  18%  { transform: translate3d(2%, 3%, 0) rotate(2deg); opacity: 1; }
+  65%  { transform: translate3d(12%, 18%, 0) rotate(11deg); opacity: 0.92; }
+  100% { transform: translate3d(22%, 30%, 0) rotate(18deg); opacity: 0; }
 }
 
 @keyframes captain-scatter-pop-sync {

@@ -1,774 +1,2064 @@
 /* ==========================================================================
    HUD, Universal Bet Bar, Autoplay, Game Menu & Paytable Overrides
-   Loaded after scene.css — Matte Carved Wood & Brushed Aged Brass Theme
+   Loaded after scene.css — Calm Matte Deep Midnight-Navy & Slate Maritime Theme
    ========================================================================== */
 
 :root {
-  --hud-wood-top: #382211;
-  --hud-wood-mid: #26160a;
-  --hud-wood-bot: #160c05;
-  --hud-ebony-top: #100a06;
-  --hud-ebony-bot: #181009;
-  --hud-slate-top: #0e151b;
-  --hud-slate-bot: #090e12;
-  --hud-brass-hi: #dfba73;
-  --hud-brass: #b58538;
-  --hud-brass-mid: #875f21;
-  --hud-brass-lo: #4a300d;
-  --hud-teal-hi: #48c9cf;
-  --hud-teal: #177b85;
-  --hud-teal-lo: #073840;
-  --hud-ivory: #f4ead5;
-  --hud-gold-text: #f2c464;
-  --hud-muted-text: #b8a382;
+  --hud-wood-top: #13263e;
+  --hud-wood-mid: #0e1d30;
+  --hud-wood-bot: #0a1524;
+  --hud-ebony-top: #0a1524;
+  --hud-ebony-bot: #0e1d30;
+  --hud-slate-top: #112238;
+  --hud-slate-bot: #0a1524;
+  --hud-brass-hi: #dfc078;
+  --hud-brass: rgba(110, 148, 186, 0.18);
+  --hud-brass-mid: rgba(148, 182, 214, 0.3);
+  --hud-brass-lo: rgba(110, 148, 186, 0.1);
+  --hud-teal-hi: #eef4fb;
+  --hud-teal: #b7cde2;
+  --hud-teal-lo: #18304d;
+  --hud-ivory: #eef4fb;
+  --hud-gold-text: #dfc078;
+  --hud-muted-text: #7f9bb8;
 }
 
 /* ==========================================================================
-   1. UNIVERSAL BET BAR (Matte Carved Wood + Matte Brushed Brass, Zero Wiggle)
+   1. FULL-WIDTH SMOKED OBSIDIAN MARITIME CONSOLE (AAA Stake Engine Bet Bar)
+      Smoked Obsidian-Charcoal Glass · Sculpted Antique-Brass Rail · Forged Helm
    ========================================================================== */
 
-html #game-surface .game-console {
-  min-height: 88px;
-  height: 88px;
-  border-radius: 18px;
-  /* Matte carved walnut planks — no glossy white specular highlights */
-  background:
-    repeating-linear-gradient(
-      180deg,
-      transparent 0 21px,
-      rgba(0, 0, 0, 0.34) 21px 22px,
-      rgba(210, 160, 90, 0.03) 22px 23px
-    ),
-    var(--wood-grain),
-    linear-gradient(180deg, var(--hud-wood-top) 0%, var(--hud-wood-mid) 54%, var(--hud-wood-bot) 100%);
-  background-size: auto, 400px 120px, auto;
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(223, 186, 115, 0.12),
-    inset 0 -4px 10px rgba(0, 0, 0, 0.55);
-  /* Prevent any layout or frame jitter */
-  transform: translateZ(0) !important;
-  animation: none !important;
-  transition: none !important;
-  will-change: auto;
+/* Flush edge-to-edge bottom footer override (neutralizes legacy floating pill rules) */
+html #game-surface .game-footer {
+  position: relative !important;
+  inset: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: auto 0 0 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  flex-shrink: 0 !important;
 }
 
-html #game-surface .game-console::before {
-  content: '';
-  position: absolute;
-  inset: -2.5px;
-  z-index: -1;
-  border-radius: 20.5px;
-  padding: 2.5px;
-  pointer-events: none;
-  /* Matte aged-brass trim ring */
+html #game-surface .game-footer > div,
+html #game-surface .game-footer > section {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+/* Full-width sleek smoked obsidian-charcoal glass bar */
+html #game-surface .bet-dock {
+  width: 100%;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+html #game-surface .bet-dock__bg {
   background: linear-gradient(
     180deg,
-    #b58538 0%,
-    #7d571e 38%,
-    #462d0c 72%,
-    #734f1a 100%
+    rgba(9, 13, 21, 0.96) 0%,
+    rgba(4, 7, 12, 0.99) 100%
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  border-top: 0;
+  box-shadow:
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 -10px 28px rgba(0, 0, 0, 0.54);
 }
 
-html #game-surface .console-rivet {
+/* Refined sculpted antique-brass top hairline + delicate 1px warm inner specular highlight */
+html #game-surface .bet-dock__bg::before {
+  content: '';
   position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(196, 158, 88, 0.14) 0%,
+    rgba(232, 194, 114, 0.56) 50%,
+    rgba(196, 158, 88, 0.14) 100%
+  );
+}
+
+html #game-surface .bet-dock__bg::after {
+  content: '';
+  position: absolute;
+  inset: 1px 0 auto 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 240, 204, 0.02) 0%,
+    rgba(255, 240, 204, 0.12) 50%,
+    rgba(255, 240, 204, 0.02) 100%
+  );
+}
+
+/* Ultra-subtle centered warm antique-gold crest gleam along the top rail */
+html #game-surface .bet-dock__rail-crest {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(260px, 42vw);
+  height: 3px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse 75% 100% at 50% 0%,
+    rgba(236, 200, 122, 0.24) 0%,
+    transparent 76%
+  );
   pointer-events: none;
-  background: radial-gradient(circle at 38% 35%, #b58538 0%, #6d4916 62%, #2c1906 100%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
-}
-html #game-surface .console-rivet--tl { left: 9px; top: 9px; }
-html #game-surface .console-rivet--tr { right: 9px; top: 9px; }
-html #game-surface .console-rivet--bl { left: 9px; bottom: 9px; }
-html #game-surface .console-rivet--br { right: 9px; bottom: 9px; }
-
-html #game-surface .console-left {
-  width: 100%;
-  justify-self: start;
 }
 
-html #game-surface .console-right {
-  width: 100%;
-  justify-self: end !important;
-  justify-content: flex-end;
+/* Clean vertical antique-brass fade dividers */
+html #game-surface .bet-dock__divider,
+html #game-surface .bet-dock__bonus-divider {
+  background: linear-gradient(
+    180deg,
+    rgba(214, 178, 104, 0) 0%,
+    rgba(214, 178, 104, 0.3) 50%,
+    rgba(214, 178, 104, 0) 100%
+  );
 }
 
-html #game-surface .console-nav {
-  padding-right: 10px;
-  border-right: 1px solid rgba(181, 133, 56, 0.22);
+html #game-surface .bet-dock__mobile-rule {
+  display: none;
 }
 
-/* Inset Matte Dark Panels: BALANCE/AMOUNT & WIN */
-html #game-surface .console-wallet,
-html #game-surface .console-win {
+/* Sleek modern smoked-obsidian telemetry wells for BALANCE, WIN, and FREE SPINS */
+html #game-surface .bet-dock__left {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+html #game-surface .bet-dock__center {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 6px;
+}
+
+html #game-surface .bet-dock__right {
+  flex: 0 0 auto;
+}
+
+html #game-surface .bet-dock__bet-readout {
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+}
+
+html #game-surface .bet-dock__balance,
+html #game-surface .bet-dock__win,
+html #game-surface .bet-dock__bonus {
+  height: 44px;
   border-radius: 11px;
-  background: linear-gradient(180deg, var(--hud-ebony-top) 0%, var(--hud-ebony-bot) 100%);
-  border: 1px solid rgba(181, 133, 56, 0.34) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 22, 34, 0.72) 0%,
+    rgba(9, 13, 21, 0.86) 100%
+  );
+  border: 1px solid rgba(214, 178, 104, 0.18);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.88),
-    0 1px 0 rgba(223, 186, 115, 0.08);
-  transform: none !important;
-  animation: none !important;
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 244, 214, 0.05);
+  filter: none;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
-html #game-surface .console-wallet {
-  flex: 1 1 310px;
-  max-width: 350px;
-  padding: 6px 13px 5px;
+html #game-surface .bet-dock__balance {
+  padding: 4px 14px;
+  min-width: 122px;
+  align-items: flex-start;
+  text-align: left;
 }
 
-html #game-surface .console-bet-line {
-  margin-top: 4px;
-  padding-top: 4px;
-  border-top: 1px solid rgba(181, 133, 56, 0.18);
+html #game-surface .bet-dock__win {
+  padding: 4px 22px;
+  min-width: 158px;
+  max-width: 100%;
 }
 
-html #game-surface .console-label {
-  font-family: var(--font-engraved), serif;
-  color: #c8a25c;
-  font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: 0.15em;
-  line-height: 1.1;
-  text-transform: uppercase;
+html #game-surface .bet-dock__win--hot {
+  background: linear-gradient(
+    180deg,
+    rgba(44, 34, 15, 0.76) 0%,
+    rgba(18, 15, 9, 0.92) 100%
+  );
+  border-color: rgba(242, 202, 112, 0.56);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 210, 0.18),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.45),
+    0 0 18px rgba(240, 194, 96, 0.2);
 }
 
-html #game-surface .console-balance {
-  color: var(--hud-ivory);
-  font-size: 18px;
-  line-height: 1.05;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
+html #game-surface .bet-dock__win-glow {
+  background: radial-gradient(
+    ellipse 78% 88% at 50% 60%,
+    rgba(245, 202, 106, 0.26) 0%,
+    rgba(232, 184, 86, 0.08) 52%,
+    transparent 78%
+  );
 }
 
-html #game-surface .console-play-amount {
-  color: var(--hud-gold-text);
-  font-size: 19px;
-  line-height: 1.05;
-  font-weight: 900;
-  min-width: 4.5em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+html #game-surface .bet-dock__bonus {
+  padding: 4px 16px;
+  min-width: 146px;
+  border-color: rgba(232, 194, 114, 0.34);
 }
 
-html #game-surface .console-cost {
-  margin-top: 2px;
-  color: #8ea5a6;
-  font-size: 8.5px;
+/* Warm champagne micro-labels & razor-sharp tabular-nums ivory values */
+html #game-surface .bet-dock__label,
+html #game-surface .bet-dock__stat-label,
+html #game-surface .bet-dock__bet-label {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  color: #b5a689;
+  text-shadow: none;
 }
 
-/* Matte Brushed-Brass Stepper Discs (− / +) */
-html #game-surface .console-stepper {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1px solid #d4a652;
-  cursor: pointer;
-  background: radial-gradient(circle at 40% 32%, #cfa04c 0%, #966822 58%, #5c3c0e 100%);
-  color: #1c0f05;
-  font-size: 17px;
-  font-weight: 900;
-  line-height: 1;
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 232, 175, 0.32);
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
-}
-html #game-surface .console-stepper span {
-  transform: translateY(-0.5px);
-}
-html #game-surface .console-stepper:hover:not(:disabled) {
-  filter: brightness(1.1);
-  transform: scale(1.06);
-}
-html #game-surface .console-stepper:active:not(:disabled) {
-  transform: scale(0.92);
-}
-html #game-surface .console-stepper:disabled {
-  opacity: 0.38;
-  cursor: not-allowed;
-  filter: grayscale(0.55);
+html #game-surface .bet-dock__win--hot .bet-dock__win-label {
+  color: #f3ce7a;
 }
 
-/* Round Matte Brass Icon Buttons (Menu, Info, Sound) */
-html #game-surface .console-icon-button {
+html #game-surface .bet-dock__win-mult {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: rgba(232, 190, 98, 0.2);
+  border: 1px solid rgba(242, 206, 122, 0.56);
+  color: #ffe08a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+html #game-surface .bet-dock__balance-val,
+html #game-surface .bet-dock__stat-value {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #faf6ee;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+html #game-surface .bet-dock__bet-val,
+html #game-surface .bet-dock__bet-value {
+  font-size: 15px;
+  font-weight: 800;
+  color: #faf6ee;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.58);
+}
+
+html #game-surface .bet-dock__bet-total {
+  font-size: 7.5px;
+  margin-top: 1px;
+  line-height: 1;
+  color: #e6c67e;
+  text-shadow: none;
+}
+
+html #game-surface .bet-dock__mode-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(232, 190, 98, 0.18);
+  border: 1px solid rgba(232, 190, 98, 0.48);
+  color: #fde08e;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+}
+
+html #game-surface .bet-dock__win-val {
+  font-size: 19px;
+  font-weight: 800;
+  color: rgba(248, 244, 234, 0.88);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  transition: color 0.24s ease, text-shadow 0.24s ease;
+}
+
+html #game-surface .bet-dock__win-val--hot,
+html #game-surface .bet-dock__bonus-count {
+  color: #ffe08a;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.68),
+    0 0 18px rgba(248, 206, 108, 0.42);
+}
+
+html #game-surface .bet-dock__bonus-count,
+html #game-surface .bet-dock__bonus-win {
+  font-size: 17.5px;
+}
+
+html #game-surface .bet-dock__bonus-win {
+  color: #faf6ee;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.58);
+}
+
+html #game-surface .bet-dock__bonus-win.bet-dock__win-val--hot {
+  color: #ffe08a;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.65),
+    0 0 18px rgba(248, 206, 108, 0.36);
+}
+
+/* Tactile 38px Circular Smoked-Obsidian Utility Buttons (Menu, Info, Audio) */
+html #game-surface .bet-dock__icon-btn {
   display: grid;
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 50%;
+  border-radius: 999px;
   cursor: pointer;
-  background: linear-gradient(180deg, #2d1b0d 0%, #170d06 100%);
-  border: 1.5px solid var(--hud-brass);
-  color: #e8c478;
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(223, 186, 115, 0.18),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.6);
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s ease, border-color 0.14s ease;
-}
-html #game-surface .console-icon-button:hover {
-  transform: translateY(-1px);
-  color: #f9e5b4;
-  border-color: #d6a650;
-  box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(223, 186, 115, 0.24);
-}
-html #game-surface .console-icon-button:active {
-  transform: scale(0.93);
-}
-html #game-surface .console-icon-button--muted {
-  border-color: #a94438;
-  color: #f0a399;
-}
-
-/* Centre: Helm-Wheel Spin Button + Compact Linear Autoplay Button */
-html #game-surface .console-center {
-  min-width: 176px;
-}
-
-html #game-surface .console-spin {
-  width: 102px;
-  height: 102px;
-  margin-block: -22px;
-  padding: 0;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-  color: var(--hud-ivory);
-  transition: transform 0.15s cubic-bezier(0.22, 1.3, 0.36, 1);
-}
-html #game-surface .console-spin__helm {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 122%;
-  z-index: 0;
-  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.75));
-}
-html #game-surface .console-spin__medallion {
-  position: absolute;
-  inset: 21%;
-  z-index: 1;
-  border-radius: 50%;
-  /* Satin sea-glass teal medallion with matte aged-brass bezel */
-  background: radial-gradient(circle at 50% 32%, #31aeb5 0%, #14747e 48%, #083d45 84%, #042329 100%);
-  box-shadow:
-    inset 0 2px 4px rgba(205, 250, 248, 0.26),
-    inset 0 -6px 10px rgba(0, 0, 0, 0.6),
-    0 0 0 2.5px #c89643,
-    0 0 0 4.5px #4e320d,
-    0 3px 10px rgba(0, 0, 0, 0.75);
-  transition: filter 0.18s ease, transform 0.15s ease;
-  overflow: hidden;
-}
-html #game-surface .console-spin__medallion::after {
-  content: '';
-  position: absolute;
-  inset: -18%;
-  border-radius: 50%;
-  opacity: 0;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0 50deg,
-    rgba(165, 245, 242, 0.28) 80deg,
-    transparent 120deg,
-    transparent 230deg,
-    rgba(165, 245, 242, 0.22) 260deg,
-    transparent 300deg
+  background: linear-gradient(
+    180deg,
+    rgba(22, 27, 38, 0.86) 0%,
+    rgba(12, 16, 24, 0.92) 100%
   );
-  transition: opacity 0.2s ease;
+  border: 1px solid rgba(214, 178, 104, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+  color: #e7decb;
+  filter: none;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    color 0.16s ease,
+    opacity 0.16s ease;
 }
 
-html #game-surface .console-spin-label {
-  font-family: var(--font-pirate), serif;
-  font-size: 21px;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: #f9f0dc;
-  text-shadow: 0 2px 0 #042329, 0 0 8px rgba(60, 210, 215, 0.3);
+html #game-surface .bet-dock__icon-btn:hover,
+html #game-surface .bet-dock__icon-btn--open {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 36, 48, 0.94) 0%,
+    rgba(17, 21, 31, 0.96) 100%
+  );
+  border-color: rgba(232, 194, 114, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.14),
+    0 0 12px rgba(232, 194, 114, 0.14),
+    0 3px 10px rgba(0, 0, 0, 0.48);
+  color: #fbf5e8;
+  filter: none;
 }
-html #game-surface .console-spin-count {
-  margin-top: 1px;
-  font-family: var(--font-engraved), serif;
-  font-size: 9px;
-  font-weight: 900;
-  color: #f5dfae;
-  text-shadow: 0 1px 2px #000;
+
+html #game-surface .bet-dock__icon-btn:focus-visible,
+html #game-surface .bet-dock__stepper:focus-visible,
+html #game-surface .bet-dock__bet-readout--interactive:focus-visible,
+html #game-surface .bet-dock__bet-option:focus-visible,
+html #game-surface .bet-dock__auto-btn:focus-visible,
+html #game-surface .bet-dock__skip-btn:focus-visible,
+html #game-surface .bet-dock__spin:focus-visible {
+  outline: 2px solid rgba(232, 194, 114, 0.78);
+  outline-offset: 2px;
 }
-html #game-surface .console-spin-stop {
-  color: #f4ead5;
-  text-shadow: 0 1px 2px #031e24;
+
+html #game-surface .bet-dock__icon-btn--muted,
+html #game-surface .bet-dock__icon-btn.is-muted {
+  background: rgba(14, 18, 26, 0.74);
+  border-color: rgba(168, 157, 134, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  color: #7c7464;
+  filter: none;
 }
-html #game-surface .console-spin-stop__icon {
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+
+html #game-surface .bet-dock__icon-btn--muted:hover,
+html #game-surface .bet-dock__icon-btn.is-muted:hover {
+  background: rgba(24, 29, 40, 0.88);
+  border-color: rgba(214, 178, 104, 0.36);
+  color: #cfc4ae;
+  filter: none;
 }
-html #game-surface .console-spin-stop__label {
-  font-family: var(--font-engraved), serif;
-  font-size: 8px;
-  font-weight: 900;
+
+/* Audio spinning equalizer bars */
+html #game-surface .bet-dock__eq-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bet-dock-eq-pulse 0.72s ease-in-out infinite alternate;
+}
+
+html #game-surface .bet-dock__eq-bar--2 {
+  animation-delay: -0.24s;
+  animation-duration: 0.58s;
+}
+
+html #game-surface .bet-dock__eq-bar--3 {
+  animation-delay: -0.46s;
+  animation-duration: 0.8s;
+}
+
+@keyframes bet-dock-eq-pulse {
+  from {
+    transform: scaleY(0.42);
+    opacity: 0.72;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Precision [ − | BET | + ] Smoked-Obsidian Capsule Pod */
+html #game-surface .bet-dock__bet-pod {
+  height: 44px;
+  padding: 4px 5px;
+  gap: 4px;
+  border-radius: 999px;
+  background: rgba(16, 21, 32, 0.84);
+  border: 1px solid rgba(214, 178, 104, 0.28);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.48),
+    0 1px 0 rgba(255, 244, 214, 0.06);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+html #game-surface .bet-dock__bet-pod:hover,
+html #game-surface .bet-dock__bet-pod--open {
+  border-color: rgba(232, 194, 114, 0.52);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.52),
+    0 0 14px rgba(232, 194, 114, 0.1);
+}
+
+html #game-surface .bet-dock__bet-pod--feature {
+  border-color: rgba(232, 194, 114, 0.44);
+}
+
+html #game-surface .bet-dock__bet-readout {
+  padding: 0 12px;
+  min-width: 92px;
+}
+
+html #game-surface .bet-dock__bet-readout--with-total {
+  padding: 2px 10px;
+}
+
+html #game-surface .bet-dock__bet-readout--with-total .bet-dock__bet-label {
+  font-size: 8.5px;
   letter-spacing: 0.14em;
-  line-height: 1;
-  color: #d9f3f2;
 }
 
-html #game-surface .console-spin__ripple {
-  position: absolute;
-  inset: 19%;
-  z-index: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  border: 1.5px solid rgba(85, 205, 210, 0.45);
+html #game-surface .bet-dock__bet-readout--with-total .bet-dock__mode-chip {
+  padding: 0.5px 4.5px;
+  font-size: 7.5px;
+  line-height: 1;
 }
-html #game-surface .console-spin--ready .console-spin__ripple {
-  animation: spin-ripple 2.8s ease-out infinite;
+
+html #game-surface .bet-dock__bet-readout--with-total .bet-dock__bet-val,
+html #game-surface .bet-dock__bet-readout--with-total .bet-dock__bet-value {
+  font-size: 13.5px;
+  margin-top: 1px;
+  line-height: 1;
 }
-html #game-surface .console-spin--ready .console-spin__ripple--late {
-  animation-delay: 1.4s;
+
+html #game-surface .bet-dock__bet-readout--interactive {
+  cursor: pointer;
+  border-radius: 999px;
+  height: 100%;
+  transition: background-color 0.14s ease;
 }
-html #game-surface .console-spin:not(:disabled):hover {
-  transform: scale(1.045);
+
+html #game-surface .bet-dock__bet-readout--interactive:hover:not(:disabled) {
+  background: rgba(232, 194, 114, 0.09);
 }
-html #game-surface .console-spin:not(:disabled):hover .console-spin__medallion {
-  filter: brightness(1.1);
+
+html #game-surface .bet-dock__bet-readout--interactive:disabled {
+  cursor: default;
 }
-html #game-surface .console-spin--pressed:not(:disabled),
-html #game-surface .console-spin:not(:disabled):active {
-  transform: scale(0.91, 0.89);
-  transition-duration: 0.05s;
+
+html #game-surface .bet-dock__bet-chevron {
+  color: #c9aa6c;
 }
-html #game-surface .console-spin:disabled {
+
+/* Recessed Circular 34px Bet Steppers (− / +) inside the Capsule Pod */
+html #game-surface .bet-dock__stepper,
+html #game-surface .bet-dock__step {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(
+    180deg,
+    rgba(26, 31, 43, 0.92) 0%,
+    rgba(14, 18, 27, 0.96) 100%
+  );
+  border: 1px solid rgba(214, 178, 104, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.09),
+    0 1px 4px rgba(0, 0, 0, 0.4);
+  color: #efe7d6;
+  filter: none;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    opacity 0.14s ease;
+}
+
+html #game-surface .bet-dock__stepper:hover:not(:disabled),
+html #game-surface .bet-dock__step:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    rgba(36, 42, 56, 0.96) 0%,
+    rgba(20, 25, 36, 0.98) 100%
+  );
+  border-color: rgba(232, 194, 114, 0.56);
+  color: #fffaf0;
+  filter: none;
+}
+
+html #game-surface .bet-dock__stepper:disabled,
+html #game-surface .bet-dock__step:disabled {
+  opacity: 0.3;
   cursor: not-allowed;
 }
-html #game-surface .console-spin:disabled:not(.console-spin--spinning):not(.console-spin--bonus) .console-spin__medallion {
-  filter: grayscale(0.45) brightness(0.78);
+
+/* 1-Click Bet Level Selector Popover (Smoked Obsidian Glass + Antique Gold) */
+html #game-surface .bet-dock__bet-popover {
+  min-width: 224px;
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 20, 30, 0.96) 0%,
+    rgba(8, 11, 18, 0.98) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(214, 178, 104, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.1),
+    0 18px 40px rgba(0, 0, 0, 0.82);
 }
 
-/* Compact Linear Rounded-Rectangle Autoplay Button (placed to the right of Spin) */
-html #game-surface .console-autobtn {
-  position: relative;
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  flex: none;
-  min-width: 68px;
-  height: 34px;
-  padding: 0 11px;
+html #game-surface .bet-dock__bet-popover-title {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #d4b572;
+}
+
+html #game-surface .bet-dock__bet-option {
+  padding: 6.5px 8px;
   border-radius: 9px;
   cursor: pointer;
-  border: 1.5px solid var(--hud-brass);
-  color: #e8c478;
-  background: linear-gradient(180deg, #2d1b0d 0%, #170d06 100%);
+  background: rgba(24, 29, 40, 0.78);
+  border: 1px solid rgba(214, 178, 104, 0.14);
+  color: #eae2d0;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+html #game-surface .bet-dock__bet-option:hover {
+  background: rgba(34, 40, 54, 0.94);
+  border-color: rgba(232, 194, 114, 0.46);
+  color: #fffbf2;
+}
+
+html #game-surface .bet-dock__bet-option.is-active {
+  background: rgba(226, 184, 92, 0.22);
+  border-color: rgba(240, 202, 116, 0.72);
+  color: #fde196;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.16);
+}
+
+/* Tactile Capsule Buttons (SKIP BONUS & AUTO / STOP) matching the Bet Pod geometry */
+html #game-surface .bet-dock__skip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 29, 40, 0.9) 0%,
+    rgba(13, 17, 26, 0.95) 100%
+  );
+  border: 1px solid rgba(214, 178, 104, 0.34);
   box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(223, 186, 115, 0.16),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.55);
-  font-family: var(--font-engraved), serif;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
+    inset 0 1px 0 rgba(255, 244, 214, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+  filter: none;
+  color: #f4ecda;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: none;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+html #game-surface .bet-dock__skip-btn:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(34, 40, 54, 0.96) 0%,
+    rgba(19, 24, 35, 0.98) 100%
+  );
+  border-color: rgba(232, 194, 114, 0.62);
+  color: #fffbf2;
+  filter: none;
+}
+
+html #game-surface .bet-dock__auto-btn,
+html #game-surface .bet-dock__autoplay {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-width: 94px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 27, 38, 0.88) 0%,
+    rgba(12, 16, 24, 0.94) 100%
+  );
+  border: 1px solid rgba(214, 178, 104, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+  filter: none;
+  color: #ede5d4;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   line-height: 1;
   white-space: nowrap;
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s ease, border-color 0.14s ease;
-}
-html #game-surface .console-autobtn__label {
-  font-family: var(--font-engraved), serif;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.11em;
-}
-html #game-surface .console-autobtn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  color: #f9e5b4;
-  border-color: #d6a650;
-}
-html #game-surface .console-autobtn:active:not(:disabled) {
-  transform: scale(0.94);
-}
-html #game-surface .console-autobtn:disabled {
-  cursor: not-allowed;
-  opacity: 0.42;
-  filter: grayscale(0.5);
-}
-html #game-surface .console-autobtn--stop {
-  color: #fff4e4;
-  border-color: #c85a48;
-  background: linear-gradient(180deg, #872319 0%, #4d100a 100%);
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 195, 180, 0.22);
-  animation: none !important;
-}
-html #game-surface .console-autobtn--stop .console-autobtn__label {
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  text-shadow: none;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
 }
 
-/* Right Inset WIN Display — Matte finish, no glossy sweep, no jitter */
-html #game-surface .console-win {
-  position: relative;
-  overflow: hidden;
-  flex: 1 1 240px !important;
-  max-width: 310px;
-  width: auto;
-  padding: 6px 14px 7px;
+html #game-surface .bet-dock__auto-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fbd77e;
+  box-shadow: 0 0 8px rgba(251, 215, 126, 0.8);
+  animation: bet-dock-auto-pulse 1.4s ease-in-out infinite;
 }
-html #game-surface .console-win .console-label {
-  color: #c8a25c;
+
+@keyframes bet-dock-auto-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
 }
-html #game-surface .console-win-amount {
-  position: relative;
-  z-index: 1;
-  margin-top: 2px;
-  color: var(--hud-ivory);
-  font-size: 24px;
-  line-height: 1.05;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  animation: none !important;
-  transform: none !important;
+
+html #game-surface .bet-dock__auto-label {
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
 }
-html #game-surface .console-win--hot {
-  background: linear-gradient(180deg, #160e07 0%, #211409 100%) !important;
-  border-color: rgba(212, 162, 76, 0.52) !important;
+
+html #game-surface .bet-dock__auto-stop-compact {
+  display: none;
+}
+
+html #game-surface .bet-dock__auto-btn:hover:not(:disabled),
+html #game-surface .bet-dock__autoplay:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    rgba(32, 38, 52, 0.95) 0%,
+    rgba(18, 22, 32, 0.97) 100%
+  );
+  border-color: rgba(232, 194, 114, 0.56);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.78),
-    0 0 12px rgba(212, 162, 76, 0.16);
-  animation: none !important;
-}
-html #game-surface .console-win--hot::before {
-  display: none !important;
-}
-html #game-surface .console-win--hot .console-label {
-  color: #ebd08e;
-}
-html #game-surface .console-win--hot .console-win-amount {
-  background: none;
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  color: #f5cf76;
+    inset 0 1px 0 rgba(255, 244, 214, 0.14),
+    0 0 12px rgba(232, 194, 114, 0.12),
+    0 3px 10px rgba(0, 0, 0, 0.48);
+  color: #fffbf2;
   filter: none;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-}
-html #game-surface .console-win--counting .console-win-amount {
-  animation: none !important;
-  color: #ffe094;
 }
 
-/* Audio Popover (Dark Wood & Matte Brass, Parchment-Free) */
-.hud-audio-popover {
-  border-radius: 12px;
-  background:
-    var(--wood-grain),
-    linear-gradient(180deg, #2a190c 0%, #170d06 100%);
-  border: 1.5px solid var(--hud-brass);
+html #game-surface .bet-dock__auto-btn:disabled,
+html #game-surface .bet-dock__autoplay:disabled {
+  cursor: not-allowed;
+  opacity: 0.3;
+}
+
+html #game-surface .bet-dock__auto-btn.is-on,
+html #game-surface .bet-dock__auto-btn--stop {
+  background: linear-gradient(
+    180deg,
+    rgba(226, 184, 92, 0.24) 0%,
+    rgba(176, 134, 48, 0.18) 100%
+  );
+  border-color: rgba(240, 202, 114, 0.66);
   box-shadow:
-    0 0 0 2px #120a04,
-    0 16px 36px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(223, 186, 115, 0.16);
-  color: var(--hud-ivory);
+    inset 0 1px 0 rgba(255, 244, 210, 0.2),
+    0 0 16px rgba(232, 188, 92, 0.18);
+  color: #fde298;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  filter: none;
+}
+
+html #game-surface .bet-dock__auto-btn.is-on:hover:not(:disabled),
+html #game-surface .bet-dock__auto-btn--stop:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    rgba(236, 194, 102, 0.32) 0%,
+    rgba(192, 148, 58, 0.25) 100%
+  );
+  border-color: rgba(248, 212, 128, 0.82);
+  color: #fff0bc;
+  filter: none;
+}
+
+/* Grounded, Commanding Forged Ship's Helm Spin Wheel (98px desktop, gently anchored -20px above bar) */
+html #game-surface .bet-dock__spin-slot {
+  align-self: flex-end;
+  margin-top: -20px;
+  margin-bottom: 2px;
+}
+
+html #game-surface .bet-dock__spin {
+  width: 98px;
+  height: 98px;
+  cursor: pointer;
+  color: #f8f0dc;
+}
+
+html #game-surface .bet-dock__spin--spinning,
+html #game-surface .bet-dock__spin--bonus {
+  color: #f8f4ea;
+}
+
+/* Subtle breathing warm antique-gold rim gleam when ready */
+html #game-surface .bet-dock__spin-gleam {
+  background: radial-gradient(
+    circle,
+    rgba(232, 188, 92, 0) 48%,
+    rgba(232, 188, 92, 0.28) 66%,
+    rgba(232, 188, 92, 0.08) 80%,
+    transparent 100%
+  );
+  animation: bet-dock-brass-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes bet-dock-brass-breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.03);
+  }
+}
+
+html #game-surface .bet-dock__spin-medallion {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.78));
+  transition: filter 0.18s ease;
+}
+
+/* High-contrast machined obsidian inner hub behind Spin/Stop/Free Spins icon */
+html #game-surface .bet-dock__spin-hub {
+  background: radial-gradient(
+    circle at 50% 34%,
+    rgba(22, 34, 52, 0.94) 0%,
+    rgba(9, 15, 25, 0.96) 70%,
+    rgba(5, 9, 16, 0.98) 100%
+  );
+  border: 1.5px solid rgba(234, 194, 108, 0.68);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 244, 214, 0.16),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.7),
+    0 0 12px rgba(0, 0, 0, 0.65);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+html #game-surface .bet-dock__spin:not(:disabled):hover .bet-dock__spin-hub--ready {
+  background: radial-gradient(
+    circle at 50% 32%,
+    rgba(30, 48, 72, 0.96) 0%,
+    rgba(12, 20, 34, 0.98) 72%,
+    rgba(6, 11, 20, 0.99) 100%
+  );
+  border-color: rgba(250, 218, 134, 0.92);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 248, 224, 0.26),
+    0 0 14px rgba(242, 198, 102, 0.36);
+}
+
+html #game-surface .bet-dock__spin-hub--stop {
+  background: radial-gradient(
+    circle at 50% 34%,
+    rgba(122, 30, 22, 0.94) 0%,
+    rgba(66, 14, 11, 0.97) 72%,
+    rgba(36, 7, 5, 0.99) 100%
+  );
+  border-color: rgba(252, 178, 132, 0.78);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 226, 212, 0.2),
+    0 0 14px rgba(210, 62, 46, 0.36);
+}
+
+html #game-surface .bet-dock__spin-hub--bonus {
+  background: radial-gradient(
+    circle at 50% 34%,
+    rgba(24, 58, 66, 0.95) 0%,
+    rgba(10, 28, 36, 0.98) 72%,
+    rgba(5, 15, 20, 0.99) 100%
+  );
+  border-color: rgba(246, 206, 118, 0.85);
+  box-shadow:
+    inset 0 2px 5px rgba(186, 250, 244, 0.22),
+    0 0 16px rgba(246, 204, 108, 0.34);
+}
+
+html #game-surface .bet-dock__spin--ready .bet-dock__spin-medallion {
+  filter:
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.76))
+    drop-shadow(0 0 8px rgba(232, 190, 102, 0.15));
+}
+
+html #game-surface .bet-dock__spin--spinning .bet-dock__spin-medallion,
+html #game-surface .bet-dock__spin--bonus .bet-dock__spin-medallion {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8));
+}
+
+html #game-surface .bet-dock__spin-wheel-rotor--spinning {
+  animation: bet-dock-helm-turn 5.2s linear infinite;
+  will-change: transform;
+}
+
+html #game-surface .bet-dock__spin-wheel-rotor--turbo {
+  animation-duration: 2.4s;
+}
+
+@keyframes bet-dock-helm-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+html #game-surface .bet-dock__spin:not(:disabled):hover .bet-dock__spin-medallion {
+  filter:
+    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.82))
+    drop-shadow(0 0 12px rgba(236, 196, 108, 0.26))
+    brightness(1.06);
+}
+
+html #game-surface .bet-dock__spin:disabled {
+  cursor: not-allowed;
+}
+
+html #game-surface .bet-dock__spin:disabled:not(.bet-dock__spin--spinning):not(.bet-dock__spin--bonus) .bet-dock__spin-medallion {
+  filter: grayscale(0.8) brightness(0.6) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.6));
+}
+
+html #game-surface .bet-dock__spin:disabled:not(.bet-dock__spin--spinning):not(.bet-dock__spin--bonus) .bet-dock__spin-arrow {
+  opacity: 0.44;
+}
+
+html #game-surface .bet-dock__spin-arrow--orbit {
+  animation: bet-dock-spin-orbit 1.85s linear infinite;
+  will-change: transform;
+}
+
+@keyframes bet-dock-spin-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+html #game-surface .bet-dock__spin-arrow {
+  width: 35px;
+  height: 35px;
+}
+
+html #game-surface .bet-dock__spin-stop-icon {
+  width: 18px;
+  height: 18px;
+}
+
+html #game-surface .bet-dock__spin-label {
+  font-family: var(--font-engraved), Georgia, serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: #dfc078;
+}
+
+html #game-surface .bet-dock__spin-count {
+  margin-top: 2px;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fbd77e;
+}
+
+/* Refined Smoked-Obsidian Glass & Antique-Gold Audio Mix Popover */
+.hud-audio-popover,
+.bet-dock__popover {
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 20, 30, 0.96) 0%,
+    rgba(8, 11, 18, 0.98) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(214, 178, 104, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.1),
+    0 18px 40px rgba(0, 0, 0, 0.82);
+  color: #f4ebd8;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 .hud-audio-popover__title {
-  font-family: var(--font-pirate), Georgia, serif;
-  font-size: 20px;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
   line-height: 1;
-  color: var(--hud-gold-text);
+  color: #d8ba76;
+  text-shadow: none;
 }
 .hud-audio-popover__mute {
   padding: 4px 10px;
-  border-radius: 7px;
-  font-family: var(--font-engraved), serif;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
+  border-radius: 999px;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   cursor: pointer;
-  border: 1px solid var(--hud-brass);
-  background: linear-gradient(180deg, #1b4f56 0%, #0d3136 100%);
-  color: #d8f6f5;
+  border: 1px solid rgba(232, 194, 114, 0.5);
+  background: rgba(226, 184, 92, 0.18);
+  color: #fbd77e;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.14);
+  transition: color 0.12s ease, filter 0.12s ease, background-color 0.12s ease, opacity 0.12s ease;
+}
+.hud-audio-popover__mute:hover {
+  filter: brightness(1.14);
 }
 .hud-audio-popover__mute.is-muted {
-  border-color: #b44a3e;
-  background: linear-gradient(180deg, #731d15 0%, #440e09 100%);
-  color: #ffd4cc;
+  border-color: rgba(168, 157, 134, 0.24);
+  background: rgba(24, 28, 38, 0.86);
+  color: #968c7a;
 }
 .hud-audio-range {
-  accent-color: #d4a44c;
+  accent-color: #deb45a;
   cursor: pointer;
 }
 
 /* ==========================================================================
-   Responsive Bet Bar Breakpoints (Desktop, Short Laptop, Landscape, Portrait)
+   Responsive Full-Width Console Breakpoints (All 7 Stake Engine Viewports)
+   Desktop 1200x675 · Laptop 1024x576 · Popout L 800x450 · Popout S 400x225
+   Mobile L 425x812 · Mobile M 375x667 · Mobile S 320x568
    ========================================================================== */
 
-/* Short wide screens (laptop 1024x576 and similar) */
-@media (min-width: 768px) and (min-height: 501px) and (max-height: 650px) {
-  html #game-surface .game-console {
-    min-height: 68px;
-    height: 68px;
-    padding-block: 4px;
-  }
-  html #game-surface .console-spin {
-    width: 80px;
-    height: 80px;
-    margin-block: -14px;
-  }
-  html #game-surface .console-wallet {
-    padding: 4px 12px 3px;
-  }
-  html #game-surface .console-balance {
-    font-size: 15px;
-  }
-  html #game-surface .console-play-amount {
-    font-size: 17px;
-  }
-  html #game-surface .console-win-amount {
-    font-size: 20px;
-  }
-  html #game-surface .console-win {
-    padding: 4px 12px 5px;
-  }
-  html #game-surface .console-stepper {
-    width: 23px;
-    height: 23px;
-    font-size: 15px;
-  }
-  html #game-surface .console-icon-button {
-    width: 34px;
-    height: 34px;
-  }
-  html #game-surface .console-autobtn {
-    min-width: 60px;
-    height: 30px;
-    padding: 0 9px;
-    font-size: 9px;
-  }
-}
-
-/* Landscape popouts / phones on their side (height <= 500, e.g. 800x450) */
-@media (min-width: 501px) and (max-height: 500px) {
-  html #game-surface .game-console {
-    min-height: 52px;
-    height: 52px;
-    padding: 3px 12px;
+/* Medium Desktop (768px..1100px, tall) */
+@media (min-width: 768px) and (max-width: 1100px) and (min-height: 621px) {
+  html #game-surface .bet-dock__inner {
+    height: 62px;
+    padding-inline: 20px;
     gap: 10px;
-    border-radius: 14px;
   }
-  html #game-surface .console-spin {
-    width: 58px;
-    height: 58px;
-    margin-block: -8px;
+  html #game-surface .bet-dock__balance,
+  html #game-surface .bet-dock__win,
+  html #game-surface .bet-dock__bonus {
+    height: 40px;
   }
-  html #game-surface .console-spin-label {
-    font-size: 14px;
+  html #game-surface .bet-dock__balance {
+    padding: 3px 11px;
+    min-width: 102px;
   }
-  html #game-surface .console-center {
-    min-width: 0;
-    gap: 7px;
+  html #game-surface .bet-dock__win {
+    padding: 3px 14px;
+    min-width: 120px;
   }
-  html #game-surface .console-wallet {
-    flex: 1 1 200px;
-    max-width: 245px;
-    padding: 3px 9px;
+  html #game-surface .bet-dock__bonus {
+    padding: 3px 12px;
+    min-width: 116px;
   }
-  html #game-surface .console-bet-line {
-    margin-top: 2px;
-    padding-top: 2px;
-  }
-  html #game-surface .console-label {
-    font-size: 7px;
-  }
-  html #game-surface .console-balance {
-    font-size: 12.5px;
-  }
-  html #game-surface .console-play-amount {
-    font-size: 13.5px;
-    min-width: 3.8em;
-  }
-  html #game-surface .console-cost {
-    display: none;
-  }
-  html #game-surface .console-stepper {
-    width: 20px;
-    height: 20px;
-    font-size: 14px;
-  }
-  html #game-surface .console-win {
-    flex: 1 1 150px !important;
-    max-width: 190px;
-    padding: 3px 9px 4px;
-  }
-  html #game-surface .console-win-amount {
-    font-size: 16px;
-  }
-  html #game-surface .console-icon-button {
-    width: 28px;
-    height: 28px;
-  }
-  html #game-surface .console-autobtn {
-    min-width: 52px;
-    height: 26px;
-    padding: 0 7px;
-    font-size: 8px;
-    border-radius: 7px;
-    gap: 3px;
-  }
-}
-
-/* Tiny popout (400x225) */
-@media (max-width: 500px) and (max-height: 500px) {
-  html #game-surface .game-console {
-    min-height: 42px;
-    height: 42px;
-    padding: 2px 8px;
-    gap: 5px;
-    border-radius: 12px;
-  }
-  html #game-surface .console-center {
-    min-width: 0;
-    gap: 4px;
-  }
-  html #game-surface .console-spin {
-    width: 44px;
-    height: 44px;
-    margin-block: -5px;
-  }
-  html #game-surface .console-spin-label {
-    font-size: 10px;
-  }
-  html #game-surface .console-autobtn {
-    min-width: 42px;
-    height: 22px;
-    padding: 0 5px;
-    font-size: 7px;
-    border-radius: 5px;
-    gap: 2px;
-  }
-  html #game-surface .console-win {
-    max-width: none;
-    padding: 2px 6px;
-  }
-}
-
-/* Mobile Portrait (425x812, 375x667, 320x568): Two-row console
-   Row 1: Wallet (left) + Win (right)
-   Row 2: Nav (Menu + Info) | Spin + Auto (center) | Sound (right) */
-@media (max-width: 500px) and (min-height: 501px) {
-  html #game-surface .game-console {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-areas:
-      'wallet wallet wallet win win win'
-      'nav nav spin spin spin actions';
-    row-gap: 6px;
-    column-gap: 6px;
-    min-height: 0;
-    height: auto;
-    padding: 8px 10px 6px;
-    border-radius: 16px;
-  }
-  html #game-surface .console-left,
-  html #game-surface .console-right {
-    display: contents;
-  }
-  html #game-surface .console-nav {
-    display: flex;
-    grid-area: nav;
-    justify-self: start;
-    padding-right: 0;
-    border-right: 0;
-    gap: 6px;
-  }
-  html #game-surface .console-wallet {
-    grid-area: wallet;
-    max-width: none;
-    padding: 6px 9px 5px;
-  }
-  html #game-surface .console-win {
-    grid-area: win;
-    max-width: none;
-    width: auto;
-    padding: 6px 8px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  html #game-surface .console-center {
-    grid-area: spin;
-    min-width: 0;
-    justify-self: center;
-    gap: 8px;
-  }
-  html #game-surface .console-actions {
-    grid-area: actions;
-    justify-self: end;
-    gap: 6px;
-  }
-  html #game-surface .console-spin {
-    width: 70px;
-    height: 70px;
-    margin-block: -4px -2px;
-  }
-  html #game-surface .console-spin-label {
-    font-size: 16px;
-  }
-  html #game-surface .console-autobtn {
-    min-width: 58px;
-    height: 32px;
-    padding: 0 9px;
-    font-size: 9.5px;
-    border-radius: 8px;
-  }
-  html #game-surface .console-icon-button {
+  html #game-surface .bet-dock__icon-btn {
     width: 35px;
     height: 35px;
   }
-}
-
-@media (max-width: 360px) and (min-height: 501px) {
-  html #game-surface .game-console {
-    grid-template-areas:
-      'wallet wallet wallet wallet win win'
-      'nav nav spin spin spin actions';
+  html #game-surface .bet-dock__bet-pod {
+    height: 40px;
   }
-  html #game-surface .console-spin {
-    width: 62px;
-    height: 62px;
-  }
-  html #game-surface .console-autobtn {
-    min-width: 52px;
-    height: 29px;
-    padding: 0 7px;
-    font-size: 8.5px;
-  }
-  html #game-surface .console-icon-button {
+  html #game-surface .bet-dock__stepper,
+  html #game-surface .bet-dock__step {
     width: 31px;
     height: 31px;
+  }
+  html #game-surface .bet-dock__bet-readout {
+    padding: 0 9px;
+    min-width: 76px;
+  }
+  html #game-surface .bet-dock__auto-btn,
+  html #game-surface .bet-dock__autoplay {
+    min-width: 82px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 10.5px;
+  }
+  html #game-surface .bet-dock__spin-slot {
+    margin-top: -18px;
+    margin-bottom: 2px;
+  }
+  html #game-surface .bet-dock__spin {
+    width: 90px;
+    height: 90px;
+  }
+  html #game-surface .bet-dock__spin-arrow {
+    width: 26px;
+    height: 26px;
+  }
+  html #game-surface .bet-dock__spin-stop-icon {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+/* Laptop & Short Wide Screens (1024x576 and height 501px..620px) */
+@media (min-width: 768px) and (min-height: 501px) and (max-height: 620px) {
+  html #game-surface .bet-dock__inner {
+    height: 58px;
+    padding-left: 20px;
+    padding-right: 22px;
+    gap: 10px;
+  }
+  html #game-surface .bet-dock__balance,
+  html #game-surface .bet-dock__win,
+  html #game-surface .bet-dock__bonus {
+    height: 38px;
+    border-radius: 10px;
+  }
+  html #game-surface .bet-dock__balance {
+    padding: 2px 11px;
+    min-width: 98px;
+  }
+  html #game-surface .bet-dock__win {
+    padding: 2px 14px;
+    min-width: 122px;
+  }
+  html #game-surface .bet-dock__bonus {
+    padding: 2px 11px;
+    min-width: 108px;
+  }
+  html #game-surface .bet-dock__bet-pod {
+    height: 38px;
+    padding: 3px 4px;
+  }
+  html #game-surface .bet-dock__bet-readout {
+    padding: 0 9px;
+    min-width: 76px;
+  }
+  html #game-surface .bet-dock__bet-readout--with-total {
+    padding: 1px 7px;
+  }
+  html #game-surface .bet-dock__bet-readout--with-total .bet-dock__bet-val,
+  html #game-surface .bet-dock__bet-readout--with-total .bet-dock__bet-value {
+    font-size: 12px;
+    margin-top: 1px;
+  }
+  html #game-surface .bet-dock__bet-readout--with-total .bet-dock__bet-total {
+    font-size: 7px;
+    margin-top: 0.5px;
+  }
+  html #game-surface .bet-dock__spin-slot {
+    align-self: flex-end;
+    margin-top: -18px;
+    margin-bottom: 2px;
+  }
+  html #game-surface .bet-dock__spin {
+    width: 86px;
+    height: 86px;
+  }
+  html #game-surface .bet-dock__spin-arrow {
+    width: 25px;
+    height: 25px;
+  }
+  html #game-surface .bet-dock__spin-stop-icon {
+    width: 16px;
+    height: 16px;
+  }
+  html #game-surface .bet-dock__spin-label {
+    font-size: 8px;
+  }
+  html #game-surface .bet-dock__spin-count {
+    font-size: 11.5px;
+  }
+  html #game-surface .bet-dock__icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  html #game-surface .bet-dock__icon-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+  html #game-surface .bet-dock__stepper,
+  html #game-surface .bet-dock__step {
+    width: 30px;
+    height: 30px;
+  }
+  html #game-surface .bet-dock__label {
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+  }
+  html #game-surface .bet-dock__balance-val {
+    font-size: 15px;
+  }
+  html #game-surface .bet-dock__bet-val {
+    font-size: 14px;
+  }
+  html #game-surface .bet-dock__win-val {
+    font-size: 17.5px;
+  }
+  html #game-surface .bet-dock__bonus-count,
+  html #game-surface .bet-dock__bonus-win {
+    font-size: 15.5px;
+  }
+  html #game-surface .bet-dock__auto-btn,
+  html #game-surface .bet-dock__autoplay {
+    min-width: 80px;
+    height: 38px;
+    padding: 0 14px;
+    font-size: 10px;
+  }
+  html #game-surface .bet-dock__skip-btn {
+    min-width: 66px;
+    height: 34px;
+    padding: 0 13px;
+    font-size: 9.5px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) and (max-height: 620px) {
+  html #game-surface .bet-dock__spin-slot {
+    margin-top: -16px;
+  }
+  html #game-surface .bet-dock__spin {
+    width: 82px;
+    height: 82px;
+  }
+  html #game-surface .bet-dock__spin-arrow {
+    width: 24px;
+    height: 24px;
+  }
+  html #game-surface .bet-dock__spin-stop-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* Tablet / Compact Desktop (640px..767px, tall) */
+@media (min-width: 640px) and (max-width: 767px) and (min-height: 501px) {
+  html #game-surface .bet-dock__inner {
+    height: 56px;
+    padding-inline: 14px;
+    gap: 8px;
+  }
+  html #game-surface .bet-dock__left,
+  html #game-surface .bet-dock__right {
+    gap: 7px;
+  }
+  html #game-surface .bet-dock__utils {
+    gap: 4px;
+  }
+  html #game-surface .bet-dock__divider {
+    display: none;
+  }
+  html #game-surface .bet-dock__balance,
+  html #game-surface .bet-dock__win,
+  html #game-surface .bet-dock__bonus {
+    height: 36px;
+    border-radius: 9px;
+  }
+  html #game-surface .bet-dock__balance {
+    padding: 2px 9px;
+    min-width: 82px;
+  }
+  html #game-surface .bet-dock__win {
+    padding: 2px 10px;
+    min-width: 92px;
+  }
+  html #game-surface .bet-dock__bonus {
+    padding: 2px 8px;
+    min-width: 88px;
+  }
+  html #game-surface .bet-dock__icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+  html #game-surface .bet-dock__icon-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  html #game-surface .bet-dock__bet-pod {
+    height: 36px;
+    padding: 3px;
+  }
+  html #game-surface .bet-dock__stepper,
+  html #game-surface .bet-dock__step {
+    width: 28px;
+    height: 28px;
+  }
+  html #game-surface .bet-dock__bet-readout {
+    padding: 0 6px;
+    min-width: 62px;
+  }
+  html #game-surface .bet-dock__label {
+    font-size: 7.5px;
+    letter-spacing: 0.12em;
+  }
+  html #game-surface .bet-dock__balance-val,
+  html #game-surface .bet-dock__bet-val {
+    font-size: 13px;
+  }
+  html #game-surface .bet-dock__win-val,
+  html #game-surface .bet-dock__bonus-count {
+    font-size: 15px;
+  }
+  html #game-surface .bet-dock__actions {
+    gap: 7px;
+  }
+  html #game-surface .bet-dock__auto-btn,
+  html #game-surface .bet-dock__autoplay {
+    min-width: 64px;
+    height: 36px;
+    padding: 0 11px;
+    font-size: 9.5px;
+  }
+  html #game-surface .bet-dock__auto-stop-full {
+    display: none;
+  }
+  html #game-surface .bet-dock__auto-stop-compact {
+    display: inline;
+  }
+  html #game-surface .bet-dock__spin-slot {
+    align-self: flex-end;
+    margin-top: -16px;
+    margin-bottom: 2px;
+  }
+  html #game-surface .bet-dock__spin {
+    width: 76px;
+    height: 76px;
+  }
+  html #game-surface .bet-dock__spin-arrow {
+    width: 23px;
+    height: 23px;
+  }
+  html #game-surface .bet-dock__spin-stop-icon {
+    width: 14px;
+    height: 14px;
+  }
+  html #game-surface .bet-dock__spin-label {
+    font-size: 7px;
+  }
+  html #game-surface .bet-dock__spin-count {
+    font-size: 10px;
+  }
+}
+
+/* Popout L / Landscape Phones (width > 500px, height <= 500px, e.g. 800x450) */
+@media (min-width: 501px) and (max-height: 500px) {
+  html #game-surface .bet-dock__inner {
+    height: 48px;
+    padding-left: 14px;
+    padding-right: 16px;
+    gap: 8px;
+  }
+  html #game-surface .bet-dock__left,
+  html #game-surface .bet-dock__right {
+    gap: 7px;
+  }
+  html #game-surface .bet-dock__utils {
+    gap: 4px;
+  }
+  html #game-surface .bet-dock__divider {
+    height: 22px;
+  }
+  html #game-surface .bet-dock__balance,
+  html #game-surface .bet-dock__win,
+  html #game-surface .bet-dock__bonus {
+    height: 34px;
+    border-radius: 9px;
+  }
+  html #game-surface .bet-dock__balance {
+    padding: 1px 9px;
+    min-width: 82px;
+  }
+  html #game-surface .bet-dock__win {
+    padding: 1px 11px;
+    min-width: 98px;
+  }
+  html #game-surface .bet-dock__bonus {
+    padding: 1px 9px;
+    min-width: 92px;
+  }
+  html #game-surface .bet-dock__icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+  html #game-surface .bet-dock__icon-btn svg {
+    width: 13.5px;
+    height: 13.5px;
+  }
+  html #game-surface .bet-dock__label {
+    font-size: 7.5px;
+    letter-spacing: 0.12em;
+  }
+  html #game-surface .bet-dock__win-mult,
+  html #game-surface .bet-dock__mode-chip {
+    font-size: 7px;
+    padding: 1px 4px;
+  }
+  html #game-surface .bet-dock__balance-val {
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  html #game-surface .bet-dock__bet-val {
+    font-size: 12.5px;
+    margin-top: 2px;
+  }
+  html #game-surface .bet-dock__bet-pod {
+    height: 34px;
+    padding: 3px 4px;
+    gap: 2px;
+  }
+  html #game-surface .bet-dock__bet-readout {
+    padding: 0 7px;
+    min-width: 62px;
+  }
+  html #game-surface .bet-dock__bet-readout--with-total {
+    padding: 0 5px;
+  }
+  html #game-surface .bet-dock__bet-total {
+    font-size: 6.5px;
+  }
+  html #game-surface .bet-dock__stepper,
+  html #game-surface .bet-dock__step {
+    width: 26px;
+    height: 26px;
+  }
+  html #game-surface .bet-dock__stepper svg,
+  html #game-surface .bet-dock__step svg {
+    width: 11px;
+    height: 11px;
+  }
+  html #game-surface .bet-dock__win-val,
+  html #game-surface .bet-dock__bonus-count,
+  html #game-surface .bet-dock__bonus-win {
+    font-size: 14.5px;
+    margin-top: 2px;
+  }
+  html #game-surface .bet-dock__actions {
+    gap: 7px;
+  }
+  html #game-surface .bet-dock__auto-btn,
+  html #game-surface .bet-dock__autoplay {
+    min-width: 68px;
+    height: 34px;
+    padding: 0 11px;
+    font-size: 9px;
+    gap: 4px;
+  }
+  html #game-surface .bet-dock__auto-btn svg,
+  html #game-surface .bet-dock__autoplay svg {
+    width: 10px;
+    height: 10px;
+  }
+  html #game-surface .bet-dock__skip-btn {
+    min-width: 56px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 8.5px;
+  }
+  html #game-surface .bet-dock__spin-slot {
+    align-self: flex-end;
+    margin-top: -15px;
+    margin-bottom: 1px;
+  }
+  html #game-surface .bet-dock__spin {
+    width: 68px;
+    height: 68px;
+  }
+  html #game-surface .bet-dock__spin-arrow {
+    width: 21px;
+    height: 21px;
+  }
+  html #game-surface .bet-dock__spin-stop-icon {
+    width: 13px;
+    height: 13px;
+  }
+  html #game-surface .bet-dock__spin-label {
+    font-size: 6.5px;
+  }
+  html #game-surface .bet-dock__spin-count {
+    font-size: 9.5px;
+  }
+}
+
+@media (min-width: 501px) and (max-width: 700px) and (max-height: 500px) {
+  html #game-surface .bet-dock__divider {
+    display: none;
+  }
+  html #game-surface .bet-dock__icon-btn {
+    width: 26px;
+    height: 26px;
+  }
+  html #game-surface .bet-dock__balance {
+    padding: 1px 7px;
+    min-width: 72px;
+  }
+  html #game-surface .bet-dock__win {
+    padding: 1px 8px;
+    min-width: 76px;
+  }
+  html #game-surface .bet-dock__bet-readout {
+    min-width: 52px;
+    padding: 0 5px;
+  }
+  html #game-surface .bet-dock__auto-btn,
+  html #game-surface .bet-dock__autoplay {
+    min-width: 56px;
+    padding: 0 9px;
+  }
+  html #game-surface .bet-dock__auto-stop-full {
+    display: none;
+  }
+  html #game-surface .bet-dock__auto-stop-compact {
+    display: inline;
+  }
+  html #game-surface .bet-dock__spin {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+/* Popout S / Tiny Landscape (<= 500px wide & <= 500px tall, or max-height: 310px, e.g. 400x225):
+   Crisp single-row slim console (42px tall) with zero clipping or crowding */
+@media (max-width: 500px) and (max-height: 500px), (max-height: 310px) {
+  html #game-surface .bet-dock__inner {
+    height: 42px;
+    padding-left: 6px;
+    padding-right: 6px;
+    gap: 4px;
+    justify-content: space-between;
+  }
+  html #game-surface .bet-dock__left {
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+  html #game-surface .bet-dock__center {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 2px;
+    gap: 4px;
+  }
+  html #game-surface .bet-dock__right {
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+  html #game-surface .bet-dock__utils {
+    gap: 2px;
+  }
+  html #game-surface .bet-dock__divider {
+    display: none !important;
+  }
+  html #game-surface .bet-dock__balance,
+  html #game-surface .bet-dock__win,
+  html #game-surface .bet-dock__bonus {
+    height: 28px;
+    border-radius: 7px;
+  }
+  html #game-surface .bet-dock__balance {
+    padding: 1px 6px;
+    min-width: 50px;
+  }
+  html #game-surface .bet-dock__win {
+    padding: 1px 7px;
+    min-width: 50px;
+  }
+  html #game-surface .bet-dock__bonus {
+    padding: 1px 6px;
+    min-width: 50px;
+  }
+  html #game-surface .bet-dock__icon-btn {
+    width: 22px;
+    height: 22px;
+  }
+  html #game-surface .bet-dock__icon-btn svg {
+    width: 10.5px;
+    height: 10.5px;
+  }
+  html #game-surface .bet-dock__label {
+    font-size: 5.5px;
+    letter-spacing: 0.08em;
+  }
+  html #game-surface .bet-dock__win-mult,
+  html #game-surface .bet-dock__mode-chip {
+    font-size: 5.5px;
+    padding: 0.5px 3px;
+  }
+  html #game-surface .bet-dock__balance-val,
+  html #game-surface .bet-dock__bet-val {
+    font-size: 9px;
+    margin-top: 1px;
+  }
+  html #game-surface .bet-dock__bet-pod {
+    height: 28px;
+    padding: 2px 3px;
+    gap: 1px;
+  }
+  html #game-surface .bet-dock__bet-readout {
+    padding: 0 4px;
+    min-width: 38px;
+  }
+  html #game-surface .bet-dock__bet-total {
+    display: none;
+  }
+  html #game-surface .bet-dock__stepper,
+  html #game-surface .bet-dock__step {
+    width: 20px;
+    height: 20px;
+  }
+  html #game-surface .bet-dock__stepper svg,
+  html #game-surface .bet-dock__step svg {
+    width: 9.5px;
+    height: 9.5px;
+  }
+  html #game-surface .bet-dock__win-val,
+  html #game-surface .bet-dock__bonus-count {
+    font-size: 9.5px;
+    margin-top: 1px;
+  }
+  html #game-surface .bet-dock__actions {
+    gap: 4px;
+  }
+  html #game-surface .bet-dock__auto-btn,
+  html #game-surface .bet-dock__autoplay {
+    min-width: 40px;
+    height: 28px;
+    padding: 0 7px;
+    font-size: 6.5px;
+    gap: 2.5px;
+  }
+  html #game-surface .bet-dock__auto-dot {
+    display: none;
+  }
+  html #game-surface .bet-dock__auto-btn svg,
+  html #game-surface .bet-dock__autoplay svg {
+    width: 8.5px;
+    height: 8.5px;
+  }
+  html #game-surface .bet-dock__auto-stop-full {
+    display: none;
+  }
+  html #game-surface .bet-dock__auto-stop-compact {
+    display: inline;
+  }
+  html #game-surface .bet-dock__skip-btn {
+    min-width: 34px;
+    height: 24px;
+    padding: 0 7px;
+    font-size: 6.5px;
+  }
+  html #game-surface .bet-dock__spin-slot {
+    align-self: flex-end;
+    margin-top: -10px;
+    margin-bottom: 1px;
+  }
+  html #game-surface .bet-dock__spin {
+    width: 50px;
+    height: 50px;
+  }
+  html #game-surface .bet-dock__spin-arrow {
+    width: 15px;
+    height: 15px;
+  }
+  html #game-surface .bet-dock__spin-stop-icon {
+    width: 10px;
+    height: 10px;
+  }
+  html #game-surface .bet-dock__spin-label {
+    font-size: 5px;
+  }
+  html #game-surface .bet-dock__spin-count {
+    font-size: 7.5px;
+  }
+  .hud-audio-popover,
+  .bet-dock__popover,
+  html #game-surface .bet-dock__bet-popover {
+    bottom: calc(100% + 6px);
+    width: 210px;
+    min-width: 200px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+}
+
+/* Mobile Portrait (<= 639px wide, tall >= 501px: Mobile L 425x812, Mobile M 375x667, Mobile S 320x568):
+   Modern 2-row slot bottom dock — ZERO overlap at every width:
+   Row 1: BALANCE (left)                      | WIN (right, or FREE SPINS + SKIP)
+   Subtle antique-gold hairline
+   Row 2: [Menu · Info · Sound] | [ − BET + ] | [AUTO] [SPIN] */
+@media (max-width: 639px) and (min-height: 501px) {
+  html #game-surface .bet-dock__inner {
+    display: grid;
+    height: auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'balance balance win  win'
+      'sep     sep     sep  sep'
+      'utils   bet     auto spin';
+    align-items: center;
+    row-gap: 7px;
+    column-gap: 8px;
+    padding: 9px 12px 10px;
+  }
+  html #game-surface .bet-dock__left,
+  html #game-surface .bet-dock__right,
+  html #game-surface .bet-dock__actions {
+    display: contents;
+  }
+  html #game-surface .bet-dock__divider {
+    display: none !important;
+  }
+  html #game-surface .bet-dock__mobile-rule {
+    display: block;
+    grid-area: sep;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(214, 178, 104, 0.04) 0%,
+      rgba(232, 194, 114, 0.34) 50%,
+      rgba(214, 178, 104, 0.04) 100%
+    );
+  }
+  html #game-surface .bet-dock__balance {
+    grid-area: balance;
+    justify-self: start;
+    align-items: flex-start;
+    text-align: left;
+    height: 38px;
+    min-width: 120px;
+    max-width: 100%;
+    padding: 3px 12px;
+    border-radius: 10px;
+  }
+  html #game-surface .bet-dock__center {
+    grid-area: win;
+    justify-self: end;
+    justify-content: flex-end;
+    padding-inline: 0;
+    min-width: 0;
+    gap: 6px;
+  }
+  html #game-surface .bet-dock__win {
+    align-items: flex-end;
+    text-align: right;
+    height: 38px;
+    min-width: 112px;
+    padding: 3px 12px;
+    border-radius: 10px;
+  }
+  html #game-surface .bet-dock__win-label-row {
+    justify-content: flex-end;
+  }
+  html #game-surface .bet-dock__bonus {
+    height: 38px;
+    min-width: 96px;
+    padding: 3px 10px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+  html #game-surface .bet-dock__utils {
+    grid-area: utils;
+    justify-self: start;
+    gap: 5px;
+  }
+  html #game-surface .bet-dock__bet-pod {
+    grid-area: bet;
+    justify-self: center;
+    height: 40px;
+    padding: 3px 4px;
+    gap: 2px;
+  }
+  html #game-surface .bet-dock__bet-popover {
+    left: 50%;
+    translate: -50% 0;
+  }
+  html #game-surface .bet-dock__auto-btn,
+  html #game-surface .bet-dock__autoplay {
+    grid-area: auto;
+    justify-self: end;
+    min-width: 62px;
+    height: 40px;
+    padding: 0 11px;
+    font-size: 9.5px;
+    gap: 4px;
+  }
+  html #game-surface .bet-dock__auto-stop-full {
+    display: none;
+  }
+  html #game-surface .bet-dock__auto-stop-compact {
+    display: inline;
+  }
+  html #game-surface .bet-dock__spin-slot {
+    grid-area: spin;
+    justify-self: end;
+    align-self: center;
+    margin: -10px 0 -4px;
+  }
+  html #game-surface .bet-dock__label {
+    font-size: 8px;
+    letter-spacing: 0.13em;
+  }
+  html #game-surface .bet-dock__win-mult,
+  html #game-surface .bet-dock__mode-chip {
+    font-size: 7.5px;
+    padding: 1px 4.5px;
+  }
+  html #game-surface .bet-dock__balance-val {
+    font-size: 14.5px;
+    margin-top: 2px;
+  }
+  html #game-surface .bet-dock__bet-val {
+    font-size: 13px;
+    margin-top: 1px;
+  }
+  html #game-surface .bet-dock__bet-readout {
+    min-width: 54px;
+    padding: 0 6px;
+  }
+  html #game-surface .bet-dock__bet-readout--with-total {
+    padding: 0 5px;
+  }
+  html #game-surface .bet-dock__bet-total {
+    font-size: 6.5px;
+  }
+  html #game-surface .bet-dock__stepper,
+  html #game-surface .bet-dock__step {
+    width: 30px;
+    height: 30px;
+  }
+  html #game-surface .bet-dock__stepper svg,
+  html #game-surface .bet-dock__step svg {
+    width: 12px;
+    height: 12px;
+  }
+  html #game-surface .bet-dock__win-val,
+  html #game-surface .bet-dock__bonus-count {
+    font-size: 15.5px;
+    margin-top: 2px;
+  }
+  html #game-surface .bet-dock__icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  html #game-surface .bet-dock__icon-btn svg {
+    width: 14.5px;
+    height: 14.5px;
+  }
+  html #game-surface .bet-dock__skip-btn {
+    min-width: 48px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 8.5px;
+  }
+  html #game-surface .bet-dock__spin {
+    width: 70px;
+    height: 70px;
+  }
+  html #game-surface .bet-dock__spin-arrow {
+    width: 22px;
+    height: 22px;
+  }
+  html #game-surface .bet-dock__spin-stop-icon {
+    width: 14px;
+    height: 14px;
+  }
+  html #game-surface .bet-dock__spin-label {
+    font-size: 7px;
+  }
+  html #game-surface .bet-dock__spin-count {
+    font-size: 10px;
+  }
+}
+
+/* Mobile M Portrait (<= 399px wide, e.g. 375x667) */
+@media (max-width: 399px) and (min-height: 501px) {
+  html #game-surface .bet-dock__inner {
+    padding: 8px 10px 9px;
+    row-gap: 6px;
+    column-gap: 6px;
+  }
+  html #game-surface .bet-dock__utils {
+    gap: 4px;
+  }
+  html #game-surface .bet-dock__balance {
+    height: 36px;
+    min-width: 106px;
+    padding: 2px 10px;
+  }
+  html #game-surface .bet-dock__win {
+    height: 36px;
+    min-width: 98px;
+    padding: 2px 10px;
+  }
+  html #game-surface .bet-dock__bonus {
+    height: 36px;
+    min-width: 84px;
+    padding: 2px 8px;
+  }
+  html #game-surface .bet-dock__icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+  html #game-surface .bet-dock__icon-btn svg {
+    width: 13.5px;
+    height: 13.5px;
+  }
+  html #game-surface .bet-dock__bet-pod {
+    height: 36px;
+    padding: 3px;
+    gap: 1px;
+  }
+  html #game-surface .bet-dock__stepper,
+  html #game-surface .bet-dock__step {
+    width: 26px;
+    height: 26px;
+  }
+  html #game-surface .bet-dock__bet-readout {
+    min-width: 48px;
+    padding: 0 5px;
+  }
+  html #game-surface .bet-dock__balance-val {
+    font-size: 13.5px;
+  }
+  html #game-surface .bet-dock__bet-val {
+    font-size: 12px;
+  }
+  html #game-surface .bet-dock__win-val,
+  html #game-surface .bet-dock__bonus-count {
+    font-size: 14.5px;
+  }
+  html #game-surface .bet-dock__auto-btn,
+  html #game-surface .bet-dock__autoplay {
+    min-width: 52px;
+    height: 36px;
+    padding: 0 9px;
+    font-size: 8.5px;
+    gap: 3px;
+  }
+  html #game-surface .bet-dock__auto-btn svg,
+  html #game-surface .bet-dock__autoplay svg {
+    width: 11px;
+    height: 11px;
+  }
+  html #game-surface .bet-dock__spin-slot {
+    margin: -8px 0 -4px;
+  }
+  html #game-surface .bet-dock__spin {
+    width: 64px;
+    height: 64px;
+  }
+  html #game-surface .bet-dock__spin-arrow {
+    width: 20px;
+    height: 20px;
+  }
+  html #game-surface .bet-dock__spin-stop-icon {
+    width: 13px;
+    height: 13px;
+  }
+  html #game-surface .bet-dock__spin-label {
+    font-size: 6.5px;
+  }
+  html #game-surface .bet-dock__spin-count {
+    font-size: 9.5px;
+  }
+}
+
+/* Mobile S Narrow Portrait Phones (<= 350px wide, e.g. 320x568) */
+@media (max-width: 350px) and (min-height: 501px) {
+  html #game-surface .bet-dock__inner {
+    padding: 6px 7px 8px;
+    row-gap: 5px;
+    column-gap: 4px;
+  }
+  html #game-surface .bet-dock__balance {
+    height: 33px;
+    min-width: 92px;
+    padding: 2px 8px;
+  }
+  html #game-surface .bet-dock__win {
+    height: 33px;
+    min-width: 86px;
+    padding: 2px 8px;
+  }
+  html #game-surface .bet-dock__label {
+    font-size: 7px;
+    letter-spacing: 0.09em;
+  }
+  html #game-surface .bet-dock__win-mult,
+  html #game-surface .bet-dock__mode-chip {
+    font-size: 6.5px;
+    padding: 0.5px 3.5px;
+  }
+  html #game-surface .bet-dock__balance-val {
+    font-size: 12px;
+  }
+  html #game-surface .bet-dock__bet-val {
+    font-size: 11px;
+  }
+  html #game-surface .bet-dock__win-val,
+  html #game-surface .bet-dock__bonus-count {
+    font-size: 13px;
+  }
+  html #game-surface .bet-dock__bet-pod {
+    height: 32px;
+    padding: 2.5px;
+    gap: 1px;
+  }
+  html #game-surface .bet-dock__bet-readout {
+    min-width: 42px;
+    padding: 0 3px;
+  }
+  html #game-surface .bet-dock__bet-total {
+    font-size: 6px;
+  }
+  html #game-surface .bet-dock__stepper,
+  html #game-surface .bet-dock__step {
+    width: 22px;
+    height: 22px;
+  }
+  html #game-surface .bet-dock__stepper svg,
+  html #game-surface .bet-dock__step svg {
+    width: 10px;
+    height: 10px;
+  }
+  html #game-surface .bet-dock__icon-btn {
+    width: 25px;
+    height: 25px;
+  }
+  html #game-surface .bet-dock__icon-btn svg {
+    width: 11.5px;
+    height: 11.5px;
+  }
+  html #game-surface .bet-dock__utils {
+    gap: 3px;
+  }
+  html #game-surface .bet-dock__auto-btn,
+  html #game-surface .bet-dock__autoplay {
+    min-width: 44px;
+    height: 32px;
+    padding: 0 7px;
+    font-size: 7.5px;
+    gap: 2.5px;
+  }
+  html #game-surface .bet-dock__auto-btn svg,
+  html #game-surface .bet-dock__autoplay svg {
+    width: 10px;
+    height: 10px;
+  }
+  html #game-surface .bet-dock__skip-btn {
+    min-width: 42px;
+    height: 26px;
+    padding: 0 7px;
+    font-size: 7.5px;
+  }
+  html #game-surface .bet-dock__bonus {
+    height: 33px;
+    min-width: 72px;
+    gap: 4px;
+    padding: 2px 7px;
+  }
+  html #game-surface .bet-dock__spin-slot {
+    margin: -6px 0 -3px;
+  }
+  html #game-surface .bet-dock__spin {
+    width: 56px;
+    height: 56px;
+  }
+  html #game-surface .bet-dock__spin-arrow {
+    width: 18px;
+    height: 18px;
+  }
+  html #game-surface .bet-dock__spin-stop-icon {
+    width: 12px;
+    height: 12px;
+  }
+  html #game-surface .bet-dock__spin-label {
+    font-size: 6px;
+  }
+  html #game-surface .bet-dock__spin-count {
+    font-size: 8.5px;
   }
 }
 
 /* ==========================================================================
    2. SHARED HUD CABINET MODALS (Autoplay, Paytable & Rules, Captain's Log)
+      Calm Matte Deep Midnight-Navy & Slate Maritime Theme
    ========================================================================== */
 
 .hud-modal-overlay {
-  background: radial-gradient(ellipse at center, rgba(4, 12, 18, 0.72) 0%, rgba(1, 4, 8, 0.92) 100%);
+  background: rgba(4, 10, 19, 0.78);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -777,56 +2067,42 @@ html #game-surface .console-win--counting .console-win-amount {
   position: relative;
   display: flex;
   flex-direction: column;
-  color: var(--hud-ivory);
+  color: #eef4fb;
   border-radius: 16px;
   overflow: hidden;
-  /* Matte carved wood outer frame with deep obsidian core */
-  background:
-    var(--wood-grain),
-    linear-gradient(180deg, #2b190c 0%, #1a0f07 48%, #110904 100%);
-  background-size: 400px 120px, auto;
-  border: 2px solid var(--hud-brass);
-  box-shadow:
-    0 0 0 3px #180d05,
-    0 0 0 4.5px #6f4d19,
-    0 28px 70px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(223, 186, 115, 0.2);
+  background: #0a1524;
+  border: 1px solid rgba(110, 148, 186, 0.2);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  box-shadow: 0 22px 56px rgba(2, 8, 18, 0.85);
 }
 
 .hud-cabinet__bracket {
-  position: absolute;
-  z-index: 3;
-  width: 20px;
-  height: 20px;
-  pointer-events: none;
-  border: 2.5px solid #d4a652;
-  opacity: 0.85;
+  display: none !important;
 }
-.hud-cabinet__bracket--tl { left: 6px; top: 6px; border-right: 0; border-bottom: 0; border-radius: 9px 0 0 0; }
-.hud-cabinet__bracket--tr { right: 6px; top: 6px; border-left: 0; border-bottom: 0; border-radius: 0 9px 0 0; }
-.hud-cabinet__bracket--bl { left: 6px; bottom: 6px; border-right: 0; border-top: 0; border-radius: 0 0 0 9px; }
-.hud-cabinet__bracket--br { right: 6px; bottom: 6px; border-left: 0; border-top: 0; border-radius: 0 0 9px 0; }
 
 .hud-kicker {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.24em;
+  font-weight: 700;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #6fd4d0;
+  color: #7f9bb8;
   line-height: 1.1;
 }
 
 .hud-title {
-  font-family: var(--font-pirate), Georgia, serif;
-  font-size: clamp(22px, 3vw, 30px);
-  line-height: 1.05;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: clamp(18px, 2.5vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
   margin-top: 2px;
-  color: var(--hud-gold-text);
-  text-shadow: 0 2px 0 #140b04;
+  color: #eef4fb;
+  text-shadow: none;
 }
 
-.hud-close-btn {
+.hud-close-btn,
+.hud-cabinet__close {
   display: grid;
   place-items: center;
   flex: none;
@@ -834,25 +2110,26 @@ html #game-surface .console-win--counting .console-win-amount {
   height: 36px;
   border-radius: 9px;
   cursor: pointer;
-  border: 1.5px solid var(--hud-brass);
-  background: linear-gradient(180deg, #2e1b0d 0%, #170d06 100%);
-  color: #e8c478;
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(223, 186, 115, 0.18);
-  transition: transform 0.12s ease, color 0.14s ease, border-color 0.14s ease;
+  border: 1px solid rgba(110, 148, 186, 0.2);
+  background: #13263e;
+  color: #c8daeb;
+  box-shadow: 0 1px 4px rgba(2, 8, 18, 0.4);
+  transition: transform 0.12s ease, color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
-.hud-close-btn:hover {
+.hud-close-btn:hover,
+.hud-cabinet__close:hover {
   transform: translateY(-1px);
-  color: #fff2cc;
-  border-color: #d8a952;
+  background: #18304d;
+  color: #eef4fb;
+  border-color: rgba(148, 182, 214, 0.34);
 }
-.hud-close-btn:active {
+.hud-close-btn:active,
+.hud-cabinet__close:active {
   transform: scale(0.93);
 }
 
 /* ==========================================================================
-   3. AUTOPLAY & CAPTAIN'S LOG MODAL STYLES
+   3. AUTOPLAY & CAPTAIN'S LOG MODAL STYLES (Calm Matte Midnight-Navy)
    ========================================================================== */
 
 .hud-autoplay {
@@ -861,13 +2138,14 @@ html #game-surface .console-win--counting .console-win-amount {
   max-height: calc(100dvh - 20px);
 }
 
-.hud-autoplay__header {
+.hud-autoplay__header,
+.hud-cabinet__header {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 16px 18px 12px;
-  border-bottom: 1px solid rgba(181, 133, 56, 0.22);
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45));
+  border-bottom: 1px solid rgba(110, 148, 186, 0.16);
+  background: #0d1a2c;
 }
 
 .hud-autoplay__badge {
@@ -877,10 +2155,9 @@ html #game-surface .console-win--counting .console-win-amount {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  border: 1.5px solid var(--hud-brass);
-  background: radial-gradient(circle at 50% 30%, #1d6c75 0%, #093238 85%);
-  color: #d8f8f6;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 8px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(110, 148, 186, 0.2);
+  background: #13263e;
+  color: #dfc078;
 }
 
 .hud-segmented {
@@ -890,9 +2167,8 @@ html #game-surface .console-win--counting .console-win-amount {
   margin: 12px 18px 0;
   padding: 4px;
   border-radius: 10px;
-  background: #0d0804;
-  border: 1px solid rgba(181, 133, 56, 0.28);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
 }
 
 .hud-segmented__btn {
@@ -902,26 +2178,27 @@ html #game-surface .console-win--counting .console-win-amount {
   cursor: pointer;
   border: 0;
   background: none;
-  font-family: var(--font-engraved), serif;
-  font-size: 10.5px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(244, 234, 213, 0.62);
+  color: #7f9bb8;
   transition: color 0.16s ease;
 }
 .hud-segmented__btn:hover {
-  color: var(--hud-ivory);
+  color: #eef4fb;
 }
 .hud-segmented__btn.is-active {
-  color: #1c0f04;
+  color: #eef4fb;
 }
 .hud-segmented__pill {
   position: absolute;
   inset: 0;
   border-radius: 7px;
-  background: linear-gradient(180deg, #dfba73 0%, #b58538 60%, #8c6220 100%);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 245, 215, 0.5);
+  background: #234568;
+  border: 1px solid rgba(148, 182, 214, 0.36);
+  box-shadow: 0 1px 4px rgba(2, 8, 18, 0.42);
 }
 
 .hud-autoplay__body {
@@ -932,16 +2209,17 @@ html #game-surface .console-win--counting .console-win-amount {
   overflow-y: auto;
 }
 
-.hud-section-label {
+.hud-section-label,
+.hud-Section-title {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.16em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #d6b066;
+  color: #7f9bb8;
 }
 
 /* Spin Count Chips (10 / 25 / 50 / 100 / 250 / ∞) */
@@ -961,55 +2239,52 @@ html #game-surface .console-win--counting .console-win-amount {
   padding: 6px 4px;
   border-radius: 10px;
   cursor: pointer;
-  border: 1.5px solid rgba(181, 133, 56, 0.34);
-  background: linear-gradient(180deg, #17100a 0%, #0f0a06 100%);
-  color: var(--hud-ivory);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, background 0.14s ease;
+  border: 1px solid rgba(110, 148, 186, 0.18);
+  background: #0e1d30;
+  color: #eef4fb;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 .hud-spin-chip:hover {
   transform: translateY(-1px);
-  border-color: rgba(214, 166, 80, 0.65);
+  background: #152a44;
+  border-color: rgba(148, 182, 214, 0.34);
 }
 .hud-spin-chip:active {
   transform: scale(0.95);
 }
 .hud-spin-chip.is-active {
-  border-color: #48c9cf;
-  background: linear-gradient(180deg, #124850 0%, #08272c 100%);
-  box-shadow:
-    0 0 0 1px rgba(72, 201, 207, 0.35),
-    0 4px 12px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(190, 250, 248, 0.25);
+  border-color: rgba(148, 182, 214, 0.45);
+  background: #234568;
+  color: #eef4fb;
+  box-shadow: 0 2px 8px rgba(2, 8, 18, 0.45);
 }
 .hud-spin-chip__num {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1;
-  color: var(--hud-ivory);
+  color: #eef4fb;
 }
 .hud-spin-chip.is-active .hud-spin-chip__num {
-  color: #fff6dc;
+  color: #dfc078;
 }
 .hud-spin-chip__sub {
-  font-family: var(--font-engraved), serif;
-  font-size: 7px;
-  font-weight: 800;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 7.5px;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  color: #96a8ab;
+  color: #7f9bb8;
 }
 .hud-spin-chip.is-active .hud-spin-chip__sub {
-  color: #8ee7e1;
+  color: #c8daeb;
 }
 
-/* Recessed Dark Obsidian Panel */
+/* Recessed Matte Navy Panel */
 .hud-inset-panel {
   padding: 12px 14px;
   border-radius: 12px;
-  background: linear-gradient(180deg, #0e0a06 0%, #150e08 100%);
-  border: 1px solid rgba(181, 133, 56, 0.28);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
 }
 
 .hud-toggle-row {
@@ -1026,46 +2301,45 @@ html #game-surface .console-win--counting .console-win-amount {
 .hud-toggle-row__title {
   font-size: 13px;
   font-weight: 700;
-  color: var(--hud-ivory);
+  color: #eef4fb;
   line-height: 1.2;
 }
 .hud-toggle-row__sub {
   margin-top: 2px;
   font-size: 11px;
-  color: #9a8d78;
+  color: #7f9bb8;
   line-height: 1.25;
 }
 
-/* Tactile Brass Switch */
+/* Tactile Matte Navy Switch */
 .hud-switch {
   position: relative;
   flex: none;
   width: 44px;
   height: 24px;
   border-radius: 999px;
-  background: #0c0704;
-  border: 1.5px solid #6f4d19;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+  background: #13263e;
+  border: 1px solid rgba(110, 148, 186, 0.22);
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 .hud-switch__thumb {
   position: absolute;
-  left: 2px;
-  top: 2px;
+  left: 2.5px;
+  top: 2.5px;
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, #e6c37a 0%, #a8792c 60%, #5c3c0e 100%);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
-  transition: transform 0.2s cubic-bezier(0.22, 1.3, 0.36, 1);
+  background: #7f9bb8;
+  box-shadow: 0 1px 3px rgba(2, 8, 18, 0.55);
+  transition: transform 0.2s cubic-bezier(0.22, 1.3, 0.36, 1), background 0.18s ease;
 }
 .hud-toggle-row.is-on .hud-switch {
-  background: linear-gradient(180deg, #125861 0%, #0a363c 100%);
-  border-color: #48c9cf;
+  background: #2b527a;
+  border-color: rgba(148, 182, 214, 0.45);
 }
 .hud-toggle-row.is-on .hud-switch__thumb {
   transform: translateX(20px);
-  background: radial-gradient(circle at 38% 32%, #fff6dc 0%, #d8a952 60%, #7d571e 100%);
+  background: #eef4fb;
 }
 
 /* Speed Chips */
@@ -1073,30 +2347,33 @@ html #game-surface .console-win--counting .console-win-amount {
   padding: 7px 0;
   border-radius: 8px;
   cursor: pointer;
-  border: 1px solid rgba(181, 133, 56, 0.32);
-  background: #140c06;
-  font-family: var(--font-engraved), serif;
+  border: 1px solid rgba(110, 148, 186, 0.18);
+  background: #13263e;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 12px;
-  font-weight: 900;
-  color: #d6c3a0;
+  font-weight: 800;
+  color: #b7cde2;
   transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
+.hud-speed-chip:hover {
+  border-color: rgba(148, 182, 214, 0.34);
+  color: #eef4fb;
+}
 .hud-speed-chip.is-active {
-  border-color: #48c9cf;
-  background: linear-gradient(180deg, #165a63 0%, #0b3339 100%);
-  color: #fff6dc;
+  border-color: rgba(148, 182, 214, 0.45);
+  background: #234568;
+  color: #dfc078;
 }
 
-/* Summary Strip (Parchment-Free Dark Ebony & Brass) */
+/* Matte Summary Strip */
 .hud-summary-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   padding: 10px 13px;
   border-radius: 11px;
-  background: linear-gradient(180deg, #0d0804 0%, #140d07 100%);
-  border: 1px solid rgba(181, 133, 56, 0.36);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
 }
 .hud-summary-strip__cell {
   display: flex;
@@ -1105,20 +2382,21 @@ html #game-surface .console-win--counting .console-win-amount {
   min-width: 0;
 }
 .hud-summary-strip__cell + .hud-summary-strip__cell {
-  border-left: 1px solid rgba(181, 133, 56, 0.18);
+  border-left: 1px solid rgba(110, 148, 186, 0.15);
   padding-left: 10px;
 }
 .hud-summary-strip__label {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 8.5px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  color: #b59457;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #7f9bb8;
   text-transform: uppercase;
 }
 .hud-summary-strip__value {
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 800;
+  color: #eef4fb;
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
@@ -1135,10 +2413,10 @@ html #game-surface .console-win--counting .console-win-amount {
 .hud-warning-banner {
   padding: 7px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(215, 95, 75, 0.45);
-  background: rgba(95, 20, 12, 0.45);
+  border: 1px solid rgba(223, 192, 120, 0.28);
+  background: #13263e;
   font-size: 11.5px;
-  color: #ffcabf;
+  color: #dfc078;
   text-align: center;
 }
 
@@ -1151,20 +2429,19 @@ html #game-surface .console-win--counting .console-win-amount {
   padding: 12px 18px;
   border-radius: 11px;
   cursor: pointer;
-  border: 1.5px solid #d8a952;
-  background: linear-gradient(180deg, #218993 0%, #105860 55%, #08353b 100%);
-  color: #fff8e8;
-  font-family: var(--font-engraved), serif;
+  border: 1px solid rgba(148, 182, 214, 0.42);
+  background: #234568;
+  color: #eef4fb;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  box-shadow:
-    0 6px 16px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(195, 250, 248, 0.35);
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 4px 14px rgba(2, 8, 18, 0.5);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, border-color 0.14s ease;
 }
 .hud-primary-cta:hover:not(:disabled) {
-  filter: brightness(1.08);
+  background: #2b527a;
+  border-color: rgba(168, 198, 226, 0.55);
   transform: translateY(-1px);
 }
 .hud-primary-cta:active:not(:disabled) {
@@ -1172,16 +2449,16 @@ html #game-surface .console-win--counting .console-win-amount {
 }
 .hud-primary-cta:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
-  filter: grayscale(0.6);
+  opacity: 0.4;
 }
 .hud-primary-cta__badge {
   padding: 4px 10px;
   border-radius: 7px;
-  background: rgba(4, 22, 26, 0.65);
-  border: 1px solid rgba(216, 169, 82, 0.45);
+  background: #0a1524;
+  border: 1px solid rgba(110, 148, 186, 0.22);
   font-size: 11px;
-  color: var(--hud-gold-text);
+  font-weight: 800;
+  color: #dfc078;
 }
 
 /* Captain's Log Menu Rows */
@@ -1191,9 +2468,8 @@ html #game-surface .console-win--counting .console-win-amount {
   gap: 12px;
   padding: 10px 12px;
   border-radius: 11px;
-  background: linear-gradient(180deg, #140d07 0%, #0e0905 100%);
-  border: 1px solid rgba(181, 133, 56, 0.28);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
 }
 .hud-menu-row__icon {
   display: grid;
@@ -1202,57 +2478,63 @@ html #game-surface .console-win--counting .console-win-amount {
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  border: 1px solid var(--hud-brass);
-  background: linear-gradient(180deg, #2b1a0c 0%, #170d06 100%);
-  color: var(--hud-gold-text);
+  border: 1px solid rgba(110, 148, 186, 0.2);
+  background: #13263e;
+  color: #c8daeb;
 }
 .hud-menu-row__title {
-  font-family: var(--font-engraved), serif;
-  font-size: 12.5px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  color: var(--hud-ivory);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #eef4fb;
 }
 .hud-menu-row__sub {
   margin-top: 1px;
   font-size: 11.5px;
-  color: #9e8f77;
+  color: #7f9bb8;
 }
 .hud-action-pill {
   min-width: 74px;
   padding: 7px 13px;
   border-radius: 8px;
   cursor: pointer;
-  font-family: var(--font-engraved), serif;
-  font-size: 10.5px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  border: 1.5px solid var(--hud-brass);
-  background: linear-gradient(180deg, #2b190c 0%, #170d06 100%);
-  color: #e8c478;
-  transition: transform 0.12s ease, filter 0.14s ease;
+  border: 1px solid rgba(110, 148, 186, 0.22);
+  background: #13263e;
+  color: #eef4fb;
+  transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 .hud-action-pill:hover {
-  filter: brightness(1.1);
+  background: #18304d;
+  border-color: rgba(148, 182, 214, 0.36);
   transform: translateY(-1px);
 }
 .hud-action-pill:active {
   transform: scale(0.95);
 }
-.hud-action-pill.is-active {
-  border-color: #48c9cf;
-  background: linear-gradient(180deg, #196872 0%, #0b383e 100%);
-  color: #e6fffe;
+.hud-action-pill.is-active,
+.hud-action-pill.is-gold {
+  border-color: rgba(148, 182, 214, 0.44);
+  background: #234568;
+  color: #eef4fb;
 }
 .hud-action-pill.is-gold {
-  border-color: #d8a952;
-  background: linear-gradient(180deg, #c6923a 0%, #865c1b 100%);
-  color: #190e04;
+  border-color: rgba(223, 192, 120, 0.38);
+  color: #dfc078;
+}
+.hud-action-pill.is-active:hover,
+.hud-action-pill.is-gold:hover {
+  background: #2b527a;
+  color: #ffffff;
 }
 
 /* ==========================================================================
-   4. GAME RULES & PAYTABLE MODAL
+   4. GAME RULES & PAYTABLE MODAL (Calm Matte Midnight-Navy)
    ========================================================================== */
 
 .hud-paytable {
@@ -1267,18 +2549,18 @@ html #game-surface .console-win--counting .console-win-amount {
   justify-content: space-between;
   gap: 12px;
   padding: 14px 20px;
-  border-bottom: 1px solid rgba(181, 133, 56, 0.26);
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.52));
+  border-bottom: 1px solid rgba(110, 148, 186, 0.16);
+  background: #0d1a2c;
 }
 
-/* 4-Tab Bar — Carved Wood & Brass, Zero Horizontal Scroll */
+/* 4-Tab Bar — Matte Midnight-Navy, Zero Horizontal Scroll */
 .hud-paytable__tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   padding: 8px 20px;
-  background: #0e0905;
-  border-bottom: 1px solid rgba(181, 133, 56, 0.24);
+  background: #0a1524;
+  border-bottom: 1px solid rgba(110, 148, 186, 0.16);
 }
 
 .hud-paytable__tab {
@@ -1289,13 +2571,13 @@ html #game-surface .console-win--counting .console-win-amount {
   padding: 9px 8px;
   border-radius: 9px;
   cursor: pointer;
-  border: 1px solid rgba(181, 133, 56, 0.24);
-  background: linear-gradient(180deg, #1c1108 0%, #110a05 100%);
-  color: #b7a487;
-  font-family: var(--font-engraved), serif;
+  border: 1px solid rgba(110, 148, 186, 0.16);
+  background: #0e1d30;
+  color: #7f9bb8;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
@@ -1303,16 +2585,15 @@ html #game-surface .console-win--counting .console-win-amount {
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
 }
 .hud-paytable__tab:hover {
-  color: var(--hud-ivory);
-  border-color: rgba(214, 166, 80, 0.55);
+  color: #eef4fb;
+  background: #152a44;
+  border-color: rgba(148, 182, 214, 0.32);
 }
 .hud-paytable__tab.is-active {
-  color: #1b0e04;
-  border-color: #f0cb7d;
-  background: linear-gradient(180deg, #e2ba6d 0%, #b58538 62%, #8c6220 100%);
-  box-shadow:
-    0 3px 10px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 246, 218, 0.55);
+  color: #eef4fb;
+  border-color: rgba(148, 182, 214, 0.44);
+  background: #234568;
+  box-shadow: 0 2px 6px rgba(2, 8, 18, 0.45);
 }
 .hud-paytable__tab-icon {
   display: inline-flex;
@@ -1324,9 +2605,7 @@ html #game-surface .console-win--counting .console-win-amount {
   overflow-y: auto;
   overflow-x: hidden;
   padding: 18px 20px 22px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(23, 123, 133, 0.08), transparent 60%),
-    linear-gradient(180deg, #0d1217 0%, #090c10 100%);
+  background: #0a1524;
 }
 
 .hud-section-header {
@@ -1336,18 +2615,18 @@ html #game-surface .console-win--counting .console-win-amount {
   gap: 8px;
 }
 .hud-section-title {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--hud-gold-text);
+  color: #eef4fb;
 }
 .hud-section-sub {
   margin-top: 3px;
   font-size: 12px;
   line-height: 1.4;
-  color: #9eb0b5;
+  color: #7f9bb8;
 }
 
 /* Badges */
@@ -1356,21 +2635,21 @@ html #game-surface .console-win--counting .console-win-amount {
   align-items: center;
   padding: 2.5px 8px;
   border-radius: 6px;
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .hud-badge--teal {
-  background: rgba(23, 123, 133, 0.32);
-  border: 1px solid rgba(72, 201, 207, 0.45);
-  color: #8ee7e1;
+  background: #13263e;
+  border: 1px solid rgba(110, 148, 186, 0.24);
+  color: #c8daeb;
 }
 .hud-badge--gold {
-  background: rgba(181, 133, 56, 0.24);
-  border: 1px solid rgba(214, 166, 80, 0.45);
-  color: #f2c464;
+  background: #13263e;
+  border: 1px solid rgba(223, 192, 120, 0.3);
+  color: #dfc078;
 }
 
 /* Special Symbol Cards (Wild & Scatter) */
@@ -1380,11 +2659,9 @@ html #game-surface .console-win--counting .console-win-amount {
   justify-content: space-between;
   padding: 14px;
   border-radius: 13px;
-  background: linear-gradient(180deg, #16100b 0%, #0f0b08 100%);
-  border: 1.5px solid rgba(181, 133, 56, 0.4);
-  box-shadow:
-    0 6px 16px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(223, 186, 115, 0.12);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.18);
+  box-shadow: 0 4px 12px rgba(2, 8, 18, 0.4);
 }
 .hud-special-card__top {
   display: flex;
@@ -1392,17 +2669,17 @@ html #game-surface .console-win--counting .console-win-amount {
   gap: 14px;
 }
 .hud-special-card__name {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  color: var(--hud-ivory);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #eef4fb;
 }
 .hud-special-card__desc {
   margin-top: 4px;
   font-size: 11.5px;
   line-height: 1.38;
-  color: #b7aa95;
+  color: #7f9bb8;
 }
 .hud-special-card__payouts {
   display: grid;
@@ -1410,7 +2687,7 @@ html #game-surface .console-win--counting .console-win-amount {
   gap: 6px;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgba(181, 133, 56, 0.2);
+  border-top: 1px solid rgba(110, 148, 186, 0.14);
 }
 .hud-special-card__pay-pill {
   display: flex;
@@ -1418,21 +2695,21 @@ html #game-surface .console-win--counting .console-win-amount {
   align-items: center;
   padding: 5px 6px;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(181, 133, 56, 0.24);
+  background: #13263e;
+  border: 1px solid rgba(110, 148, 186, 0.18);
 }
 .hud-special-card__pay-cnt {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 8px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.1em;
-  color: #a6957a;
+  color: #7f9bb8;
 }
 .hud-special-card__pay-val {
   margin-top: 1px;
   font-size: 16px;
   font-weight: 900;
-  color: #4de2d1;
+  color: #dfc078;
 }
 
 .hud-scatter-tier {
@@ -1442,8 +2719,8 @@ html #game-surface .console-win--counting .console-win-amount {
   gap: 6px;
   padding: 5px 8px;
   border-radius: 7px;
-  background: rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(181, 133, 56, 0.2);
+  background: #13263e;
+  border: 1px solid rgba(110, 148, 186, 0.18);
 }
 
 /* Symbol Medallion Mount */
@@ -1454,10 +2731,9 @@ html #game-surface .console-win--counting .console-win-amount {
   width: 82px;
   height: 82px;
   border-radius: 14px;
-  background:
-    radial-gradient(circle at 50% 45%, rgba(214, 166, 80, 0.18), rgba(8, 12, 16, 0.92) 72%);
-  border: 1px solid rgba(181, 133, 56, 0.36);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+  background: #13263e;
+  border: 1px solid rgba(110, 148, 186, 0.18);
+  box-shadow: inset 0 2px 6px rgba(2, 8, 18, 0.55);
 }
 .hud-symbol-medallion--lg {
   width: 88px;
@@ -1476,29 +2752,27 @@ html #game-surface .console-win--counting .console-win-amount {
   align-items: center;
   padding: 12px 11px 10px;
   border-radius: 12px;
-  background: linear-gradient(180deg, #15100b 0%, #0d0a07 100%);
-  border: 1px solid rgba(181, 133, 56, 0.32);
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(223, 186, 115, 0.1);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
+  box-shadow: 0 3px 10px rgba(2, 8, 18, 0.36);
 }
 .hud-symbol-card--high {
-  border-color: rgba(205, 152, 68, 0.42);
+  border-color: rgba(148, 182, 214, 0.26);
 }
 .hud-symbol-card__name {
   margin-top: 8px;
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 11.5px;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-  color: var(--hud-ivory);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #eef4fb;
   text-align: center;
 }
 .hud-symbol-card__table {
   width: 100%;
   margin-top: 8px;
   padding-top: 7px;
-  border-top: 1px solid rgba(181, 133, 56, 0.18);
+  border-top: 1px solid rgba(110, 148, 186, 0.14);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -1509,47 +2783,47 @@ html #game-surface .console-win--counting .console-win-amount {
   justify-content: space-between;
   padding: 2px 6px;
   border-radius: 5px;
-  background: rgba(0, 0, 0, 0.35);
+  background: #13263e;
 }
 .hud-symbol-card__row:first-child {
-  background: rgba(181, 133, 56, 0.14);
+  background: #18304d;
 }
 .hud-symbol-card__cnt {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 10.5px;
-  font-weight: 800;
-  color: #a89678;
+  font-weight: 700;
+  color: #7f9bb8;
 }
 .hud-symbol-card__val {
   font-size: 14px;
-  font-weight: 900;
-  color: var(--hud-ivory);
+  font-weight: 800;
+  color: #c8daeb;
 }
 .hud-symbol-card__row:first-child .hud-symbol-card__val {
   font-size: 15.5px;
-  color: var(--hud-gold-text);
+  color: #dfc078;
 }
 
 /* Callout & Rules Boxes */
 .hud-callout {
   padding: 12px 15px;
   border-radius: 11px;
-  background: linear-gradient(180deg, rgba(22, 15, 9, 0.9) 0%, rgba(13, 9, 6, 0.95) 100%);
-  border: 1px solid rgba(181, 133, 56, 0.32);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
 }
 .hud-callout__title {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 11.5px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  color: var(--hud-gold-text);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #eef4fb;
   text-transform: uppercase;
 }
 .hud-callout__body {
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.48;
-  color: #cbbca0;
+  color: #7f9bb8;
 }
 
 /* Mode Cards */
@@ -1560,8 +2834,8 @@ html #game-surface .console-win--counting .console-win-amount {
   gap: 12px;
   padding: 13px 15px;
   border-radius: 12px;
-  background: linear-gradient(180deg, #16100b 0%, #0e0a07 100%);
-  border: 1px solid rgba(181, 133, 56, 0.34);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
 }
 @media (min-width: 640px) {
   .hud-mode-card {
@@ -1570,16 +2844,16 @@ html #game-surface .console-win--counting .console-win-amount {
   }
 }
 .hud-mode-card__title {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 14px;
-  font-weight: 900;
-  color: var(--hud-gold-text);
+  font-weight: 800;
+  color: #eef4fb;
 }
 .hud-mode-card__desc {
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.4;
-  color: #b7aa95;
+  color: #7f9bb8;
 }
 .hud-mode-card__stats {
   display: flex;
@@ -1594,40 +2868,43 @@ html #game-surface .console-win--counting .console-win-amount {
   min-width: 78px;
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(181, 133, 56, 0.22);
+  background: #13263e;
+  border: 1px solid rgba(110, 148, 186, 0.18);
 }
 .hud-mode-card__stat-label {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 8.5px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #9e8f77;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #7f9bb8;
 }
 .hud-mode-card__stat-val {
   margin-top: 1px;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 800;
+  color: #eef4fb;
 }
 
 .hud-prob-box {
   padding: 11px 13px;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(181, 133, 56, 0.24);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
 }
 .hud-prob-box__title {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 12px;
-  letter-spacing: 0.06em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #eef4fb;
 }
 .hud-prob-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 3px 0;
-  border-bottom: 1px dashed rgba(181, 133, 56, 0.15);
-  color: #d6c8b0;
+  border-bottom: 1px dashed rgba(110, 148, 186, 0.16);
+  color: #b7cde2;
 }
 .hud-prob-row:last-child {
   border-bottom: 0;
@@ -1637,8 +2914,8 @@ html #game-surface .console-win--counting .console-win-amount {
 .hud-bonus-tier-card {
   padding: 11px 13px;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(181, 133, 56, 0.24);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
 }
 
 .hud-payline-card {
@@ -1647,8 +2924,8 @@ html #game-surface .console-win--counting .console-win-amount {
   align-items: center;
   padding: 8px 8px 9px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #140f0a 0%, #0c0906 100%);
-  border: 1px solid rgba(181, 133, 56, 0.28);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
 }
 .hud-payline-card__head {
   width: 100%;
@@ -1657,11 +2934,11 @@ html #game-surface .console-win--counting .console-win-amount {
   margin-bottom: 5px;
 }
 .hud-payline-card__num {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  color: var(--hud-gold-text);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #c8daeb;
 }
 .hud-payline-svg {
   width: 100%;
@@ -1674,26 +2951,27 @@ html #game-surface .console-win--counting .console-win-amount {
 .hud-control-card {
   padding: 10px 12px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #140f0a 0%, #0d0906 100%);
-  border: 1px solid rgba(181, 133, 56, 0.25);
+  background: #0e1d30;
+  border: 1px solid rgba(110, 148, 186, 0.16);
 }
 .hud-control-card__title {
-  font-family: var(--font-engraved), serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 11.5px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  color: var(--hud-gold-text);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #eef4fb;
 }
 .hud-control-card__desc {
   margin-top: 3px;
   font-size: 11.5px;
   line-height: 1.4;
-  color: #b7aa95;
+  color: #7f9bb8;
 }
 
 /* Mobile & Short Screen Modal Adjustments */
 @media (max-width: 540px) {
   .hud-autoplay__header,
+  .hud-cabinet__header,
   .hud-paytable__header {
     padding: 12px 14px 10px;
   }
@@ -1737,6 +3015,7 @@ html #game-surface .console-win--counting .console-win-amount {
     max-height: calc(100dvh - 10px);
   }
   .hud-autoplay__header,
+  .hud-cabinet__header,
   .hud-paytable__header {
     padding: 8px 14px;
   }
@@ -1767,11 +3046,13 @@ html #game-surface .console-win--counting .console-win-amount {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html #game-surface .console-spin__ripple,
-  html #game-surface .console-spin,
-  html #game-surface .console-stepper,
-  html #game-surface .console-icon-button,
-  html #game-surface .console-autobtn {
+  html #game-surface .bet-dock__spin,
+  html #game-surface .bet-dock__spin-wheel-rotor--spinning,
+  html #game-surface .bet-dock__spin-arrow--orbit,
+  html #game-surface .bet-dock__stepper,
+  html #game-surface .bet-dock__icon-btn,
+  html #game-surface .bet-dock__auto-btn,
+  html #game-surface .bet-dock__skip-btn {
     animation: none !important;
     transition: none !important;
   }

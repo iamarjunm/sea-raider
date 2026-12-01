@@ -102,18 +102,18 @@ export const PAYLINES = [
     [[0, 2], [1, 1], [2, 1], [3, 1], [4, 2]], // 19
     [[0, 0], [1, 2], [2, 1], [3, 0], [4, 2]], // 20
 ];
-// Calibrated Reel Strips
+// Calibrated Reel Strips (balanced ~50% pirate premiums H1–H4, ~40% royals L1–L5, rich WILDs)
 export const BASE_REEL_STRIPS = [
-    // Reel 0
-    ['H1', 'L5', 'H2', 'L4', 'H3', 'L3', 'H4', 'L2', 'L1', 'L5', 'L4', 'L3', 'L2', 'L1', 'H1', 'H2', 'H3', 'H4', 'L5', 'L4', 'L3', 'L2', 'L1', 'L5', 'L4', 'L3', 'L2', 'L1', 'H1', 'H2', 'L5', 'L4', 'L3', 'L2', 'L1', 'WILD'],
-    // Reel 1
-    ['L5', 'WILD', 'L4', 'L3', 'L5', 'L2', 'L1', 'H1', 'H2', 'H3', 'H4', 'L4', 'SCATTER', 'L3', 'L2', 'L1', 'WILD', 'L5', 'L4', 'L3', 'L2', 'L1', 'H1', 'H2', 'H3', 'H4', 'L5', 'L4', 'L3', 'L2', 'L1', 'WILD', 'H1', 'L5', 'L4', 'L3'],
-    // Reel 2
-    ['L5', 'WILD', 'L4', 'L3', 'L5', 'L2', 'L1', 'H1', 'H2', 'H3', 'H4', 'L4', 'SCATTER', 'L3', 'L2', 'L1', 'WILD', 'L5', 'L4', 'L3', 'L2', 'L1', 'H1', 'H2', 'H3', 'H4', 'L5', 'L4', 'L3', 'L2', 'L1', 'WILD', 'H1', 'L5', 'L4', 'L3'],
-    // Reel 3
-    ['L5', 'L4', 'L3', 'L2', 'L1', 'H4', 'H3', 'H2', 'H1', 'L5', 'WILD', 'L4', 'L3', 'L2', 'L1', 'SCATTER', 'L5', 'L4', 'L3', 'L2', 'L1', 'H4', 'H3', 'H2', 'H1', 'L5', 'L4', 'L3', 'L2', 'L1', 'WILD', 'H4', 'H3', 'L5', 'L4', 'L3'],
-    // Reel 4
-    ['L5', 'L4', 'L3', 'L2', 'L1', 'H4', 'H3', 'H2', 'H1', 'L5', 'L4', 'L3', 'L2', 'L1', 'SCATTER', 'L5', 'L4', 'L3', 'L2', 'L1', 'H4', 'H3', 'H2', 'H1', 'L5', 'L4', 'L3', 'L2', 'L1', 'H4', 'H3', 'H2', 'H1', 'L5', 'L4', 'SCATTER'],
+    // Reel 0 (36: 18H, 16L, 2W, 0S)
+    ['H1', 'L5', 'H2', 'L4', 'H3', 'L3', 'H4', 'L2', 'H1', 'L1', 'H2', 'WILD', 'H3', 'L5', 'H4', 'L4', 'H2', 'L3', 'H3', 'L2', 'H1', 'L1', 'H4', 'L4', 'H2', 'L5', 'H3', 'L3', 'H4', 'L2', 'H1', 'L1', 'H3', 'L4', 'H2', 'WILD'],
+    // Reel 1 (36: 18H, 14L, 3W, 1S)
+    ['H2', 'WILD', 'L4', 'H3', 'L5', 'H4', 'L1', 'H1', 'H2', 'L3', 'H4', 'L2', 'SCATTER', 'H3', 'L1', 'H1', 'WILD', 'H4', 'L4', 'H2', 'L3', 'H3', 'H1', 'L2', 'H2', 'H4', 'L5', 'H3', 'L4', 'H1', 'L1', 'WILD', 'H2', 'L3', 'H4', 'L2'],
+    // Reel 2 (36: 18H, 14L, 3W, 1S)
+    ['H3', 'WILD', 'L5', 'H1', 'L3', 'H4', 'L2', 'H2', 'H3', 'L1', 'H1', 'L4', 'SCATTER', 'H4', 'L2', 'H2', 'WILD', 'H3', 'L5', 'H1', 'L3', 'H4', 'H2', 'L1', 'H3', 'H1', 'L4', 'H4', 'L5', 'H2', 'L1', 'WILD', 'H1', 'L3', 'H3', 'L2'],
+    // Reel 3 (36: 18H, 15L, 2W, 1S)
+    ['H4', 'L4', 'H3', 'L2', 'H1', 'L1', 'H2', 'L5', 'H3', 'L3', 'WILD', 'H4', 'L4', 'H2', 'L1', 'SCATTER', 'H1', 'L5', 'H3', 'L2', 'H4', 'L3', 'H2', 'H1', 'L4', 'H3', 'L5', 'H2', 'L2', 'H4', 'WILD', 'H1', 'H3', 'L3', 'H2', 'L1'],
+    // Reel 4 (36: 18H, 15L, 1W, 2S)
+    ['H1', 'L5', 'H4', 'L2', 'H2', 'L1', 'H3', 'L4', 'H1', 'L3', 'H4', 'L5', 'H2', 'L1', 'SCATTER', 'H3', 'L4', 'H1', 'L2', 'H4', 'L3', 'H2', 'H3', 'L5', 'H1', 'L4', 'H4', 'L2', 'H2', 'WILD', 'H3', 'L3', 'H4', 'L1', 'H1', 'SCATTER'],
 ];
 export const MAX_RTP_PERCENT = 96.7;
 export const STANDARD_MAX_WIN_MULTIPLIER = 25000;
@@ -123,12 +123,12 @@ export const UNKNOWN_BONUS_MAX_WIN_MULTIPLIER = EXTREME_MAX_WIN_MULTIPLIER;
 export const MAX_WIN_TRIGGER_ODDS = {
     // Keep frontend simulations aligned with the published book jackpot rows.
     base: 1 / 285714,
-    bonus_chance: 1 / 200000,
-    super_bonus: 1 / 160000,
-    pirates_chance: 1 / 90000,
+    bonus_chance: 1 / 250000,
+    super_bonus: 1 / 161414,
+    pirates_chance: 1 / 90713,
     feature_spin: 1 / 110000,
     unknown_bonus: 1 / 5000,
-    unknown_extreme: 1 / 63749,
+    unknown_extreme: 1 / 5000,
 };
 export const BONUS_OUTCOME_ODDS = {
     bonus_chance: { three: 0.96, four: 0.035, five: 0.005 },
@@ -171,7 +171,7 @@ export const MODE_CONFIGS = {
         id: 'bonus_chance',
         name: 'Bonus Chance',
         costMultiplier: 5.0,
-        description: '10% feature trigger chance (about 1 in 10 plays). On a trigger: 3 Scatters 96%, 4 Scatters 3.5%, 5 Scatters 0.5%.',
+        description: '10% feature trigger chance (1 in 10 plays). On a trigger: 3 Scatters 96% (18x–140x, avg ~28x), 4 Scatters 3.5% (200x–600x), 5 Scatters 0.5% (1,500x–25,000x).',
         rtp: 96.7,
         maxWin: '25,000x',
         category: 'enhancer',
@@ -181,7 +181,7 @@ export const MODE_CONFIGS = {
         id: 'super_bonus',
         name: 'Super Bonus Chance',
         costMultiplier: 7.0,
-        description: '5.5% feature trigger chance (about 1 in 18 plays). On a trigger: 3 Scatters 55%, 4 Scatters 40%, 5 Scatters 5%.',
+        description: '5.5% feature trigger chance (about 1 in 18 plays). On a trigger: 3 Scatters 55%, 4 Scatters 40%, 5 Scatters 5%. Three-scatter rounds return at least 7x the buy cost.',
         rtp: 96.7,
         maxWin: '25,000x',
         category: 'enhancer',
@@ -211,7 +211,7 @@ export const MODE_CONFIGS = {
         id: 'unknown_bonus',
         name: 'Unknown Bonus',
         costMultiplier: 250.0,
-        description: 'Guaranteed feature. Outcome: 3 Scatters 52%, 4 Scatters 36.9%, 5 Scatters 11%, Ethereal 6 Scatters 0.1%.',
+        description: 'Guaranteed feature. Outcome: 3 Scatters 52%, 4 Scatters 36.9%, 5 Scatters 11% (1,500x–25,000x), Ethereal 6 Scatters 0.1% (8,000x–50,000x).',
         rtp: 96.7,
         maxWin: '50,000x (Ethereal only)',
         category: 'enhancer',
@@ -221,7 +221,7 @@ export const MODE_CONFIGS = {
         id: 'unknown_extreme',
         name: 'Unknown Extreme',
         costMultiplier: 500.0,
-        description: '15% feature chance: 13% Hidden (5 Scatters), 2% Ethereal (6 Scatters up to 50,000x); 85% no feature.',
+        description: '15% feature chance: 13% Hidden (5 Scatters at 1,000x–25,000x), 2% Ethereal (6 Scatters at 8,000x–50,000x); 85% no feature (0x).',
         rtp: 96.7,
         maxWin: '50,000x (Ethereal only)',
         category: 'enhancer',
@@ -391,33 +391,26 @@ export function playSpin(mode, baseBet = 1.0) {
     if (mode === 'unknown_extreme') {
         const roll = Math.random();
         if (roll < BONUS_OUTCOME_ODDS.unknown_extreme.noBonus) {
-            // 85% No Bonus
-            const grid = generateRandomGrid();
-            // Ensure < 3 scatters
-            let scats = 0;
-            for (let c = 0; c < 5; c++) {
-                for (let r = 0; r < 3; r++) {
-                    if (grid[c][r] === 'SCATTER') {
-                        scats++;
-                        if (scats >= 2)
-                            grid[c][r] = 'L5';
-                    }
-                }
-            }
-            const evalRes = evaluateGrid(grid, wager, getModePayoutScale(mode));
-            const lineWin = Math.min(evalRes.totalLineWin, baseBet * 5.0); // Micro-payout or dead
+            // 85% No Bonus — strictly 0x payout
+            const grid = [
+                ['L1', 'L2', 'L3'],
+                ['L4', 'L5', 'H4'],
+                ['L1', 'L3', 'H3'],
+                ['L2', 'L4', 'H2'],
+                ['L3', 'L5', 'H1'],
+            ];
             return {
                 grid,
-                totalLineWin: lineWin,
-                lineHits: evalRes.lineHits,
-                scatterCount: scats < 2 ? scats : 1,
-                scatterPositions: evalRes.scatterPositions.slice(0, 1),
+                totalLineWin: 0,
+                lineHits: [],
+                scatterCount: 0,
+                scatterPositions: [],
                 wildMultiplier: 1,
                 bonusTriggered: false,
                 bonusType: null,
                 bonusSpinsAwarded: 0,
-                totalWin: lineWin,
-                payoutMultiplier: lineWin / wager,
+                totalWin: 0,
+                payoutMultiplier: 0,
                 isMaxWin: false,
                 mysteryOutcomeText: 'CURSE OF THE DEEP — NO BONUS AWARDED (0x)',
             };
@@ -671,42 +664,64 @@ export function playSpin(mode, baseBet = 1.0) {
         isMaxWin: finalLineWin >= maxCap,
     };
 }
+const RECENT_FREE_SPIN_BOARDS = [];
+const RECENT_FREE_SPIN_MAX = 24;
 /**
  * Executes a single free spin in bonus mode
  */
 export function playBonusFreeSpin(bonusType, baseBet = 1.0, currentMultiplier = 2, payoutScale = BONUS_PAYOUT_SCALE) {
-    const grid = generateRandomGrid();
+    let grid = generateRandomGrid();
     // Bonus mode perks:
     let multiplier = currentMultiplier;
-    if (bonusType === 'curse') {
-        // Random wild multipliers 2x to 5x
-        multiplier = Math.floor(Math.random() * 4) + 2;
-        if (Math.random() < 0.4) {
-            grid[Math.floor(Math.random() * 5)][Math.floor(Math.random() * 3)] = 'WILD';
+    for (let attempt = 0; attempt < 16; attempt++) {
+        grid = generateRandomGrid();
+        if (bonusType === 'curse') {
+            // Progressive or energetic wild multipliers 2x to 6x
+            multiplier = Math.min(20, Math.max(currentMultiplier, Math.floor(Math.random() * 4) + 2));
+            if (Math.random() < 0.55) {
+                grid[Math.floor(Math.random() * 4) + 1][Math.floor(Math.random() * 3)] = 'WILD';
+            }
         }
-    }
-    else if (bonusType === 'ghost') {
-        // Sticky / enhanced wilds with growing multiplier
-        multiplier = Math.min(currentMultiplier + 1, 20);
-        grid[1][1] = 'WILD';
-        if (Math.random() < 0.5) {
+        else if (bonusType === 'ghost') {
+            // Enhanced roving wilds with growing multiplier (varied reel positions, not fixed [1][1])
+            multiplier = Math.min(currentMultiplier + 1, 25);
+            grid[1][Math.floor(Math.random() * 3)] = 'WILD';
+            if (Math.random() < 0.6) {
+                grid[Math.random() < 0.5 ? 2 : 3][Math.floor(Math.random() * 3)] = 'WILD';
+            }
+        }
+        else if (bonusType === 'legend') {
+            // Guaranteed multiple wilds every spin
+            multiplier = Math.min(currentMultiplier + 2, 50);
+            grid[1][Math.floor(Math.random() * 3)] = 'WILD';
+            grid[2][Math.floor(Math.random() * 3)] = 'WILD';
             grid[3][Math.floor(Math.random() * 3)] = 'WILD';
         }
-    }
-    else if (bonusType === 'legend') {
-        // Guaranteed multiple wilds every spin
-        multiplier = Math.min(currentMultiplier + 2, 50);
-        grid[1][Math.floor(Math.random() * 3)] = 'WILD';
-        grid[2][Math.floor(Math.random() * 3)] = 'WILD';
-        grid[3][Math.floor(Math.random() * 3)] = 'WILD';
-    }
-    else if (bonusType === 'ethereal') {
-        // Ethereal Cataclysm: Huge multipliers and screen-wide Wilds
-        multiplier = Math.min(currentMultiplier + 5, 100);
-        for (let c = 0; c < 5; c++) {
-            if (Math.random() < 0.6) {
-                grid[c][Math.floor(Math.random() * 3)] = 'WILD';
+        else if (bonusType === 'ethereal') {
+            // Ethereal Cataclysm: Huge multipliers and connecting Wilds (full Wild lines reserved for Wild Surge)
+            multiplier = Math.min(currentMultiplier + 5, 100);
+            for (let c = 1; c <= 3; c++) {
+                if (Math.random() < 0.65) {
+                    grid[c][Math.floor(Math.random() * 3)] = 'WILD';
+                }
             }
+            if (Math.random() < 0.35) {
+                grid[4][Math.floor(Math.random() * 3)] = 'WILD';
+            }
+            // Prevent full 5-of-a-kind Wild lines on free spins so Wild Surge retains its climax
+            for (const line of PAYLINES) {
+                if (line.every(([c, r]) => grid[c][r] === 'WILD')) {
+                    grid[0][line[0][1]] = 'H1';
+                }
+            }
+        }
+        const sig = grid.map((col) => col.join(',')).join('|');
+        if (!RECENT_FREE_SPIN_BOARDS.includes(sig)) {
+            RECENT_FREE_SPIN_BOARDS.push(sig);
+            if (RECENT_FREE_SPIN_BOARDS.length > RECENT_FREE_SPIN_MAX) {
+                RECENT_FREE_SPIN_BOARDS.shift();
+            }
+            break;
         }
     }
     const evalRes = evaluateGrid(grid, baseBet, payoutScale);

@@ -33,6 +33,8 @@ interface SwashbucklerProps {
   double?: boolean;
   /** Delay before the first wind-up, in seconds (lets him land first). */
   delay?: number;
+  /** Total duration in seconds for a scatter-reveal cycle (synced to spin speed). */
+  durationSec?: number;
   /** Optional explicit mode; defaults to 'scatter' when used with captain-scatter-figure. */
   variant?: 'cameo' | 'scatter';
   className?: string;
@@ -46,15 +48,21 @@ interface SwashbucklerProps {
  *  - ~80ms hit-stop freeze on impact with directional sparks & shards
  *  - Overshoot follow-through, recovery, and exit
  */
-export default function Swashbuckler({ double = false, delay = 0.35, variant, className = '' }: SwashbucklerProps) {
+export default function Swashbuckler({
+  double = false,
+  delay = 0.35,
+  durationSec,
+  variant,
+  className = '',
+}: SwashbucklerProps) {
   const id = `sw${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const isScatter = variant === 'scatter' || className.includes('captain-scatter-figure');
-  const effectiveDelay = isScatter ? 0.08 : delay;
-  const cycle = isScatter ? 2.45 : double ? 1.85 : 2.25;
+  const effectiveDelay = isScatter ? 0.04 : delay;
+  const cycle = isScatter ? (durationSec ?? 1.77) : double ? 1.85 : 2.25;
 
   useEffect(() => {
     const hits = !isScatter && double ? [0, 1] : [0];
-    const slashOffset = isScatter ? 0.56 : cycle * 0.36;
+    const slashOffset = isScatter ? cycle * 0.24 : cycle * 0.36;
     const timers = hits.map((n) =>
       setTimeout(() => soundManager.playSwordSlash(), (effectiveDelay + n * cycle + slashOffset) * 1000)
     );

@@ -1,0 +1,854 @@
+/* ==========================================================================
+   Sea Raider — Monumental Hand-Painted Treasure Win Celebration (.wc-*)
+   Deep midnight-ocean vignette · Focused golden sunbeams · Carved winged plaque
+   ========================================================================== */
+
+.wc-root {
+  --wc-accent: #ffe27a;
+  --wc-glow: rgba(255, 206, 92, 0.24);
+  --wc-glow-strong: rgba(255, 218, 108, 0.48);
+  --wc-beam-primary: rgba(255, 224, 130, 0.16);
+  --wc-beam-secondary: rgba(255, 192, 74, 0.08);
+  --wc-title-from: #ffffff;
+  --wc-title-mid: #fff2be;
+  --wc-title-mid2: #f5be48;
+  --wc-title-to: #c87b16;
+  --wc-ray-opacity: 0.78;
+  isolation: isolate;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   1. CRISP THEATRICAL DEEP-SEA VIGNETTE & FOCUSED GOLDEN SUNBEAMS
+   -------------------------------------------------------------------------- */
+
+.wc-backdrop {
+  background: radial-gradient(
+    ellipse 68% 58% at 50% 47%,
+    rgba(255, 206, 92, 0.18) 0%,
+    rgba(12, 28, 52, 0.72) 48%,
+    rgba(4, 10, 20, 0.88) 100%
+  );
+}
+
+/* Refined rotating golden sunbeams strictly behind the center plaque */
+.wc-godrays-wrap {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(114vw, 114vh, 960px);
+  height: min(114vw, 114vh, 960px);
+  transform: translate(-50%, -50%);
+  opacity: var(--wc-ray-opacity);
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.56) 28%,
+    rgba(0, 0, 0, 0.16) 48%,
+    transparent 66%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.56) 28%,
+    rgba(0, 0, 0, 0.16) 48%,
+    transparent 66%
+  );
+  transition: opacity 0.45s ease;
+}
+
+.wc-godrays {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 11deg,
+    var(--wc-beam-primary) 14deg 18deg,
+    transparent 21deg 31deg,
+    var(--wc-beam-secondary) 34deg 37deg,
+    transparent 40deg 45deg
+  );
+  animation: wc-rays-spin 52s linear infinite;
+  will-change: transform;
+}
+
+.wc-godrays--counter {
+  background: repeating-conic-gradient(
+    from 18deg,
+    transparent 0deg 20deg,
+    var(--wc-beam-secondary) 23deg 26.5deg,
+    transparent 30deg 60deg
+  );
+  animation: wc-rays-spin-reverse 78s linear infinite;
+  opacity: 0.82;
+}
+
+@keyframes wc-rays-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wc-rays-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Subtle warm golden treasure floor glint */
+.wc-stage-floor {
+  background: radial-gradient(
+    ellipse 58% 92% at 50% 100%,
+    rgba(255, 206, 92, 0.18) 0%,
+    rgba(210, 138, 32, 0.06) 46%,
+    transparent 76%
+  );
+}
+
+/* Brief celebratory golden bloom pulse behind monument on tier escalation */
+.wc-stage-flash {
+  background: radial-gradient(
+    ellipse 48% 42% at 50% 45%,
+    rgba(255, 250, 224, 0.54) 0%,
+    var(--wc-glow-strong) 28%,
+    transparent 66%
+  );
+  animation: wc-flash-fade 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes wc-flash-fade {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. IMPACT SHOCKWAVE & RADIAL METALLIC SPARKLE SHARDS
+   -------------------------------------------------------------------------- */
+
+.wc-impact-burst {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.wc-shockwave {
+  position: absolute;
+  left: -170px;
+  top: -170px;
+  width: 340px;
+  height: 340px;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.wc-shockwave--primary {
+  border: 2px solid var(--wc-accent);
+  box-shadow:
+    0 0 28px var(--wc-glow-strong),
+    inset 0 0 18px var(--wc-glow);
+  animation: wc-shockwave-expand 0.72s cubic-bezier(0.12, 0.88, 0.24, 1) forwards;
+}
+
+.wc-shockwave--echo {
+  border: 1.5px solid rgba(255, 252, 236, 0.72);
+  animation: wc-shockwave-echo 0.86s 0.07s cubic-bezier(0.12, 0.88, 0.24, 1) both;
+}
+
+@keyframes wc-shockwave-expand {
+  0% {
+    opacity: 0.94;
+    transform: scale(0.28);
+  }
+  45% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+@keyframes wc-shockwave-echo {
+  0% {
+    opacity: 0;
+    transform: scale(0.24);
+  }
+  20% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.42);
+  }
+}
+
+.wc-shard {
+  position: absolute;
+  left: calc(var(--shard-size) * -0.5);
+  top: calc(var(--shard-size) * -0.5);
+  width: var(--shard-size);
+  height: var(--shard-size);
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffffff 0%, var(--wc-accent) 62%, transparent 100%);
+  box-shadow: 0 0 10px var(--wc-glow-strong);
+  animation: wc-shard-burst 0.78s cubic-bezier(0.14, 0.9, 0.26, 1) forwards;
+}
+
+.wc-shard--needle {
+  left: -1px;
+  top: -12px;
+  width: 2px;
+  height: 24px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--wc-accent) 55%, transparent 100%);
+  box-shadow: 0 0 8px var(--wc-glow-strong);
+}
+
+.wc-shard--diamond {
+  border-radius: 0;
+  width: calc(var(--shard-size) * 1.45);
+  height: calc(var(--shard-size) * 1.45);
+  background: #fffef5;
+  clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+}
+
+@keyframes wc-shard-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--shard-angle)) translateY(-28px) scale(0.35);
+  }
+  30% {
+    opacity: 1;
+    transform: rotate(var(--shard-angle)) translateY(calc(var(--shard-dist) * -0.82)) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--shard-angle)) translateY(calc(var(--shard-dist) * -1.2)) scale(0.18);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. MONUMENTAL HAND-PAINTED GOLDEN-WINGED PLAQUE (1280 x 611 TRUE ASPECT)
+   -------------------------------------------------------------------------- */
+
+.wc-stage-stack {
+  gap: 18px;
+}
+
+.wc-monument {
+  position: relative;
+  width: min(92vw, 720px);
+  max-width: 750px;
+  aspect-ratio: 1280 / 611;
+  container-type: inline-size;
+  flex-shrink: 0;
+}
+
+/* Soft localized golden aura strictly hugging the monument plaque */
+.wc-monument__glow {
+  position: absolute;
+  inset: 8% 10%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse 64% 58% at 50% 50%,
+    var(--wc-glow-strong) 0%,
+    var(--wc-glow) 46%,
+    transparent 76%
+  );
+  filter: blur(22px);
+  opacity: 0.72;
+  transition: opacity 0.4s ease, background 0.4s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wc-monument--settled .wc-monument__glow {
+  opacity: 0.96;
+}
+
+/* Clipped specular sheen inside the recessed mahogany window */
+.wc-monument__sheen-clip {
+  position: absolute;
+  top: 25.5%;
+  bottom: 26%;
+  left: 22.5%;
+  right: 22.5%;
+  overflow: hidden;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.wc-monument__sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(255, 248, 214, 0.16) 44%,
+    rgba(255, 254, 244, 0.44) 50%,
+    rgba(255, 248, 214, 0.16) 56%,
+    transparent 76%
+  );
+  transform: translateX(-130%);
+  animation: wc-monument-sheen-finale 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes wc-monument-sheen-finale {
+  0% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+/* Inner recessed mahogany display stage */
+.wc-monument__inner {
+  position: absolute;
+  top: 25.5%;
+  bottom: 26%;
+  left: 22.5%;
+  right: 22.5%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 1.05cqw, 8px);
+  padding: 0 3%;
+  text-align: center;
+}
+
+/* Sculptural metallic ivory-to-gold Tier Headline */
+.wc-headline-stack {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  max-width: 100%;
+}
+
+.wc-headline-shadow,
+.wc-headline-text {
+  grid-area: 1 / 1;
+  font-family: var(--font-engraved), Georgia, serif;
+  font-size: clamp(14px, 5.1cqw, 37px);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wc-headline-stack--long .wc-headline-shadow,
+.wc-headline-stack--long .wc-headline-text {
+  font-size: clamp(11.5px, 4cqw, 29px);
+  letter-spacing: 0.05em;
+}
+
+.wc-headline-shadow {
+  color: #261002;
+  -webkit-text-stroke: 2px #261002;
+  text-shadow:
+    0 2px 0 #261002,
+    0 5px 14px rgba(0, 0, 0, 0.8);
+  user-select: none;
+  pointer-events: none;
+}
+
+.wc-headline-text {
+  background: linear-gradient(
+    180deg,
+    var(--wc-title-from) 0%,
+    var(--wc-title-mid) 42%,
+    var(--wc-title-mid2) 76%,
+    var(--wc-title-to) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Thin engraved antique-gold hairline rule */
+.wc-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1cqw, 8px);
+  width: 64%;
+  flex-shrink: 0;
+}
+
+.wc-divider__line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 198, 92, 0.72) 65%,
+    rgba(255, 240, 184, 0.92) 100%
+  );
+}
+
+.wc-divider__line--right {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 240, 184, 0.92) 0%,
+    rgba(245, 198, 92, 0.72) 35%,
+    transparent 100%
+  );
+}
+
+.wc-divider__gem {
+  width: clamp(3px, 0.65cqw, 5px);
+  height: clamp(3px, 0.65cqw, 5px);
+  background: #ffe89c;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px rgba(255, 218, 108, 0.75);
+  flex-shrink: 0;
+}
+
+/* Huge gleaming tabular-nums Payout Counter */
+.wc-amount {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  max-width: 100%;
+}
+
+.wc-amount__shadow,
+.wc-amount__value {
+  grid-area: 1 / 1;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(20px, 7.6cqw, 56px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.wc-amount--compact .wc-amount__shadow,
+.wc-amount--compact .wc-amount__value {
+  font-size: clamp(16px, 6cqw, 44px);
+}
+
+.wc-amount--dense .wc-amount__shadow,
+.wc-amount--dense .wc-amount__value {
+  font-size: clamp(13px, 4.8cqw, 35px);
+}
+
+.wc-amount__shadow {
+  color: #240f02;
+  -webkit-text-stroke: 2.5px #240f02;
+  text-shadow:
+    0 2px 0 #240f02,
+    0 6px 16px rgba(0, 0, 0, 0.86),
+    0 0 20px rgba(255, 208, 92, 0.26);
+  user-select: none;
+  pointer-events: none;
+}
+
+.wc-amount__value {
+  background: linear-gradient(180deg, #ffffff 0%, #fff8dc 34%, #ffd96a 72%, #f0a828 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Carved antique-bronze & gold Multiplier Badge perched at bottom anchor rim */
+.wc-mult-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 4.5%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: inline-flex;
+  align-items: baseline;
+  gap: clamp(3px, 0.8cqw, 6px);
+  padding: clamp(2px, 0.55cqw, 4px) clamp(9px, 2cqw, 16px);
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #5c300d 0%, #2a1203 100%);
+  border: 1.5px solid #ecc164;
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.72),
+    0 0 14px rgba(255, 206, 88, 0.32),
+    inset 0 1px 0 rgba(255, 246, 208, 0.42);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wc-mult-badge__value {
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: clamp(9.5px, 2cqw, 14.5px);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fff8dc;
+  text-shadow: 0 1px 3px rgba(18, 7, 1, 0.9);
+}
+
+.wc-mult-badge__label {
+  font-family: var(--font-engraved), Georgia, serif;
+  font-size: clamp(7.5px, 1.45cqw, 10.5px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f6c963;
+  text-shadow: 0 1px 2px rgba(18, 7, 1, 0.9);
+}
+
+/* --------------------------------------------------------------------------
+   4. SUBTLE PULSING CONTINUE PROMPT & REGULATORY DISCLAIMER (ZERO COLLECT BTN)
+   -------------------------------------------------------------------------- */
+
+.wc-footer-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  justify-content: center;
+}
+
+.wc-meta-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.wc-continue-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 18px;
+  font-family: var(--font-engraved), Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #fff2c4;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.92),
+    0 0 14px rgba(255, 214, 102, 0.52);
+  animation: wc-continue-pulse 1.9s ease-in-out infinite;
+  white-space: nowrap;
+}
+
+.wc-continue-hint__gem {
+  width: 5px;
+  height: 5px;
+  background: #ffe694;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(255, 224, 120, 0.9);
+  flex-shrink: 0;
+}
+
+@keyframes wc-continue-pulse {
+  0%, 100% {
+    opacity: 0.62;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+}
+
+.wc-skip-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 18px;
+  font-family: var(--font-engraved), Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 234, 178, 0.78);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88);
+  white-space: nowrap;
+}
+
+.wc-skip-hint__pulse {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #ffe078;
+  box-shadow: 0 0 7px #ffe078;
+  animation: wc-hint-dot 1.2s ease-in-out infinite;
+}
+
+@keyframes wc-hint-dot {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.wc-disclaimer {
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: rgba(206, 198, 174, 0.68);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   5. RESPONSIVE TUNING ACROSS ALL 7 STAKE ENGINE VIEWPORTS
+      1200x675 · 1024x576 · 800x450 · 400x225 · 425x812 · 375x667 · 320x568
+   -------------------------------------------------------------------------- */
+
+/* Mobile Portrait (425x812 · 375x667 · 320x568) */
+@media (max-width: 480px) {
+  .wc-stage-stack {
+    gap: 14px;
+  }
+  .wc-monument {
+    width: min(96vw, 412px);
+  }
+  .wc-headline-shadow {
+    -webkit-text-stroke: 1.5px #261002;
+  }
+  .wc-amount__shadow {
+    -webkit-text-stroke: 2px #240f02;
+  }
+  .wc-continue-hint {
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    gap: 7px;
+  }
+  .wc-skip-hint {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+  }
+  .wc-disclaimer {
+    font-size: 10px;
+  }
+}
+
+/* Mobile S (320x568) */
+@media (max-width: 360px) {
+  .wc-stage-stack {
+    gap: 12px;
+  }
+  .wc-continue-hint {
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    gap: 6px;
+  }
+  .wc-disclaimer {
+    font-size: 9.5px;
+  }
+}
+
+/* Laptop (1024x576) */
+@media (max-height: 610px) {
+  .wc-stage-stack {
+    gap: 14px;
+  }
+  .wc-monument {
+    width: min(88vw, 640px);
+  }
+  .wc-continue-hint {
+    font-size: 11.5px;
+    letter-spacing: 0.22em;
+  }
+}
+
+/* Popout L (800x450) */
+@media (max-height: 490px) {
+  .wc-stage-stack {
+    gap: 10px;
+  }
+  .wc-monument {
+    width: min(86vw, 520px);
+  }
+  .wc-footer-wrap {
+    min-height: 32px;
+    gap: 4px;
+  }
+  .wc-meta-row {
+    gap: 3px;
+  }
+  .wc-continue-hint {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    min-height: 14px;
+  }
+  .wc-skip-hint {
+    font-size: 8.5px;
+    min-height: 14px;
+  }
+  .wc-disclaimer {
+    font-size: 9.5px;
+  }
+}
+
+/* Popout S (400x225) — Ultra-Compact Landscape Fit (Zero Clipping) */
+@media (max-height: 310px) {
+  .wc-root {
+    padding: 4px 8px !important;
+  }
+  .wc-stage-stack {
+    gap: 5px;
+  }
+  .wc-monument {
+    width: min(84vw, 326px);
+  }
+  .wc-headline-shadow {
+    -webkit-text-stroke: 1.25px #261002;
+  }
+  .wc-amount__shadow {
+    -webkit-text-stroke: 1.6px #240f02;
+  }
+  .wc-mult-badge {
+    bottom: 2.5%;
+    border-width: 1px;
+  }
+  .wc-footer-wrap {
+    min-height: 20px;
+    gap: 2px;
+  }
+  .wc-meta-row {
+    gap: 2px;
+  }
+  .wc-continue-hint {
+    font-size: 7.5px;
+    letter-spacing: 0.16em;
+    gap: 5px;
+    min-height: 10px;
+  }
+  .wc-continue-hint__gem {
+    width: 3.5px;
+    height: 3.5px;
+  }
+  .wc-skip-hint {
+    font-size: 7px;
+    letter-spacing: 0.14em;
+    min-height: 10px;
+  }
+  .wc-disclaimer {
+    font-size: 7.5px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5B. ARTICULATED SWASHBUCKLER CELEBRATION FLANK (ALL 7 STAKE VIEWPORTS)
+   -------------------------------------------------------------------------- */
+
+.wc-swashbuckler {
+  position: absolute;
+  right: max(-12px, calc(50% - 595px));
+  bottom: -14px;
+  z-index: 16;
+  height: min(62vh, 430px);
+  aspect-ratio: 1319 / 1372;
+  transform-origin: 70% 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.wc-swashbuckler__aura {
+  position: absolute;
+  inset: 14% 10% 4%;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    ellipse 58% 54% at 52% 48%,
+    rgba(255, 214, 108, 0.34) 0%,
+    rgba(232, 162, 54, 0.14) 50%,
+    transparent 76%
+  );
+  pointer-events: none;
+}
+
+.wc-swashbuckler__figure {
+  position: relative;
+  z-index: 1;
+  filter:
+    drop-shadow(0 16px 28px rgba(0, 0, 0, 0.78))
+    drop-shadow(0 0 28px rgba(255, 206, 92, 0.28));
+}
+
+/* Laptop (1024x576) */
+@media (max-height: 610px) {
+  .wc-swashbuckler {
+    right: max(-16px, calc(50% - 505px));
+    height: min(66vh, 360px);
+  }
+}
+
+/* Popout L (800x450) */
+@media (max-height: 490px) {
+  .wc-swashbuckler {
+    right: -14px;
+    bottom: -12px;
+    height: min(70vh, 300px);
+  }
+}
+
+/* Popout S (400x225) — Compact right silhouette clear of plaque & prompt */
+@media (max-height: 310px) {
+  .wc-swashbuckler {
+    right: -16px;
+    bottom: -8px;
+    height: 74vh;
+    opacity: 0.92;
+  }
+}
+
+/* Mobile Portrait (425x812 · 375x667 · 320x568) */
+@media (max-width: 480px) and (min-height: 501px) {
+  .wc-swashbuckler {
+    right: -18px;
+    bottom: -10px;
+    height: min(28vh, 215px);
+  }
+}
+
+/* Mobile S (320x568) */
+@media (max-width: 360px) and (min-height: 501px) {
+  .wc-swashbuckler {
+    right: -20px;
+    bottom: -8px;
+    height: min(24vh, 175px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. REDUCED MOTION SUPPORT
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-godrays,
+  .wc-godrays--counter,
+  .wc-stage-flash,
+  .wc-shockwave--primary,
+  .wc-shockwave--echo,
+  .wc-shard,
+  .wc-monument__sheen,
+  .wc-continue-hint,
+  .wc-skip-hint__pulse {
+    animation: none !important;
+  }
+}

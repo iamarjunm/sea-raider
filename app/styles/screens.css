@@ -1,0 +1,2542 @@
+/* ==========================================================================
+   Sea Raider — Studio Screens & Custom-Asset Pirate Overlays
+   Scoped exclusively with `.scr-` classes so legacy rules in globals.css
+   and overlays.css can never pollute these screens.
+   ========================================================================== */
+
+:root {
+  --scr-obsidian-950: #05080f;
+  --scr-obsidian-900: #0b101b;
+  --scr-obsidian-800: #121927;
+  --scr-obsidian-700: #1a2438;
+  --scr-mahogany-950: #140b06;
+  --scr-mahogany-900: #211209;
+  --scr-mahogany-800: #331c0e;
+  --scr-parchment: #f5e6c8;
+  --scr-parchment-muted: #d8c29d;
+  --scr-gold-hi: #fff2c8;
+  --scr-gold: #f1cf82;
+  --scr-gold-mid: #d4a64e;
+  --scr-gold-lo: #8f6420;
+  --scr-ink-dark: #1a0d04;
+  --scr-moon: #9fd8e8;
+  --scr-emerald: #3ad3a4;
+  --scr-lantern: #f0a442;
+  --scr-font-display: var(--font-engraved), Georgia, serif;
+  --scr-font-ui: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Atmospheric Primitives (Backdrop drift, embers, antique-gold accents)
+   -------------------------------------------------------------------------- */
+
+.scr-ken-burns {
+  animation: scr-ken-burns 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes scr-ken-burns {
+  0% {
+    transform: scale(1.02) translate3d(-0.6%, 0.25%, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(0.75%, -0.45%, 0);
+  }
+}
+
+.scr-embers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scr-ember {
+  position: absolute;
+  bottom: -6%;
+  left: var(--scr-x, 50%);
+  width: var(--scr-size, 3px);
+  height: var(--scr-size, 3px);
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff9e6 0%, var(--scr-ember-color, #f1cf82) 55%, transparent 100%);
+  box-shadow: 0 0 8px var(--scr-ember-glow, rgba(241, 207, 130, 0.55));
+  opacity: 0;
+  animation: scr-ember-rise var(--scr-dur, 9s) var(--scr-delay, 0s) linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes scr-ember-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  14% {
+    opacity: var(--scr-alpha, 0.65);
+  }
+  75% {
+    opacity: calc(var(--scr-alpha, 0.65) * 0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--scr-drift, 24px), -96vh, 0) scale(1.05);
+  }
+}
+
+/* Crisp geometric diamond accent */
+.scr-diamond {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--scr-gold-hi), var(--scr-gold-mid));
+  box-shadow: 0 0 8px rgba(241, 207, 130, 0.55);
+}
+
+.scr-diamond--sm {
+  width: 4px;
+  height: 4px;
+}
+
+/* Custom Forged Hammered-Gold Plate CTA Button (backed by gold-cta-plate.png) */
+.scr-cta-plate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--scr-ink-dark);
+  font-family: var(--scr-font-display);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  filter:
+    drop-shadow(0 10px 22px rgba(10, 5, 2, 0.68))
+    drop-shadow(0 0 18px rgba(240, 174, 68, 0.28));
+  transition: filter 0.18s ease;
+}
+
+.scr-cta-plate:hover {
+  filter:
+    brightness(1.07)
+    drop-shadow(0 14px 28px rgba(10, 5, 2, 0.74))
+    drop-shadow(0 0 28px rgba(248, 202, 102, 0.48));
+}
+
+.scr-cta-plate:focus-visible {
+  outline: 2px solid var(--scr-gold-hi);
+  outline-offset: 3px;
+}
+
+.scr-cta-plate:disabled {
+  pointer-events: none;
+}
+
+.scr-cta-plate__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  max-width: 100%;
+  color: var(--scr-ink-dark);
+  text-shadow: 0 1px 0 rgba(255, 246, 214, 0.52);
+}
+
+/* Legacy Brushed-Gold CTA (used by OpeningModal) */
+.scr-cta-gold {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 244, 214, 0.72);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f8e5b6 0%, #e0b458 48%, #ba8328 100%);
+  color: #1a0d04;
+  font-family: var(--scr-font-display);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.62),
+    0 0 26px rgba(212, 166, 78, 0.28),
+    inset 0 1px 0 rgba(255, 253, 245, 0.85),
+    inset 0 -2px 0 rgba(102, 65, 11, 0.45);
+  transition: filter 0.18s ease, box-shadow 0.2s ease;
+}
+
+.scr-cta-gold:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.68),
+    0 0 34px rgba(241, 207, 130, 0.42),
+    inset 0 1px 0 rgba(255, 253, 245, 0.95),
+    inset 0 -2px 0 rgba(102, 65, 11, 0.45);
+}
+
+.scr-cta-gold:focus-visible {
+  outline: 2px solid var(--scr-gold-hi);
+  outline-offset: 3px;
+}
+
+.scr-cta-gold:disabled {
+  pointer-events: none;
+}
+
+.scr-cta-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(255, 252, 236, 0.36) 50%,
+    transparent 62%,
+    transparent 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  animation: scr-sheen-sweep 3.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+
+.scr-cta-plate .scr-cta-sheen {
+  -webkit-mask-image: url('/assets/sea-raider/ui/gold-cta-plate.png');
+  mask-image: url('/assets/sea-raider/ui/gold-cta-plate.png');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  clip-path: inset(12% 10% round 6px);
+}
+
+@keyframes scr-sheen-sweep {
+  0%,
+  54% {
+    background-position: 100% 0;
+    opacity: 0;
+  }
+  62% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    background-position: 0% 0;
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   1. BONUS INTRO MODAL (`components/BonusIntroModal.tsx`)
+   Warm Luminous Harbor Staging + Hand-Painted Pirate Charter Plaque
+   ========================================================================== */
+
+.scr-bonus-overlay {
+  isolation: isolate;
+  background: #140d08;
+  font-family: var(--scr-font-ui);
+}
+
+.scr-bonus-bg-img {
+  filter: saturate(1.12) brightness(1.04) contrast(1.02);
+}
+
+/* Warm golden-lantern atmospheric wash (celebratory & bright, zero pitch-black cloak) */
+.scr-bonus-vignette {
+  background:
+    radial-gradient(ellipse 56% 64% at 26% 52%, rgba(248, 178, 72, 0.24) 0%, rgba(224, 144, 48, 0.08) 44%, transparent 72%),
+    radial-gradient(ellipse 52% 58% at 70% 50%, rgba(242, 184, 86, 0.16) 0%, rgba(36, 22, 12, 0.26) 56%, rgba(16, 10, 6, 0.56) 100%),
+    linear-gradient(180deg, rgba(18, 12, 8, 0.34) 0%, rgba(26, 16, 8, 0.08) 32%, rgba(24, 14, 7, 0.14) 72%, rgba(16, 10, 6, 0.58) 100%);
+}
+
+.scr-bonus-beams {
+  position: absolute;
+  inset: -15% -10%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.78;
+}
+
+.scr-bonus-beam {
+  position: absolute;
+  top: -12%;
+  width: 34vw;
+  height: 135%;
+  transform-origin: top center;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 224, 146, 0.22) 0%,
+    rgba(238, 166, 68, 0.1) 46%,
+    transparent 82%
+  );
+  filter: blur(20px);
+}
+
+.scr-bonus-beam--a {
+  left: 10%;
+  transform: rotate(-18deg);
+  animation: scr-beam-sway-a 11s ease-in-out infinite alternate;
+}
+
+.scr-bonus-beam--b {
+  right: 16%;
+  width: 30vw;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 198, 106, 0.18) 0%,
+    rgba(222, 148, 52, 0.08) 48%,
+    transparent 80%
+  );
+  transform: rotate(14deg);
+  animation: scr-beam-sway-b 14s ease-in-out infinite alternate;
+}
+
+@keyframes scr-beam-sway-a {
+  0% {
+    opacity: 0.48;
+    transform: rotate(-20deg) translateX(-2%);
+  }
+  100% {
+    opacity: 0.88;
+    transform: rotate(-13deg) translateX(3%);
+  }
+}
+
+@keyframes scr-beam-sway-b {
+  0% {
+    opacity: 0.42;
+    transform: rotate(17deg) translateX(2%);
+  }
+  100% {
+    opacity: 0.78;
+    transform: rotate(10deg) translateX(-3%);
+  }
+}
+
+.scr-bonus-stage {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 1200px;
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(12px, 2.4vh, 28px) clamp(16px, 3.6vw, 44px);
+}
+
+.scr-bonus-captain-wrap {
+  position: absolute;
+  left: clamp(-14px, 1vw, 28px);
+  bottom: -2%;
+  z-index: 12;
+  width: min(44vw, 530px);
+  height: min(90vh, 720px);
+  pointer-events: none;
+}
+
+/* Warm Golden Stage Backlight Behind LivingCaptain */
+.scr-bonus-captain-rim {
+  position: absolute;
+  inset: 4% 6% 8% 0%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 68% 64% at 44% 48%, rgba(255, 200, 96, 0.42) 0%, rgba(235, 152, 52, 0.18) 46%, transparent 74%),
+    radial-gradient(ellipse 46% 48% at 62% 28%, rgba(255, 236, 178, 0.24) 0%, transparent 66%);
+  filter: blur(24px);
+  animation: scr-lantern-breathe 4.4s ease-in-out infinite alternate;
+}
+
+@keyframes scr-lantern-breathe {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.scr-bonus-captain-svg {
+  position: relative;
+  z-index: 2;
+  filter:
+    brightness(1.08)
+    contrast(1.04)
+    drop-shadow(0 16px 32px rgba(14, 8, 4, 0.62))
+    drop-shadow(0 0 28px rgba(246, 180, 74, 0.26));
+}
+
+.scr-bonus-captain-fade {
+  position: absolute;
+  inset: auto -10% 0 -10%;
+  height: 12%;
+  z-index: 3;
+  background: linear-gradient(180deg, transparent 0%, rgba(20, 12, 7, 0.45) 75%, rgba(16, 10, 6, 0.72) 100%);
+}
+
+/* Right-side Plaque + External Hint Column */
+.scr-bonus-plaque-col {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.3vh, 12px);
+  width: 100%;
+  max-width: min(56vw, calc((100dvh - 64px) * 1.3), 616px);
+}
+
+/* Hand-Painted Captain's Charter Plaque (`bonus-charter-plaque.png`, 1075x827) */
+.scr-bonus-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1075 / 827;
+  container-type: inline-size;
+  padding: 0;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  text-align: center;
+  overflow: visible;
+  filter: drop-shadow(0 24px 44px rgba(12, 6, 2, 0.74));
+}
+
+/* Warm Golden Candlelight Halo Behind the Plaque */
+.scr-bonus-plaque-glow {
+  position: absolute;
+  inset: -10% -8%;
+  z-index: -1;
+  border-radius: 36px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 64% 60% at 50% 48%,
+    rgba(255, 198, 92, 0.34) 0%,
+    rgba(228, 146, 48, 0.16) 46%,
+    transparent 76%
+  );
+  filter: blur(22px);
+}
+
+/* Pixel-locked recessed dark-teal slate window (strictly inside 23% top / 15% bottom / 13% sides) */
+.scr-bonus-card__content {
+  position: absolute;
+  top: 24.5%;
+  bottom: 16.5%;
+  left: 14.5%;
+  right: 14.5%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.scr-bonus-eyebrow-wrap {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.scr-bonus-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(5px, 1.2cqw, 8px);
+  padding: 2px clamp(6px, 1.6cqw, 11px);
+  border-bottom: 1px solid rgba(241, 207, 130, 0.36);
+  color: var(--scr-gold-hi);
+  font-family: var(--scr-font-ui);
+  font-size: clamp(7.5px, 1.55cqw, 10px);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(10, 5, 2, 0.78);
+  white-space: nowrap;
+}
+
+.scr-bonus-title-block {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.scr-bonus-title {
+  margin-top: clamp(3px, 0.9cqw, 6px);
+  font-family: var(--scr-font-display);
+  font-size: clamp(14px, 4.25cqw, 27px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fffdf4 0%, #fae09b 48%, #d49836 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(10, 5, 2, 0.78));
+}
+
+.scr-bonus-sub-wrap {
+  margin-top: clamp(2px, 0.65cqw, 5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.4cqw, 10px);
+  width: 100%;
+}
+
+.scr-bonus-rule {
+  height: 1px;
+  flex: 1;
+  max-width: clamp(24px, 7.5cqw, 48px);
+  background: linear-gradient(90deg, transparent, rgba(241, 207, 130, 0.68));
+}
+
+.scr-bonus-rule--right {
+  background: linear-gradient(90deg, rgba(241, 207, 130, 0.68), transparent);
+}
+
+.scr-bonus-subtitle {
+  color: var(--scr-parchment);
+  font-family: var(--scr-font-ui);
+  font-size: clamp(7.5px, 1.65cqw, 10.5px);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 6px rgba(10, 5, 2, 0.75);
+  white-space: nowrap;
+}
+
+/* Twin Warm Recessed Antique-Gold Medallions */
+.scr-bonus-stats {
+  margin-top: clamp(6px, 1.65cqw, 12px);
+  width: 96%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(7px, 1.9cqw, 13px);
+  flex-shrink: 0;
+}
+
+.scr-stat-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(5px, 1.45cqw, 10px) clamp(5px, 1.3cqw, 9px) clamp(4px, 1.15cqw, 8px);
+  border-radius: clamp(8px, 1.9cqw, 13px);
+  border: 1.5px solid rgba(224, 178, 92, 0.52);
+  background:
+    radial-gradient(ellipse 84% 58% at 50% 0%, rgba(248, 198, 102, 0.16) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(46, 28, 15, 0.82) 0%, rgba(24, 14, 8, 0.9) 100%);
+  box-shadow:
+    inset 0 2px 10px rgba(8, 4, 1, 0.65),
+    inset 0 1px 0 rgba(255, 236, 178, 0.28),
+    0 8px 20px rgba(10, 5, 2, 0.45);
+  overflow: hidden;
+}
+
+.scr-stat-tile--gold {
+  border-color: rgba(245, 204, 114, 0.74);
+  background:
+    radial-gradient(ellipse 86% 62% at 50% 0%, rgba(255, 212, 118, 0.24) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(58, 35, 17, 0.84) 0%, rgba(28, 16, 8, 0.92) 100%);
+  box-shadow:
+    inset 0 2px 10px rgba(8, 4, 1, 0.58),
+    inset 0 1px 0 rgba(255, 242, 198, 0.42),
+    0 8px 22px rgba(10, 5, 2, 0.5),
+    0 0 20px rgba(241, 192, 86, 0.16);
+}
+
+.scr-stat-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.1cqw, 8px);
+}
+
+.scr-stat-tile__icon {
+  position: relative;
+  width: clamp(18px, 4.4cqw, 29px);
+  height: clamp(18px, 4.4cqw, 29px);
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 8px rgba(10, 5, 2, 0.75));
+}
+
+.scr-stat-tile__value {
+  font-family: var(--scr-font-display);
+  font-size: clamp(20px, 5.4cqw, 35px);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff6df;
+  text-shadow: 0 3px 12px rgba(10, 5, 2, 0.72);
+}
+
+.scr-stat-tile--gold .scr-stat-tile__value {
+  background: linear-gradient(180deg, #fffdf4 0%, #fae098 48%, #d99d38 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(10, 5, 2, 0.65));
+}
+
+.scr-stat-tile__label {
+  margin-top: clamp(2px, 0.65cqw, 5px);
+  color: var(--scr-parchment-muted);
+  font-size: clamp(7px, 1.45cqw, 9.5px);
+  font-weight: 800;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.scr-stat-tile--gold .scr-stat-tile__label {
+  color: var(--scr-gold-hi);
+}
+
+/* Clean Engraved Charter Note (no nested dark SaaS box) */
+.scr-bonus-note {
+  margin-top: clamp(5px, 1.35cqw, 10px);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1cqw, 7px);
+  padding: clamp(3px, 0.65cqw, 5px) 4px;
+  border-top: 1px solid rgba(241, 207, 130, 0.2);
+  border-bottom: 1px solid rgba(241, 207, 130, 0.2);
+  color: var(--scr-parchment);
+  font-size: clamp(8px, 1.72cqw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 1.25;
+  text-shadow: 0 2px 6px rgba(10, 5, 2, 0.72);
+  flex-shrink: 0;
+}
+
+.scr-bonus-cta-wrap {
+  margin-top: clamp(6px, 1.65cqw, 12px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Forged gold-cta-plate.png button: >=17% horizontal padding clears baroque clasps */
+.scr-bonus-cta {
+  width: clamp(192px, 44cqw, 266px);
+  max-width: 100%;
+  height: clamp(34px, 7.8cqw, 49px);
+  padding: 0 clamp(33px, 7.6cqw, 46px);
+  font-size: clamp(9.5px, 2cqw, 13px);
+  letter-spacing: 0.13em;
+}
+
+/* Positioned cleanly below the carved plaque, clear of bottom mahogany frame */
+.scr-bonus-hint {
+  color: rgba(245, 230, 200, 0.8);
+  font-size: clamp(8.5px, 0.9vw, 10px);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 6px rgba(10, 5, 2, 0.9);
+  text-align: center;
+}
+
+/* Bonus Intro: Standard Laptop 1024x576 */
+@media (max-width: 1080px) and (min-width: 768px) and (min-height: 501px) {
+  .scr-bonus-stage {
+    padding: 12px 24px;
+  }
+
+  .scr-bonus-captain-wrap {
+    left: -8px;
+    width: min(44vw, 440px);
+    height: min(92vh, 540px);
+  }
+
+  .scr-bonus-plaque-col {
+    max-width: min(56vw, calc((100dvh - 56px) * 1.3), 560px);
+  }
+}
+
+/* Bonus Intro: Mobile Portrait (425x812, 375x667, 320x568) */
+@media (max-width: 767px) and (min-height: 501px) {
+  .scr-bonus-stage {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 10px 12px 16px;
+  }
+
+  .scr-bonus-captain-wrap {
+    left: 0;
+    right: 0;
+    top: 1.5vh;
+    bottom: auto;
+    margin-inline: auto;
+    width: min(72vw, 276px);
+    height: min(39vh, 296px);
+  }
+
+  .scr-bonus-captain-fade {
+    height: 28%;
+  }
+
+  .scr-bonus-plaque-col {
+    max-width: min(95vw, 404px);
+    gap: 7px;
+  }
+
+  .scr-bonus-card {
+    aspect-ratio: 1075 / 940;
+  }
+
+  .scr-bonus-cta {
+    width: clamp(192px, 54cqw, 232px);
+    height: clamp(36px, 9.6cqw, 42px);
+    padding: 0 clamp(33px, 9.4cqw, 40px);
+    font-size: clamp(9.5px, 2.55cqw, 11.5px);
+  }
+
+  .scr-bonus-hint {
+    font-size: 8.5px;
+    letter-spacing: 0.2em;
+  }
+}
+
+/* Bonus Intro: Compact Mobile Portrait (375x667, 320x568) */
+@media (max-width: 390px) and (max-height: 690px) and (min-height: 501px) {
+  .scr-bonus-stage {
+    padding: 8px 8px 10px;
+  }
+
+  .scr-bonus-captain-wrap {
+    top: 0.5vh;
+    width: min(58vw, 192px);
+    height: min(31vh, 194px);
+  }
+
+  .scr-bonus-plaque-col {
+    max-width: min(96vw, 356px);
+    gap: 5px;
+  }
+
+  .scr-bonus-card {
+    aspect-ratio: 1075 / 990;
+  }
+
+  .scr-bonus-eyebrow {
+    padding: 2px 6px;
+    font-size: 7px;
+    letter-spacing: 0.14em;
+  }
+
+  .scr-bonus-title {
+    margin-top: 3px;
+    font-size: clamp(12.5px, 4.3cqw, 17px);
+  }
+
+  .scr-bonus-subtitle {
+    font-size: 7px;
+    letter-spacing: 0.12em;
+  }
+
+  .scr-bonus-note {
+    font-size: 7.5px;
+    padding: 2px 3px;
+  }
+
+  .scr-bonus-cta {
+    width: clamp(168px, 56cqw, 204px);
+    height: 33px;
+    padding: 0 clamp(29px, 9.6cqw, 36px);
+    font-size: 9px;
+    letter-spacing: 0.11em;
+  }
+
+  .scr-bonus-hint {
+    font-size: 7.5px;
+    letter-spacing: 0.16em;
+  }
+}
+
+/* Bonus Intro: Landscape Popout L (800x450) */
+@media (max-height: 500px) {
+  .scr-bonus-stage {
+    justify-content: flex-end;
+    align-items: center;
+    padding: 6px 16px;
+  }
+
+  .scr-bonus-captain-wrap {
+    left: 1%;
+    bottom: -4%;
+    width: min(39vw, 310px);
+    height: 94vh;
+  }
+
+  .scr-bonus-plaque-col {
+    max-width: min(60vw, calc((100dvh - 38px) * 1.3), 478px);
+    gap: 4px;
+  }
+
+  .scr-bonus-card {
+    aspect-ratio: 1075 / 827;
+  }
+
+  .scr-bonus-cta {
+    width: clamp(178px, 46cqw, 224px);
+    height: clamp(30px, 7.6cqw, 38px);
+    padding: 0 clamp(31px, 7.9cqw, 39px);
+    font-size: clamp(9px, 2.05cqw, 11px);
+    letter-spacing: 0.12em;
+  }
+
+  .scr-bonus-hint {
+    font-size: 7.5px;
+    letter-spacing: 0.2em;
+  }
+}
+
+/* Bonus Intro: Landscape Popout S (400x225) — Zero Clipping */
+@media (max-height: 320px) {
+  .scr-bonus-stage {
+    padding: 4px 10px;
+  }
+
+  .scr-bonus-captain-wrap {
+    left: 0;
+    bottom: -4%;
+    width: 34vw;
+    max-width: 145px;
+    height: 96vh;
+  }
+
+  .scr-bonus-plaque-col {
+    max-width: min(66vw, calc((100dvh - 10px) * 1.3), 268px);
+    gap: 0;
+  }
+
+  .scr-bonus-eyebrow {
+    padding: 1px 5px;
+    gap: 4px;
+    font-size: 6px;
+    letter-spacing: 0.12em;
+  }
+
+  .scr-bonus-title {
+    margin-top: 2px;
+    font-size: clamp(10.5px, 4.4cqw, 13px);
+    line-height: 1.02;
+  }
+
+  .scr-bonus-sub-wrap,
+  .scr-bonus-note,
+  .scr-bonus-hint {
+    display: none;
+  }
+
+  .scr-bonus-stats {
+    margin-top: 4px;
+    gap: 5px;
+  }
+
+  .scr-stat-tile {
+    padding: 3px 4px 2px;
+    border-radius: 6px;
+    border-width: 1px;
+  }
+
+  .scr-stat-tile__head {
+    gap: 3px;
+  }
+
+  .scr-stat-tile__icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .scr-stat-tile__value {
+    font-size: 14px;
+  }
+
+  .scr-stat-tile__label {
+    margin-top: 1px;
+    font-size: 5.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .scr-bonus-cta-wrap {
+    margin-top: 5px;
+  }
+
+  .scr-bonus-cta {
+    width: clamp(138px, 58cqw, 162px);
+    height: 24px;
+    padding: 0 25px;
+    font-size: 7.8px;
+    letter-spacing: 0.1em;
+  }
+
+  .scr-cta-plate__label {
+    gap: 4px;
+  }
+
+  .scr-cta-plate__label svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* ==========================================================================
+   2. BONUS MULTIPLIER ROLLER (`components/BonusMultiplierRoller.tsx`)
+   Compass-Crested Hand-Painted Odometer Drum (`bonus-multiplier-roller.png`)
+   ========================================================================== */
+
+.scr-roller-overlay {
+  isolation: isolate;
+  background: rgba(12, 8, 6, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--scr-font-ui);
+}
+
+.scr-roller-ambient {
+  background:
+    radial-gradient(ellipse 58% 50% at 50% 50%, rgba(248, 190, 82, 0.22) 0%, rgba(36, 132, 138, 0.08) 44%, transparent 72%),
+    radial-gradient(ellipse 84% 74% at 50% 50%, rgba(28, 18, 12, 0.36) 0%, rgba(10, 6, 4, 0.88) 80%);
+}
+
+/* Open Floating Stage (Zero Flat Dark Card Box Around the Odometer) */
+.scr-roller-console {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 680px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+
+.scr-roller-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scr-roller-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--scr-gold-hi);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(10, 5, 2, 0.85);
+}
+
+.scr-roller-title {
+  margin-top: 6px;
+  font-family: var(--scr-font-display);
+  font-size: clamp(24px, 3.8vw, 38px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fffdf4 0%, #f7da92 52%, #cf9232 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(10, 5, 2, 0.85));
+}
+
+.scr-roller-range {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 192, 104, 0.36);
+  background: rgba(34, 19, 10, 0.78);
+  color: var(--scr-parchment-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 14px rgba(10, 5, 2, 0.55);
+}
+
+.scr-roller-range strong {
+  color: var(--scr-gold-hi);
+  font-weight: 800;
+}
+
+/* Hand-Painted Compass-Crested Drum Housing (`bonus-multiplier-roller.png`, exact 1920x819) */
+.scr-drum-bezel {
+  position: relative;
+  width: min(92vw, 660px);
+  aspect-ratio: 1920 / 819;
+  container-type: inline-size;
+  margin-top: clamp(10px, 2vh, 18px);
+  padding: 0;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  filter: drop-shadow(0 24px 44px rgba(8, 4, 2, 0.86));
+  transition: filter 0.28s ease;
+}
+
+.scr-roller-console.is-settled .scr-drum-bezel {
+  filter:
+    drop-shadow(0 26px 50px rgba(8, 4, 2, 0.9))
+    drop-shadow(0 0 34px rgba(248, 200, 96, 0.42));
+}
+
+.scr-drum-plate-glow {
+  position: absolute;
+  inset: -12% -6%;
+  z-index: -1;
+  border-radius: 36px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 68% 64% at 50% 50%,
+    rgba(248, 188, 78, 0.3) 0%,
+    rgba(32, 138, 144, 0.12) 48%,
+    transparent 76%
+  );
+  filter: blur(20px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.scr-roller-console.is-settled .scr-drum-plate-glow {
+  background: radial-gradient(
+    ellipse 72% 66% at 50% 50%,
+    rgba(255, 212, 108, 0.46) 0%,
+    rgba(232, 152, 48, 0.2) 46%,
+    transparent 76%
+  );
+  transform: scale(1.05);
+}
+
+/* Pixel-locked inside the dark oval aperture of bonus-multiplier-roller.png (1920x819)
+   Clears the compass-rose bottom tip (33.09%), anchor top ring (27.23%), and curved side bevels (14.64%) */
+.scr-drum-window {
+  position: absolute;
+  top: 33.1%;
+  bottom: 27.2%;
+  left: 15.0%;
+  right: 15.0%;
+  z-index: 10;
+  overflow: hidden;
+  border-radius: 5.8% / 48%;
+  background: radial-gradient(
+    ellipse 74% 58% at 50% 50%,
+    rgba(58, 32, 16, 0.38) 0%,
+    rgba(21, 9, 11, 0.12) 64%,
+    transparent 100%
+  );
+  transition: box-shadow 0.24s ease;
+}
+
+.scr-roller-console.is-settled .scr-drum-window {
+  box-shadow: inset 0 0 26px rgba(248, 198, 92, 0.26);
+}
+
+/* Hardware-Accelerated 60fps Vertical Odometer Strip */
+.scr-drum-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  z-index: 10;
+  will-change: transform, filter;
+  transform: translate3d(0, 0, 0);
+}
+
+.scr-drum-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 42%;
+  user-select: none;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scr-drum-slot__text {
+  display: inline-block;
+  font-family: var(--scr-font-display);
+  font-size: clamp(16px, 6.4cqw, 44px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.025em;
+  font-variant-numeric: tabular-nums;
+  color: #fff4dc;
+  text-shadow:
+    0 2px 10px rgba(10, 4, 2, 0.92),
+    0 0 14px rgba(241, 194, 96, 0.22);
+}
+
+/* Dim adjacent neighbors smoothly once locked so the winning value commands the drum */
+.scr-drum-slot--settled-dim {
+  opacity: 0.28;
+  transform: scale(0.76);
+}
+
+/* Celebratory metallic gold lock-in pop on the winning slot */
+.scr-drum-slot--settled-target {
+  animation: scr-drum-lock-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.scr-drum-slot--settled-target .scr-drum-slot__text {
+  background: linear-gradient(180deg, #ffffff 0%, #fce5a4 44%, #e2a43c 82%, #b57718 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter:
+    drop-shadow(0 3px 10px rgba(10, 5, 2, 0.85))
+    drop-shadow(0 0 22px rgba(248, 204, 108, 0.62));
+}
+
+@keyframes scr-drum-lock-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  42% {
+    transform: scale(1.16);
+  }
+  74% {
+    transform: scale(1.01);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+/* Cylindrical top/bottom drum shadow gradient blending seamlessly into painted #15090b cavity */
+.scr-drum-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(21, 9, 11, 0.96) 0%,
+      rgba(21, 9, 11, 0.56) 22%,
+      rgba(21, 9, 11, 0.06) 36%,
+      transparent 44%,
+      transparent 56%,
+      rgba(21, 9, 11, 0.06) 64%,
+      rgba(21, 9, 11, 0.56) 78%,
+      rgba(21, 9, 11, 0.96) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(21, 9, 11, 0.72) 0%,
+      transparent 7%,
+      transparent 93%,
+      rgba(21, 9, 11, 0.72) 100%
+    );
+}
+
+/* Delicate antique-gold center lock rails */
+.scr-drum-lock-lines {
+  position: absolute;
+  top: 50%;
+  left: 4.5%;
+  right: 4.5%;
+  height: 46%;
+  transform: translateY(-50%);
+  z-index: 16;
+  pointer-events: none;
+  border-top: 1px solid rgba(241, 207, 130, 0.34);
+  border-bottom: 1px solid rgba(241, 207, 130, 0.34);
+  background: linear-gradient(
+    90deg,
+    rgba(240, 184, 78, 0.08) 0%,
+    rgba(255, 232, 166, 0.03) 50%,
+    rgba(240, 184, 78, 0.08) 100%
+  );
+  transition: border-color 0.24s ease, box-shadow 0.24s ease, background 0.24s ease;
+}
+
+.scr-roller-console.is-settled .scr-drum-lock-lines {
+  border-top-color: rgba(255, 238, 182, 0.92);
+  border-bottom-color: rgba(255, 238, 182, 0.92);
+  background: linear-gradient(
+    90deg,
+    rgba(240, 184, 78, 0.16) 0%,
+    rgba(255, 238, 182, 0.1) 50%,
+    rgba(240, 184, 78, 0.16) 100%
+  );
+  box-shadow:
+    inset 0 1px 12px rgba(248, 204, 108, 0.26),
+    inset 0 -1px 12px rgba(248, 204, 108, 0.26);
+}
+
+/* Delicate antique-gold left & right center pointer ticks */
+.scr-drum-pointer {
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 18;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: filter 0.24s ease, transform 0.24s ease;
+}
+
+.scr-drum-pointer--left {
+  left: 2.2%;
+  border-top: clamp(4px, 1.05cqw, 7px) solid transparent;
+  border-bottom: clamp(4px, 1.05cqw, 7px) solid transparent;
+  border-left: clamp(6px, 1.55cqw, 10px) solid var(--scr-gold);
+  filter: drop-shadow(0 0 8px rgba(241, 207, 130, 0.78));
+}
+
+.scr-drum-pointer--right {
+  right: 2.2%;
+  border-top: clamp(4px, 1.05cqw, 7px) solid transparent;
+  border-bottom: clamp(4px, 1.05cqw, 7px) solid transparent;
+  border-right: clamp(6px, 1.55cqw, 10px) solid var(--scr-gold);
+  filter: drop-shadow(0 0 8px rgba(241, 207, 130, 0.78));
+}
+
+.scr-roller-console.is-settled .scr-drum-pointer--left {
+  border-left-color: var(--scr-gold-hi);
+  filter: drop-shadow(0 0 12px rgba(255, 234, 170, 0.95));
+  transform: translateY(-50%) translateX(2px);
+}
+
+.scr-roller-console.is-settled .scr-drum-pointer--right {
+  border-right-color: var(--scr-gold-hi);
+  filter: drop-shadow(0 0 12px rgba(255, 234, 170, 0.95));
+  transform: translateY(-50%) translateX(-2px);
+}
+
+/* Lock-In Shockwave & Gold Flash Burst */
+.scr-roller-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scr-roller-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 68% 60% at 50% 50%,
+    rgba(255, 248, 220, 0.82) 0%,
+    rgba(241, 207, 130, 0.3) 45%,
+    transparent 74%
+  );
+  animation: scr-roller-flash 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scr-roller-flash {
+  0% {
+    opacity: 1;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+.scr-roller-shockwave {
+  position: absolute;
+  width: clamp(120px, 36cqw, 240px);
+  height: clamp(120px, 36cqw, 240px);
+  border-radius: 999px;
+  border: 2.5px solid rgba(255, 232, 166, 0.92);
+  box-shadow:
+    0 0 26px rgba(241, 207, 130, 0.55),
+    inset 0 0 18px rgba(241, 207, 130, 0.25);
+  animation: scr-shockwave-expand 0.62s cubic-bezier(0.14, 0.88, 0.25, 1) forwards;
+}
+
+.scr-roller-shockwave--outer {
+  border-width: 1.5px;
+  border-color: rgba(235, 166, 66, 0.62);
+  animation-delay: 0.06s;
+  animation-duration: 0.68s;
+}
+
+@keyframes scr-shockwave-expand {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.32);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+.scr-roller-spark {
+  position: absolute;
+  width: 2px;
+  height: clamp(12px, 3.2cqw, 22px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf4, var(--scr-gold), transparent);
+  transform-origin: center bottom;
+  animation: scr-spark-burst 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scr-spark-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--scr-angle, 0deg)) translateY(-24px) scaleY(0.5);
+  }
+  45% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--scr-angle, 0deg)) translateY(-128px) scaleY(1.2);
+  }
+}
+
+.scr-roller-footer {
+  width: 100%;
+  max-width: min(84vw, 500px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scr-roller-progress {
+  margin-top: clamp(10px, 1.8vh, 14px);
+  height: 3.5px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 232, 180, 0.14);
+}
+
+.scr-roller-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--scr-gold-lo), var(--scr-gold-mid), var(--scr-gold-hi));
+  box-shadow: 0 0 12px rgba(241, 207, 130, 0.6);
+  will-change: width;
+}
+
+.scr-roller-status {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--scr-parchment-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(10, 5, 2, 0.85);
+}
+
+.scr-roller-status.is-settled {
+  color: var(--scr-gold-hi);
+}
+
+.scr-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--scr-gold);
+  box-shadow: 0 0 10px rgba(241, 207, 130, 0.78);
+  animation: scr-dot-pulse 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes scr-dot-pulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* Multiplier Roller: Mobile Portrait (425x812, 375x667, 320x568) */
+@media (max-width: 767px) and (min-height: 501px) {
+  .scr-roller-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+  }
+
+  .scr-roller-title {
+    font-size: clamp(19px, 6.2vw, 30px);
+  }
+
+  .scr-roller-range {
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    padding: 3px 10px;
+  }
+
+  .scr-drum-bezel {
+    width: min(95vw, 440px);
+  }
+
+  .scr-roller-status {
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+}
+
+/* Multiplier Roller: Landscape Popout L (800x450) */
+@media (max-height: 500px) {
+  .scr-roller-console {
+    max-width: 560px;
+  }
+
+  .scr-roller-eyebrow {
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
+  }
+
+  .scr-roller-title {
+    margin-top: 3px;
+    font-size: clamp(18px, 4.8vh, 26px);
+  }
+
+  .scr-roller-range {
+    margin-top: 4px;
+    padding: 2.5px 10px;
+    font-size: 9px;
+  }
+
+  .scr-drum-bezel {
+    width: min(88vw, calc((100dvh - 146px) * 2.3443), 520px);
+    margin-top: 8px;
+  }
+
+  .scr-roller-footer {
+    max-width: min(76vw, 420px);
+  }
+
+  .scr-roller-progress {
+    margin-top: 8px;
+  }
+
+  .scr-roller-status {
+    margin-top: 6px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+}
+
+/* Multiplier Roller: Landscape Popout S (400x225) — Zero Clipping */
+@media (max-height: 320px) {
+  .scr-roller-overlay {
+    padding: 4px 10px;
+  }
+
+  .scr-roller-console {
+    max-width: 364px;
+  }
+
+  .scr-roller-eyebrow {
+    font-size: 7px;
+    letter-spacing: 0.13em;
+  }
+
+  .scr-roller-title {
+    margin-top: 1px;
+    font-size: 13.5px;
+  }
+
+  .scr-roller-range {
+    margin-top: 2px;
+    padding: 1.5px 8px;
+    font-size: 7px;
+    letter-spacing: 0.1em;
+  }
+
+  .scr-drum-bezel {
+    width: min(90vw, calc((100dvh - 96px) * 2.3443), 296px);
+    margin-top: 4px;
+  }
+
+  .scr-roller-footer {
+    max-width: 248px;
+  }
+
+  .scr-roller-progress {
+    margin-top: 5px;
+    height: 2.5px;
+  }
+
+  .scr-roller-status {
+    margin-top: 4px;
+    font-size: 7px;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* ==========================================================================
+   3. WILD SURGE ANNOUNCEMENT (`components/common/WildSurgeAnnouncement.tsx`)
+   Forged Mahogany & Gold Crest (`win-banner-crest.png`) + Wild Medallion
+   ========================================================================== */
+
+.scr-surge-overlay {
+  isolation: isolate;
+  font-family: var(--scr-font-ui);
+}
+
+.scr-surge-backdrop {
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 48%, rgba(248, 192, 84, 0.22) 0%, rgba(56, 152, 114, 0.08) 38%, rgba(16, 10, 6, 0.8) 76%),
+    rgba(16, 10, 6, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.scr-surge-shockwave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  height: 260px;
+  margin-left: -130px;
+  margin-top: -130px;
+  border-radius: 999px;
+  pointer-events: none;
+  border: 2.5px solid rgba(255, 224, 146, 0.88);
+  box-shadow:
+    0 0 32px rgba(242, 186, 78, 0.5),
+    inset 0 0 22px rgba(241, 207, 130, 0.28);
+  animation: scr-surge-ring-out 0.85s cubic-bezier(0.14, 0.86, 0.24, 1) forwards;
+}
+
+.scr-surge-shockwave--gold {
+  border-width: 2px;
+  border-color: rgba(230, 156, 56, 0.82);
+  box-shadow: 0 0 26px rgba(241, 207, 130, 0.48);
+  animation-delay: 0.08s;
+  animation-duration: 0.92s;
+}
+
+@keyframes scr-surge-ring-out {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.28);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+.scr-surge-flare-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  width: min(92vw, 760px);
+  height: 2px;
+  margin-inline: auto;
+  margin-top: -1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232, 166, 62, 0.65) 26%,
+    rgba(255, 248, 224, 0.95) 50%,
+    rgba(232, 166, 62, 0.65) 74%,
+    transparent 100%
+  );
+  box-shadow: 0 0 24px rgba(241, 198, 96, 0.55);
+}
+
+.scr-surge-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 640px;
+}
+
+.scr-surge-emblem-wrap {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(82px, 12vw, 110px);
+  height: clamp(82px, 12vw, 110px);
+  margin: 0 auto -24px;
+}
+
+.scr-surge-emblem-halo {
+  position: absolute;
+  inset: -16%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 212, 112, 0.46) 0%, rgba(228, 152, 52, 0.2) 48%, transparent 74%);
+  filter: blur(10px);
+}
+
+.scr-surge-emblem {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter:
+    drop-shadow(0 10px 22px rgba(10, 5, 2, 0.85))
+    drop-shadow(0 0 22px rgba(248, 200, 96, 0.45));
+}
+
+/* Hand-Painted Carved Mahogany & Gold Crest (`win-banner-crest.png`) */
+.scr-surge-banner {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  padding: clamp(32px, 4.8vh, 42px) clamp(28px, 4.6vw, 52px) clamp(22px, 3.2vh, 30px);
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+  overflow: visible;
+  filter: drop-shadow(0 24px 48px rgba(10, 5, 2, 0.82));
+}
+
+.scr-surge-crest-glow {
+  position: absolute;
+  inset: -12% -6%;
+  z-index: -1;
+  border-radius: 28px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 68% 62% at 50% 50%,
+    rgba(252, 198, 92, 0.32) 0%,
+    rgba(220, 140, 44, 0.14) 48%,
+    transparent 76%
+  );
+  filter: blur(20px);
+}
+
+.scr-surge-banner__content {
+  position: relative;
+  z-index: 10;
+}
+
+.scr-surge-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--scr-gold-hi);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 6px rgba(10, 5, 2, 0.8);
+}
+
+.scr-surge-title {
+  margin-top: 5px;
+  font-family: var(--scr-font-display);
+  font-size: clamp(23px, 4.4vw, 38px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #fae3a2 48%, #d49634 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(10, 5, 2, 0.8));
+}
+
+.scr-surge-strip {
+  margin-top: clamp(10px, 1.8vh, 16px);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(235, 190, 98, 0.42);
+  background: linear-gradient(180deg, rgba(36, 20, 10, 0.84) 0%, rgba(20, 11, 5, 0.92) 100%);
+  box-shadow:
+    inset 0 2px 8px rgba(8, 4, 1, 0.6),
+    inset 0 1px 0 rgba(255, 236, 178, 0.2);
+}
+
+.scr-surge-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scr-surge-metric__num {
+  font-family: var(--scr-font-display);
+  font-size: clamp(17px, 2.3vw, 23px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--scr-gold-hi);
+}
+
+.scr-surge-metric__num--highlight {
+  color: #ffd574;
+  text-shadow: 0 0 12px rgba(248, 198, 86, 0.45);
+}
+
+.scr-surge-metric__text {
+  color: var(--scr-parchment);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.scr-surge-arrow {
+  color: var(--scr-gold);
+  flex-shrink: 0;
+}
+
+.scr-surge-foot {
+  margin-top: 12px;
+  color: var(--scr-gold-hi);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(10, 5, 2, 0.85);
+  animation: scr-surge-foot-pulse 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes scr-surge-foot-pulse {
+  from {
+    opacity: 0.62;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Wild Surge: Mobile Portrait (425x812, 375x667, 320x568) */
+@media (max-width: 767px) and (min-height: 501px) {
+  .scr-surge-emblem-wrap {
+    width: 76px;
+    height: 76px;
+    margin-bottom: -18px;
+  }
+
+  .scr-surge-banner {
+    padding: 26px 20px 18px;
+  }
+
+  .scr-surge-kicker {
+    font-size: 8.5px;
+    letter-spacing: 0.2em;
+  }
+
+  .scr-surge-title {
+    font-size: clamp(19px, 6.2vw, 28px);
+  }
+
+  .scr-surge-strip {
+    padding: 7px 12px;
+    gap: 6px 10px;
+  }
+
+  .scr-surge-metric__num {
+    font-size: 16px;
+  }
+
+  .scr-surge-metric__text {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* Wild Surge: Landscape Popout L (800x450) */
+@media (max-height: 500px) {
+  .scr-surge-stage {
+    max-width: 500px;
+  }
+
+  .scr-surge-emblem-wrap {
+    width: 64px;
+    height: 64px;
+    margin-bottom: -16px;
+  }
+
+  .scr-surge-banner {
+    padding: 22px 28px 16px;
+  }
+
+  .scr-surge-kicker {
+    font-size: 8.5px;
+  }
+
+  .scr-surge-title {
+    margin-top: 3px;
+    font-size: clamp(19px, 5.4vh, 27px);
+  }
+
+  .scr-surge-strip {
+    margin-top: 8px;
+    padding: 6px 12px;
+  }
+
+  .scr-surge-metric__num {
+    font-size: 16px;
+  }
+
+  .scr-surge-metric__text {
+    font-size: 9px;
+  }
+
+  .scr-surge-foot {
+    margin-top: 8px;
+    font-size: 8.5px;
+  }
+}
+
+/* Wild Surge: Landscape Popout S (400x225) — Zero Clipping */
+@media (max-height: 320px) {
+  .scr-surge-overlay {
+    padding: 4px 10px;
+  }
+
+  .scr-surge-stage {
+    max-width: 364px;
+  }
+
+  .scr-surge-emblem-wrap {
+    width: 44px;
+    height: 44px;
+    margin-bottom: -12px;
+  }
+
+  .scr-surge-banner {
+    padding: 15px 18px 11px;
+  }
+
+  .scr-surge-kicker {
+    font-size: 7px;
+    letter-spacing: 0.16em;
+  }
+
+  .scr-surge-title {
+    margin-top: 2px;
+    font-size: 15px;
+  }
+
+  .scr-surge-strip {
+    margin-top: 6px;
+    padding: 4px 10px;
+    gap: 4px 8px;
+    border-radius: 7px;
+  }
+
+  .scr-surge-metric__num {
+    font-size: 13px;
+  }
+
+  .scr-surge-metric__text {
+    font-size: 7.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .scr-surge-arrow {
+    width: 13px;
+    height: 10px;
+  }
+
+  .scr-surge-foot {
+    margin-top: 5px;
+    font-size: 7px;
+    letter-spacing: 0.18em;
+  }
+}
+
+/* ==========================================================================
+   4. OPENING / SPLASH SCREEN (`components/OpeningModal.tsx`)
+   ========================================================================== */
+
+.scr-open-overlay {
+  isolation: isolate;
+  font-family: var(--scr-font-ui);
+}
+
+.scr-open-bg-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+  background: var(--scr-obsidian-950);
+}
+
+.scr-open-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(5, 8, 15, 0.34) 0%, rgba(5, 8, 15, 0.78) 82%),
+    linear-gradient(180deg, rgba(5, 8, 15, 0.72) 0%, rgba(5, 8, 15, 0.24) 36%, rgba(5, 8, 15, 0.42) 68%, rgba(5, 8, 15, 0.88) 100%);
+}
+
+/* Theatrical parting shutters revealed during CONTINUE exit */
+.scr-exit-shutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 10, 18, 0.94) 0%, rgba(9, 15, 26, 0.96) 50%, rgba(5, 8, 15, 0.96) 100%);
+}
+
+.scr-exit-shutter--left {
+  left: 0;
+  border-right: 1px solid rgba(241, 207, 130, 0.34);
+  box-shadow: 18px 0 60px rgba(0, 0, 0, 0.82);
+}
+
+.scr-exit-shutter--right {
+  right: 0;
+  border-left: 1px solid rgba(241, 207, 130, 0.34);
+  box-shadow: -18px 0 60px rgba(0, 0, 0, 0.82);
+}
+
+/* Golden-Teal Sea-Mist & Light-Curtain Wipe during CONTINUE exit */
+.scr-exit-curtain {
+  position: absolute;
+  inset: -8% 0;
+  z-index: 35;
+  pointer-events: none;
+  width: 145vw;
+  background: linear-gradient(
+    98deg,
+    transparent 0%,
+    rgba(22, 92, 108, 0.36) 18%,
+    rgba(58, 198, 188, 0.42) 38%,
+    rgba(241, 207, 130, 0.72) 50%,
+    rgba(255, 250, 230, 0.92) 53.5%,
+    rgba(212, 166, 78, 0.48) 60%,
+    rgba(16, 48, 66, 0.32) 76%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  filter: blur(10px);
+  will-change: transform, opacity;
+}
+
+.scr-exit-flare {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: clamp(32px, 11vh, 110px);
+  width: min(88vw, 760px);
+  height: 180px;
+  margin-inline: auto;
+  z-index: 36;
+  pointer-events: none;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse 62% 48% at 50% 50%,
+    rgba(255, 252, 236, 0.94) 0%,
+    rgba(241, 207, 130, 0.52) 36%,
+    rgba(111, 210, 220, 0.24) 62%,
+    transparent 82%
+  );
+  mix-blend-mode: screen;
+  filter: blur(8px);
+}
+
+/* Subtle Desktop Port & Starboard Nautical Framing Assets */
+.scr-open-flank {
+  display: none;
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+}
+
+@media (min-width: 1120px) and (min-height: 540px) {
+  .scr-open-flank {
+    display: block;
+  }
+}
+
+.scr-open-flank--left {
+  left: clamp(-74px, -2vw, 12px);
+  bottom: -4%;
+  width: clamp(220px, 22vw, 360px);
+  height: clamp(380px, 70vh, 640px);
+}
+
+.scr-open-flank__rim {
+  position: absolute;
+  inset: 10% 10% 10% 0%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 62% 58% at 36% 56%, rgba(230, 155, 69, 0.24) 0%, rgba(212, 166, 78, 0.08) 48%, transparent 74%),
+    radial-gradient(ellipse 48% 52% at 72% 28%, rgba(159, 216, 232, 0.14) 0%, transparent 68%);
+  filter: blur(22px);
+  animation: scr-lantern-breathe 4.8s ease-in-out infinite alternate;
+}
+
+.scr-open-flank__captain {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  filter:
+    drop-shadow(0 16px 36px rgba(0, 0, 0, 0.85))
+    drop-shadow(-6px 0 18px rgba(230, 155, 69, 0.14));
+}
+
+.scr-open-flank__fade {
+  position: absolute;
+  inset: auto -14% 0 -14%;
+  height: 24%;
+  z-index: 3;
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 8, 15, 0.72) 66%, rgba(5, 8, 15, 0.98) 100%);
+}
+
+.scr-open-flank--right {
+  right: clamp(-118px, -4.5vw, -36px);
+  bottom: clamp(-60px, -3.5vh, -16px);
+  width: clamp(230px, 23vw, 360px);
+  height: clamp(230px, 23vw, 360px);
+}
+
+.scr-open-flank__wheel-glow {
+  position: absolute;
+  inset: 8%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(212, 166, 78, 0.22) 0%, rgba(159, 216, 232, 0.08) 52%, transparent 76%);
+  filter: blur(22px);
+}
+
+.scr-open-flank__wheel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85));
+  animation: scr-helm-drift 72s linear infinite;
+  will-change: transform;
+}
+
+@keyframes scr-helm-drift {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.scr-open-stage {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1120px;
+  height: 100%;
+  max-height: 920px;
+  margin: 0 auto;
+  padding: clamp(12px, 2.5vh, 30px) clamp(14px, 3vw, 32px) clamp(14px, 2.5vh, 28px);
+}
+
+.scr-open-provider {
+  position: absolute;
+  top: clamp(14px, 2.4vh, 28px);
+  right: clamp(14px, 2.8vw, 34px);
+  z-index: 22;
+  width: clamp(86px, 9.5vw, 134px);
+  height: clamp(28px, 3.8vh, 44px);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.scr-open-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.scr-open-logo-shell {
+  position: relative;
+  width: clamp(200px, 27vw, 370px);
+  height: clamp(58px, 12vh, 122px);
+}
+
+.scr-open-logo-img {
+  object-fit: contain;
+  filter:
+    drop-shadow(0 12px 28px rgba(0, 0, 0, 0.88))
+    drop-shadow(0 0 18px rgba(241, 207, 130, 0.22));
+  animation: scr-logo-breathe 4.6s ease-in-out infinite alternate;
+}
+
+@keyframes scr-logo-breathe {
+  0% {
+    filter:
+      drop-shadow(0 12px 28px rgba(0, 0, 0, 0.88))
+      drop-shadow(0 0 14px rgba(241, 207, 130, 0.16));
+  }
+  100% {
+    filter:
+      drop-shadow(0 12px 28px rgba(0, 0, 0, 0.88))
+      drop-shadow(0 0 26px rgba(248, 208, 114, 0.34));
+  }
+}
+
+.scr-open-sub-row {
+  margin-top: clamp(4px, 0.8vh, 9px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scr-open-sub-rule {
+  height: 1px;
+  width: clamp(28px, 6vw, 76px);
+  background: linear-gradient(90deg, transparent, rgba(212, 166, 78, 0.72));
+}
+
+.scr-open-sub-rule--right {
+  background: linear-gradient(90deg, rgba(212, 166, 78, 0.72), transparent);
+}
+
+.scr-open-sub {
+  color: #e9dec5;
+  font-family: var(--scr-font-display);
+  font-size: clamp(10px, 1.15vw, 13.5px);
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+/* 3 Hand-Painted Carved Gold-Rope Feature Cards (exact 4:3 1000x750 aspect ratio) */
+.scr-open-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 22px);
+  width: 100%;
+  max-width: 1060px;
+  margin: auto 0;
+  padding: clamp(6px, 1.4vh, 16px) 0;
+}
+
+.scr-feature-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  container-type: inline-size;
+  padding: 0;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+  filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.78));
+  transition: filter 0.24s ease;
+}
+
+.scr-feature-card:hover {
+  filter:
+    drop-shadow(0 24px 44px rgba(0, 0, 0, 0.86))
+    drop-shadow(0 0 22px rgba(212, 166, 78, 0.28));
+}
+
+.scr-feature-card__art-img {
+  object-fit: contain;
+}
+
+/* Text overlay centered cleanly inside the painted lower dark-teal slate panel (55% -> 91%) */
+.scr-feature-card__panel {
+  position: absolute;
+  top: 55%;
+  bottom: 9%;
+  left: 8.5%;
+  right: 8.5%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.4cqw 2cqw 1cqw;
+  overflow: hidden;
+}
+
+.scr-feature-card__kicker {
+  color: var(--scr-gold);
+  font-size: clamp(7px, 2.55cqw, 9.5px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.scr-feature-card__title {
+  margin-top: 0.5cqw;
+  font-family: var(--scr-font-display);
+  font-size: clamp(10.5px, 5.1cqw, 18.5px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fffdf6 0%, #f5da94 58%, #d4a64e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.78));
+}
+
+.scr-feature-card__desc {
+  margin-top: 1cqw;
+  max-width: 31ch;
+  color: #cfe0ec;
+  font-size: clamp(8px, 3.2cqw, 11.5px);
+  font-weight: 500;
+  line-height: 1.25;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+}
+
+.scr-feature-card__pill {
+  margin-top: auto;
+  padding-top: 0.8cqw;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  color: #f3dc9e;
+  font-size: clamp(7px, 2.6cqw, 9.5px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.scr-feature-card__pill::before,
+.scr-feature-card__pill::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  max-width: 28px;
+  background: linear-gradient(90deg, transparent, rgba(212, 166, 78, 0.52));
+}
+
+.scr-feature-card__pill::after {
+  background: linear-gradient(90deg, rgba(212, 166, 78, 0.52), transparent);
+}
+
+.scr-open-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.scr-open-cta {
+  min-width: clamp(248px, 25vw, 316px);
+  height: clamp(50px, 6.4vh, 62px);
+  padding: 0 clamp(44px, 4.4vw, 56px);
+  font-size: clamp(13px, 1.3vw, 15.5px);
+}
+
+.scr-open-hint {
+  color: rgba(173, 187, 206, 0.68);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* Opening Screen: Mobile Portrait (425x812, 375x667) */
+@media (max-width: 767px) and (min-height: 501px) {
+  .scr-open-provider {
+    display: none;
+  }
+
+  .scr-open-stage {
+    padding: 12px 14px 14px;
+    justify-content: space-between;
+  }
+
+  .scr-open-logo-shell {
+    width: min(64vw, 236px);
+    height: clamp(46px, 8.2vh, 72px);
+  }
+
+  .scr-open-sub {
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+  }
+
+  .scr-open-cards {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 8px;
+    max-width: 340px;
+    padding: 4px 0;
+  }
+
+  .scr-feature-card {
+    width: min(82vw, calc((100dvh - 196px) / 3 * 1.3333), 292px);
+    aspect-ratio: 4 / 3;
+  }
+
+  .scr-open-cta {
+    min-width: min(82vw, 290px);
+    height: 48px;
+    padding: 0 50px;
+    font-size: 13px;
+  }
+
+  .scr-open-hint {
+    font-size: 8.5px;
+  }
+}
+
+/* Opening Screen: Compact Mobile Portrait (375x667, 320x568) — Zero Clipping */
+@media (max-width: 390px) and (max-height: 690px) and (min-height: 501px) {
+  .scr-open-stage {
+    padding: 8px 10px 10px;
+  }
+
+  .scr-open-logo-shell {
+    width: min(60vw, 190px);
+    height: clamp(38px, 7vh, 54px);
+  }
+
+  .scr-open-sub-row {
+    margin-top: 2px;
+    gap: 8px;
+  }
+
+  .scr-open-sub {
+    font-size: 8px;
+    letter-spacing: 0.18em;
+  }
+
+  .scr-open-cards {
+    gap: 6px;
+    padding: 2px 0;
+  }
+
+  .scr-feature-card {
+    width: min(80vw, calc((100dvh - 166px) / 3 * 1.3333), 240px);
+  }
+
+  .scr-feature-card__kicker {
+    display: none;
+  }
+
+  .scr-feature-card__desc {
+    margin-top: 0.8cqw;
+    line-height: 1.2;
+  }
+
+  .scr-open-footer {
+    gap: 4px;
+  }
+
+  .scr-open-cta {
+    min-width: min(82vw, 250px);
+    height: 42px;
+    padding: 0 43px;
+    font-size: 11.5px;
+  }
+
+  .scr-open-hint {
+    font-size: 7.5px;
+    letter-spacing: 0.16em;
+  }
+}
+
+/* Opening Screen: Landscape Popout L (800x450) */
+@media (max-height: 500px) {
+  .scr-open-provider {
+    top: 8px;
+    right: 12px;
+    width: 74px;
+    height: 22px;
+  }
+
+  .scr-open-stage {
+    padding: 8px 14px 9px;
+  }
+
+  .scr-open-logo-shell {
+    width: clamp(144px, 23vw, 210px);
+    height: clamp(36px, 13vh, 56px);
+  }
+
+  .scr-open-sub-row {
+    margin-top: 2px;
+    gap: 8px;
+  }
+
+  .scr-open-sub {
+    font-size: 8px;
+    letter-spacing: 0.22em;
+  }
+
+  .scr-open-cards {
+    gap: 10px;
+    max-width: min(96vw, calc((100dvh - 134px) * 4));
+    padding: 4px 0;
+  }
+
+  .scr-feature-card__pill::before,
+  .scr-feature-card__pill::after {
+    max-width: 14px;
+  }
+
+  .scr-open-footer {
+    gap: 4px;
+  }
+
+  .scr-open-cta {
+    min-width: 210px;
+    height: 38px;
+    padding: 0 36px;
+    font-size: 11px;
+  }
+
+  .scr-open-hint {
+    font-size: 7.5px;
+  }
+}
+
+/* Opening Screen: Landscape Popout S (400x225) — Zero Clipping */
+@media (max-height: 320px) {
+  .scr-open-provider,
+  .scr-open-sub-row,
+  .scr-feature-card__kicker,
+  .scr-feature-card__desc,
+  .scr-open-hint {
+    display: none;
+  }
+
+  .scr-open-stage {
+    padding: 4px 8px 5px;
+  }
+
+  .scr-open-logo-shell {
+    width: clamp(104px, 28vw, 146px);
+    height: clamp(26px, 14vh, 34px);
+  }
+
+  .scr-open-cards {
+    gap: 6px;
+    max-width: min(96vw, calc((100dvh - 76px) * 4));
+    padding: 2px 0;
+  }
+
+  .scr-feature-card__panel {
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .scr-feature-card__title {
+    margin-top: 0;
+    font-size: clamp(7.5px, 6.8cqw, 10px);
+    line-height: 1.06;
+    letter-spacing: 0.02em;
+  }
+
+  .scr-feature-card__pill {
+    margin-top: 1px;
+    padding-top: 0;
+    gap: 3px;
+    font-size: clamp(6px, 4.6cqw, 7px);
+    letter-spacing: 0.06em;
+  }
+
+  .scr-feature-card__pill::before,
+  .scr-feature-card__pill::after {
+    display: none;
+  }
+
+  .scr-open-cta {
+    min-width: 164px;
+    height: 30px;
+    padding: 0 28px;
+    font-size: 9px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion Safeguard
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .scr-ken-burns,
+  .scr-ember,
+  .scr-cta-sheen,
+  .scr-bonus-beam,
+  .scr-bonus-captain-rim,
+  .scr-open-flank__rim,
+  .scr-open-flank__wheel,
+  .scr-open-logo-img,
+  .scr-pulse-dot,
+  .scr-surge-foot {
+    animation: none !important;
+  }
+}

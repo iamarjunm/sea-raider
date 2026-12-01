@@ -5,47 +5,47 @@
       "cost": 1.0,
       "rtp": 0.967,
       "hitRate": 0.550032,
-      "volatility": 54.4936,
-      "cvarRel": 378.3582,
-      "rtpFrom40xCost": 0.5347
+      "volatility": 57.6397,
+      "cvarRel": 293.7404,
+      "rtpFrom40xCost": 0.2956
     },
     "bonus_chance": {
       "cost": 5.0,
       "rtp": 0.967,
       "hitRate": 0.4,
-      "volatility": 13.211,
-      "cvarRel": 221.207,
-      "rtpFrom40xCost": 0.3696
+      "volatility": 13.2174,
+      "cvarRel": 222.1583,
+      "rtpFrom40xCost": 0.3374
     },
     "super_bonus": {
       "cost": 7.0,
       "rtp": 0.967,
-      "hitRate": 0.558984,
-      "volatility": 11.9581,
-      "cvarRel": 234.914,
-      "rtpFrom40xCost": 0.4126
+      "hitRate": 0.518126,
+      "volatility": 14.7841,
+      "cvarRel": 285.2673,
+      "rtpFrom40xCost": 0.5281
     },
     "pirates_chance": {
       "cost": 25.0,
       "rtp": 0.967,
-      "hitRate": 0.55014,
-      "volatility": 7.1469,
-      "cvarRel": 141.3699,
-      "rtpFrom40xCost": 0.351
+      "hitRate": 0.503801,
+      "volatility": 6.9618,
+      "cvarRel": 135.9051,
+      "rtpFrom40xCost": 0.3169
     },
     "feature_spin": {
       "cost": 10.0,
       "rtp": 0.967,
-      "hitRate": 0.686569,
-      "volatility": 10.2352,
-      "cvarRel": 96.4545,
-      "rtpFrom40xCost": 0.0924
+      "hitRate": 0.782416,
+      "volatility": 11.2519,
+      "cvarRel": 173.0633,
+      "rtpFrom40xCost": 0.3998
     },
     "unknown_bonus": {
       "cost": 250.0,
       "rtp": 0.967,
       "hitRate": 1.0,
-      "volatility": 4.3022,
+      "volatility": 4.3019,
       "cvarRel": 106.2386,
       "rtpFrom40xCost": 0.1248
     },
@@ -53,7 +53,7 @@
       "cost": 500.0,
       "rtp": 0.967,
       "hitRate": 0.15,
-      "volatility": 4.046,
+      "volatility": 4.0461,
       "cvarRel": 65.4,
       "rtpFrom40xCost": 0.0935
     }

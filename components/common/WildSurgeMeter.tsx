@@ -30,69 +30,85 @@ export default function WildSurgeMeter({
     Math.floor(wildCount / threshold)
   );
   const maxWilds = threshold * WILD_SURGE_MAX_LINES;
+  const isVertical = orientation === 'vertical';
+
+  const footerCopy =
+    chargedRows >= WILD_SURGE_MAX_LINES
+      ? `ALL ${WILD_SURGE_MAX_LINES} WILD ROWS READY`
+      : chargedRows > 0
+      ? `${chargedRows} OF ${WILD_SURGE_MAX_LINES} WILD ROWS`
+      : `COLLECT ${threshold} WILDS PER ROW`;
 
   return (
     <section
       className={`wild-surge-meter ${
-        orientation === 'vertical'
-          ? 'wild-surge-meter--vertical'
-          : 'wild-surge-meter--horizontal'
-      } ${chargedRows > 0 ? 'wild-surge-meter--charged' : ''} ${className}`}
-      aria-label={`Wild Surge meter: ${wildCount} Wilds collected, ${chargedRows} of ${WILD_SURGE_MAX_LINES} rows charged`}
+        isVertical ? 'wild-surge-meter--vertical' : 'wild-surge-meter--horizontal'
+      } ${chargedRows > 0 ? 'wild-surge-meter--charged' : ''} ${className}`.trim()}
+      aria-label={`Wild Surge meter: ${wildCount} Wilds collected, ${chargedRows} of ${WILD_SURGE_MAX_LINES} wild rows ready`}
     >
-      {/* Bespoke Ornate Pirate Skull, Cutlasses & Brass Gauge Frame (Vertical Mode) */}
-      {orientation === 'vertical' ? (
-        <div className="wild-surge-meter__art-frame" aria-hidden="true">
-          <Image
-            src="/assets/sea-raider/ui/wild-surge-meter-frame.png"
-            alt=""
-            fill
-            priority
-            unoptimized
-            sizes="160px"
-            className="object-contain"
-          />
-        </div>
-      ) : (
-        <>
-          <span className="wild-surge-meter__rivet wild-surge-meter__rivet--tl" aria-hidden="true" />
-          <span className="wild-surge-meter__rivet wild-surge-meter__rivet--tr" aria-hidden="true" />
-          <span className="wild-surge-meter__rivet wild-surge-meter__rivet--bl" aria-hidden="true" />
-          <span className="wild-surge-meter__rivet wild-surge-meter__rivet--br" aria-hidden="true" />
-        </>
-      )}
+      {/* Hammered-gold corner rivets */}
+      <span className="wild-surge-meter__rivet wild-surge-meter__rivet--tl" aria-hidden="true" />
+      <span className="wild-surge-meter__rivet wild-surge-meter__rivet--tr" aria-hidden="true" />
+      <span className="wild-surge-meter__rivet wild-surge-meter__rivet--bl" aria-hidden="true" />
+      <span className="wild-surge-meter__rivet wild-surge-meter__rivet--br" aria-hidden="true" />
 
-      {/* Inner Chamber Content */}
       <div className="wild-surge-meter__chamber">
-        {/* Header: Title + Collected Count */}
+        {/* Header: Golden Wild Skull Emblem + Bold Title + Glowing Wild Counter */}
         <div className="wild-surge-meter__heading">
-          <div className="wild-surge-meter__brand">
-            {orientation === 'horizontal' && (
-              <span className="wild-surge-meter__skull" aria-hidden="true">
+          {isVertical ? (
+            <>
+              <div className="wild-surge-meter__emblem" aria-hidden="true">
                 <Image
                   src="/assets/sea-raider/wild.png"
                   alt=""
                   fill
-                  sizes="24px"
+                  unoptimized
+                  sizes="48px"
                   className="object-contain"
                 />
-              </span>
-            )}
-            <span className="wild-surge-meter__title">WILD SURGE</span>
-          </div>
-          <motion.span
-            key={wildCount}
-            initial={{ scale: 1.22 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 20 }}
-            className="wild-surge-meter__count tabular-nums"
-          >
-            {wildCount}
-            <small>WILDS</small>
-          </motion.span>
+              </div>
+              <span className="wild-surge-meter__title">WILD SURGE</span>
+              <motion.div
+                key={wildCount}
+                initial={{ scale: 1.16 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 20 }}
+                className="wild-surge-meter__count tabular-nums"
+              >
+                <span className="wild-surge-meter__count-value">{wildCount}</span>
+                <small>WILDS</small>
+              </motion.div>
+            </>
+          ) : (
+            <>
+              <div className="wild-surge-meter__brand">
+                <span className="wild-surge-meter__skull" aria-hidden="true">
+                  <Image
+                    src="/assets/sea-raider/wild.png"
+                    alt=""
+                    fill
+                    unoptimized
+                    sizes="24px"
+                    className="object-contain"
+                  />
+                </span>
+                <span className="wild-surge-meter__title">WILD SURGE</span>
+              </div>
+              <motion.span
+                key={wildCount}
+                initial={{ scale: 1.18 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 20 }}
+                className="wild-surge-meter__count tabular-nums"
+              >
+                <span className="wild-surge-meter__count-value">{wildCount}</span>
+                <small>WILDS</small>
+              </motion.span>
+            </>
+          )}
         </div>
 
-        {/* 3 Row Chambers with 5 brass pip sockets each */}
+        {/* 3 Chunky High-Contrast Tier Bars (ROW 1 fills bottom -> ROW 2 middle -> ROW 3 top) */}
         <div
           className="wild-surge-meter__track"
           role="progressbar"
@@ -120,7 +136,7 @@ export default function WildSurgeMeter({
                   isRowCharged ? 'is-charged' : segmentWilds > 0 ? 'is-filling' : ''
                 }`}
               >
-                {/* Liquid gold progress backing */}
+                {/* Bright glowing liquid progress fill */}
                 <motion.span
                   className="wild-surge-meter__fill"
                   initial={{ scaleX: 0 }}
@@ -128,42 +144,65 @@ export default function WildSurgeMeter({
                   transition={{ type: 'spring', stiffness: 210, damping: 24 }}
                 />
 
-                {/* Row label + 5 pip sockets + status */}
-                <div className="wild-surge-meter__row-inner">
-                  <span className="wild-surge-meter__row-label">R{rowNumber}</span>
-                  <span className="wild-surge-meter__pips" aria-hidden="true">
-                    {Array.from({ length: PIPS_PER_ROW }, (__, pipIdx) => {
-                      const isPipLit = pipIdx < filledPips;
-                      return (
-                        <span
-                          key={pipIdx}
-                          className={`wild-surge-meter__pip ${
-                            isPipLit ? 'is-lit' : ''
-                          }`}
-                        />
-                      );
-                    })}
-                  </span>
-                  <span className="wild-surge-meter__row-stat tabular-nums">
-                    {isRowCharged ? 'FULL' : `${segmentWilds}/${threshold}`}
-                  </span>
-                </div>
+                {isVertical ? (
+                  <div className="wild-surge-meter__row-inner wild-surge-meter__row-inner--vertical">
+                    <div className="wild-surge-meter__row-head">
+                      <span className="wild-surge-meter__row-label">ROW {rowNumber}</span>
+                      <span
+                        className={`wild-surge-meter__row-stat tabular-nums ${
+                          isRowCharged ? 'is-ready' : ''
+                        }`}
+                      >
+                        {isRowCharged ? 'READY!' : `${segmentWilds}/${threshold}`}
+                      </span>
+                    </div>
+                    <span className="wild-surge-meter__pips" aria-hidden="true">
+                      {Array.from({ length: PIPS_PER_ROW }, (__, pipIdx) => {
+                        const isPipLit = pipIdx < filledPips;
+                        return (
+                          <span
+                            key={pipIdx}
+                            className={`wild-surge-meter__pip ${
+                              isPipLit ? 'is-lit' : ''
+                            }`}
+                          />
+                        );
+                      })}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="wild-surge-meter__row-inner">
+                    <span className="wild-surge-meter__row-label">ROW {rowNumber}</span>
+                    <span
+                      className={`wild-surge-meter__row-stat tabular-nums ${
+                        isRowCharged ? 'is-ready' : ''
+                      }`}
+                    >
+                      {isRowCharged ? 'READY!' : `${segmentWilds}/${threshold}`}
+                    </span>
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
 
-        {/* Compact status footer */}
+        {/* Clean Plain-English Footer (Zero coding shorthand) */}
         <div className="wild-surge-meter__foot">
-          <span>{threshold} / ROW</span>
-          <span className="wild-surge-meter__foot-rows tabular-nums">
-            {chargedRows}/{WILD_SURGE_MAX_LINES}
-          </span>
+          {isVertical ? (
+            <span className={chargedRows > 0 ? 'wild-surge-meter__foot-rows' : ''}>
+              {footerCopy}
+            </span>
+          ) : (
+            <span className="wild-surge-meter__foot-rows tabular-nums">
+              {chargedRows}/{WILD_SURGE_MAX_LINES} ROWS
+            </span>
+          )}
         </div>
       </div>
 
       <span className="sr-only">
-        Next row at {Math.ceil((wildCount + 1) / threshold) * threshold} Wilds.
+        Collect {threshold} Wilds per row to unlock Wild Surge rows.
       </span>
     </section>
   );

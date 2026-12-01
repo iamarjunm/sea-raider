@@ -14,6 +14,7 @@ html #game-surface .helm-backing {
 
 /* Keep .game-stage flex layout 100% invariant whether WildSurgeMeter is mounted or not */
 @media (min-width: 768px) and (min-height: 501px) {
+
   html #game-surface .game-stage,
   html #game-surface .game-stage.game-stage--wild-surge {
     max-height: none !important;
@@ -27,36 +28,53 @@ html #game-surface .helm-backing {
   }
 
   /* Symmetric left & right side rails so .game-reel-shell stays dead-centre (0px shift) */
-  html #game-surface .game-stage > div:first-child,
-  html #game-surface .game-stage > .game-wild-surge-rail {
-    width: clamp(108px, 9.2vw, 144px) !important;
-    min-width: clamp(108px, 9.2vw, 144px) !important;
-    max-width: clamp(108px, 9.2vw, 144px) !important;
-    flex: 0 0 clamp(108px, 9.2vw, 144px) !important;
+  html #game-surface .game-stage>div:first-child,
+  html #game-surface .game-stage>.game-wild-surge-rail {
+    width: clamp(152px, 12.6vw, 184px) !important;
+    min-width: clamp(152px, 12.6vw, 184px) !important;
+    max-width: clamp(152px, 12.6vw, 184px) !important;
+    flex: 0 0 clamp(152px, 12.6vw, 184px) !important;
   }
 
-  /* Identical reel-shell sizing in base game and bonus across 1366x768, 1080p, 2K, and 4K */
+  /* Identical reel-shell sizing in base game and bonus across 1200x675, 1024x576, 1080p, 2K, and 4K */
   html #game-surface .game-stage .game-reel-shell,
   html #game-surface .game-stage.game-stage--wild-surge .game-reel-shell {
-    width: min(
-      calc(100vw - 320px),
-      calc((100dvh - 246px) * 1.667),
-      1460px
-    ) !important;
-    max-width: 1460px !important;
+    width: min(calc(100vw - clamp(336px, 28.4vw, 424px)),
+        calc((100dvh - 182px) * 1.776),
+        1480px) !important;
+    max-width: 1480px !important;
     flex: 0 0 auto !important;
     margin: 0 !important;
   }
 }
 
+/* Narrow tall tablet/desktop viewports (768px..1120px wide, height > 650px) */
+@media (min-width: 768px) and (max-width: 1120px) and (min-height: 651px) {
+
+  html #game-surface .game-stage>div:first-child,
+  html #game-surface .game-stage>.game-wild-surge-rail {
+    width: clamp(124px, 13vw, 152px) !important;
+    min-width: clamp(124px, 13vw, 152px) !important;
+    max-width: clamp(124px, 13vw, 152px) !important;
+    flex: 0 0 clamp(124px, 13vw, 152px) !important;
+  }
+
+  html #game-surface .game-stage .game-reel-shell,
+  html #game-surface .game-stage.game-stage--wild-surge .game-reel-shell {
+    width: min(calc(100vw - clamp(276px, 29.2vw, 344px)),
+        calc((100dvh - 182px) * 1.776)) !important;
+  }
+}
+
 /* Short wide laptop viewports (e.g. 1024x576, 1200x675, 1366x640) */
 @media (min-width: 768px) and (min-height: 501px) and (max-height: 650px) {
-  html #game-surface .game-stage > div:first-child,
-  html #game-surface .game-stage > .game-wild-surge-rail {
-    width: 100px !important;
-    min-width: 100px !important;
-    max-width: 100px !important;
-    flex: 0 0 100px !important;
+
+  html #game-surface .game-stage>div:first-child,
+  html #game-surface .game-stage>.game-wild-surge-rail {
+    width: clamp(118px, 12vw, 144px) !important;
+    min-width: clamp(118px, 12vw, 144px) !important;
+    max-width: clamp(118px, 12vw, 144px) !important;
+    flex: 0 0 clamp(118px, 12vw, 144px) !important;
     transform: none !important;
     position: relative !important;
     left: auto !important;
@@ -65,17 +83,39 @@ html #game-surface .helm-backing {
 
   html #game-surface .game-stage .game-reel-shell,
   html #game-surface .game-stage.game-stage--wild-surge .game-reel-shell {
-    width: min(
-      calc(100vw - 250px),
-      calc((100dvh - 210px) * 1.667)
-    ) !important;
+    width: min(calc(100vw - clamp(264px, 27vw, 336px)),
+        calc((100dvh - 156px) * 1.776)) !important;
   }
 }
 
-/* Mobile portrait (425x812, 375x667, 320x568): reserve constant height for compact rail so board never shifts */
+/* Mobile portrait (425x812, 375x667, 320x568): reset absolute inset overrides and fit cleanly between header & compact bet bar */
 @media (max-width: 767px) and (min-height: 501px) {
+  html #game-surface .game-mobile-actions {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    margin: 0 auto !important;
+    padding: 2px 10px !important;
+  }
+
+  html #game-surface .mobile-buy-bonus {
+    position: relative !important;
+    bottom: auto !important;
+    left: auto !important;
+    margin: 0 !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
   html #game-surface .game-stage,
   html #game-surface .game-stage.game-stage--wild-surge {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 4px 4px 0 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -85,15 +125,78 @@ html #game-surface .helm-backing {
 
   html #game-surface .game-stage .game-reel-shell,
   html #game-surface .game-stage.game-stage--wild-surge .game-reel-shell {
-    width: min(96vw, calc((100dvh - 284px) * 1.667)) !important;
+    width: min(96vw, calc((100dvh - 230px) * 1.667)) !important;
+    max-width: 100% !important;
     flex: 0 0 auto !important;
     margin-inline: auto !important;
   }
 
   html #game-surface .game-wild-surge-rail-compact {
-    height: 34px !important;
-    min-height: 34px !important;
-    flex: 0 0 34px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    flex: 0 0 32px !important;
+  }
+}
+
+/* Landscape popouts (800x450, 400x225): reset absolute inset & scale overrides for crisp fit */
+@media (max-height: 500px) {
+  html #game-surface .game-header {
+    transform: none !important;
+    margin-bottom: 0 !important;
+    padding-block: 2px !important;
+  }
+
+  html #game-surface .game-stage,
+  html #game-surface .game-stage.game-stage--wild-surge {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 6px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+
+  html #game-surface .game-stage .game-reel-shell,
+  html #game-surface .game-stage.game-stage--wild-surge .game-reel-shell {
+    width: min(calc(100vw - 170px), calc((100dvh - 110px) * 1.667)) !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+
+  html #game-surface .game-stage>div:first-child {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: scale(0.68) !important;
+    transform-origin: center !important;
+  }
+}
+
+@media (max-width: 500px) and (max-height: 500px) {
+  html #game-surface .game-header {
+    display: none !important;
+  }
+
+  html #game-surface .game-mobile-actions {
+    position: absolute !important;
+    top: 4px !important;
+    left: 0 !important;
+    right: 0 !important;
+    max-width: none !important;
+    padding: 0 6px !important;
+    transform: none !important;
+    z-index: 35 !important;
+  }
+
+  html #game-surface .game-stage .game-reel-shell,
+  html #game-surface .game-stage.game-stage--wild-surge .game-reel-shell {
+    width: min(calc(100vw - 110px), calc((100dvh - 74px) * 1.667)) !important;
   }
 }
 
@@ -105,14 +208,59 @@ html #game-surface .helm-backing {
 html #game-surface .reel-cabinet {
   padding: 0 !important;
   aspect-ratio: 1672 / 941 !important;
+  will-change: transform;
+}
+
+/* Subtle 180ms 2.5px tactile cabinet thump when a Scatter or big win slams in */
+html #game-surface .reel-cabinet--slam-thump {
+  animation: reel-cabinet-slam-thump 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes reel-cabinet-slam-thump {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  30% {
+    transform: translate3d(0, 2.5px, 0) scale(0.999);
+  }
+
+  68% {
+    transform: translate3d(0, -0.75px, 0);
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 html #game-surface .reel-window-grid {
   display: grid;
-  grid-template-columns: 13.04fr 13.76fr 14.06fr 13.94fr 13.28fr;
-  column-gap: 1.55%;
-  padding: 0.4% 0.35% 1.1%;
+  grid-template-columns: 19.44fr 20.33fr 20.34fr 20.33fr 19.56fr;
+  column-gap: 1.15%;
+  padding: 0.4% 0.35% 0.6%;
   box-sizing: border-box;
+}
+
+/* Lock hanging lantern glow halos dead-center on the new hand-painted brass lanterns */
+html #game-surface .frame-lantern {
+  top: 46.35% !important;
+}
+html #game-surface .frame-lantern--left {
+  left: 5.14% !important;
+}
+html #game-surface .frame-lantern--right {
+  left: 94.83% !important;
+}
+
+html #game-surface .reel-fx-canvas {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  pointer-events: none;
+  z-index: 42;
+  opacity: 0.68;
 }
 
 html #game-surface .reel-column {
@@ -120,16 +268,83 @@ html #game-surface .reel-column {
   border-radius: 4px;
 }
 
+/* Dramatic Anticipation Tease: pulsing warm inner spotlight + animated golden-amber plasma edge rails */
 html #game-surface .reel-column--tease {
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(255, 196, 72, 0.22) 0%,
-    rgba(245, 158, 11, 0.08) 65%,
-    transparent 100%
-  ) !important;
+  background:
+    radial-gradient(ellipse at 50% 50%,
+      rgba(255, 220, 110, 0.34) 0%,
+      rgba(245, 158, 11, 0.18) 54%,
+      rgba(180, 83, 9, 0.08) 82%,
+      transparent 100%) !important;
   box-shadow:
-    inset 0 0 0 1.5px rgba(255, 215, 115, 0.75),
-    inset 0 0 18px rgba(245, 158, 11, 0.35);
+    inset 0 0 0 1.5px rgba(255, 232, 148, 0.92),
+    inset 0 0 26px rgba(245, 158, 11, 0.56),
+    0 0 18px rgba(251, 191, 36, 0.42);
+  animation: reel-tease-spotlight 0.58s ease-in-out infinite alternate;
+}
+
+html #game-surface .reel-column--tease::before,
+html #game-surface .reel-column--tease::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  z-index: 30;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: linear-gradient(180deg,
+      rgba(245, 158, 11, 0.2) 0%,
+      #fde047 22%,
+      #ffffff 48%,
+      #f59e0b 72%,
+      rgba(245, 158, 11, 0.2) 100%);
+  background-size: 100% 240%;
+  box-shadow:
+    0 0 8px rgba(254, 240, 138, 0.95),
+    0 0 16px rgba(245, 158, 11, 0.8);
+  animation: reel-tease-plasma-rail 0.62s linear infinite;
+}
+
+html #game-surface .reel-column--tease::before {
+  left: 0;
+}
+
+html #game-surface .reel-column--tease::after {
+  right: 0;
+  animation-delay: -0.31s;
+}
+
+@keyframes reel-tease-spotlight {
+  0% {
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 218, 118, 0.78),
+      inset 0 0 20px rgba(245, 158, 11, 0.42),
+      0 0 14px rgba(251, 191, 36, 0.3);
+  }
+
+  100% {
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 248, 200, 0.98),
+      inset 0 0 34px rgba(251, 191, 36, 0.68),
+      0 0 24px rgba(253, 224, 71, 0.58);
+  }
+}
+
+@keyframes reel-tease-plasma-rail {
+  0% {
+    background-position: 0% 100%;
+    opacity: 0.82;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    background-position: 0% -140%;
+    opacity: 0.82;
+  }
 }
 
 /* Natural warm oil-lantern glow — removes fake conic-gradient rays */
@@ -138,13 +353,11 @@ html #game-surface .frame-lantern__rays {
 }
 
 html #game-surface .frame-lantern__halo {
-  background: radial-gradient(
-    circle,
-    rgba(255, 210, 118, 0.42) 0%,
-    rgba(255, 154, 48, 0.16) 36%,
-    rgba(255, 120, 24, 0.04) 58%,
-    transparent 72%
-  ) !important;
+  background: radial-gradient(circle,
+      rgba(255, 210, 118, 0.42) 0%,
+      rgba(255, 154, 48, 0.16) 36%,
+      rgba(255, 120, 24, 0.04) 58%,
+      transparent 72%) !important;
 }
 
 html #game-surface .frame-lantern.is-blazing .frame-lantern__halo {
@@ -175,6 +388,77 @@ html #game-surface .reel-cell--winning {
   filter: none;
 }
 
+/* Electric one-shot landing impact punch for SCATTER & WILD (420ms, zero idle wobble) */
+html #game-surface .reel-cell--special-land {
+  animation: special-symbol-land 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html #game-surface .reel-cell--special-land::after {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 14px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  animation: special-symbol-rim-flash 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html #game-surface .reel-cell--special-land-scatter::after {
+  border: 2px solid rgba(254, 240, 138, 0.95);
+  box-shadow:
+    inset 0 0 18px rgba(251, 191, 36, 0.45),
+    0 0 22px rgba(251, 191, 36, 0.65),
+    0 0 34px rgba(45, 212, 191, 0.38);
+}
+
+html #game-surface .reel-cell--special-land-wild::after {
+  border: 2px solid rgba(167, 243, 208, 0.92);
+  box-shadow:
+    inset 0 0 18px rgba(52, 211, 153, 0.42),
+    0 0 22px rgba(251, 191, 36, 0.62),
+    0 0 32px rgba(52, 211, 153, 0.42);
+}
+
+@keyframes special-symbol-land {
+  0% {
+    transform: scale(1);
+  }
+
+  28% {
+    transform: scale(1.16);
+  }
+
+  56% {
+    transform: scale(0.95);
+  }
+
+  78% {
+    transform: scale(1.03);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes special-symbol-rim-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+
+  26% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
 /* Crisp Gold Frame Sweep around winning cells */
 .win-cell-frame {
   position: absolute;
@@ -190,14 +474,11 @@ html #game-surface .reel-cell--winning {
   inset: 2%;
   border-radius: 9px;
   background:
-    radial-gradient(
-      ellipse at 50% 52%,
-      rgba(255, 224, 122, 0.34) 0%,
-      rgba(218, 146, 34, 0.16) 54%,
-      rgba(16, 40, 48, 0.04) 80%,
-      transparent 100%
-    );
-  box-shadow: inset 0 0 14px rgba(255, 214, 102, 0.28);
+    radial-gradient(ellipse at 50% 52%,
+      rgba(245, 206, 108, 0.14) 0%,
+      rgba(218, 154, 42, 0.06) 54%,
+      transparent 82%);
+  box-shadow: inset 0 0 8px rgba(245, 204, 104, 0.14);
 }
 
 .win-cell-frame__svg {
@@ -210,21 +491,20 @@ html #game-surface .reel-cell--winning {
 
 .win-cell-frame__Casing {
   fill: none;
-  stroke: rgba(214, 158, 56, 0.55);
-  stroke-width: 2.2;
+  stroke: rgba(214, 162, 62, 0.34);
+  stroke-width: 1.5;
 }
 
 .win-cell-frame__sweep {
   fill: none;
-  stroke: #fff3b8;
-  stroke-width: 3.2;
+  stroke: #f2cc6c;
+  stroke-width: 2.0;
   stroke-linecap: round;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  filter: drop-shadow(0 0 5px rgba(255, 206, 84, 0.85));
+  filter: drop-shadow(0 0 3px rgba(242, 194, 78, 0.45));
   animation:
-    win-frame-draw 0.44s cubic-bezier(0.22, 1, 0.36, 1) var(--win-delay, 0s) forwards,
-    win-frame-pulse 1.4s ease-in-out calc(var(--win-delay, 0s) + 0.44s) infinite alternate;
+    win-frame-draw 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--win-delay, 0s) forwards;
 }
 
 .win-cell-frame__corner {
@@ -236,20 +516,38 @@ html #game-surface .reel-cell--winning {
   transform: rotate(45deg);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
-.win-cell-frame__corner--tl { left: 1px; top: 1px; }
-.win-cell-frame__corner--tr { right: 1px; top: 1px; }
-.win-cell-frame__corner--bl { left: 1px; bottom: 1px; }
-.win-cell-frame__corner--br { right: 1px; bottom: 1px; }
+
+.win-cell-frame__corner--tl {
+  left: 1px;
+  top: 1px;
+}
+
+.win-cell-frame__corner--tr {
+  right: 1px;
+  top: 1px;
+}
+
+.win-cell-frame__corner--bl {
+  left: 1px;
+  bottom: 1px;
+}
+
+.win-cell-frame__corner--br {
+  right: 1px;
+  bottom: 1px;
+}
 
 @keyframes win-frame-pop {
   0% {
     opacity: 0;
     transform: scale(0.84);
   }
+
   70% {
     opacity: 1;
     transform: scale(1.03);
   }
+
   100% {
     opacity: 1;
     transform: scale(1);
@@ -260,6 +558,7 @@ html #game-surface .reel-cell--winning {
   0% {
     stroke-dashoffset: 100;
   }
+
   100% {
     stroke-dashoffset: 0;
   }
@@ -270,82 +569,214 @@ html #game-surface .reel-cell--winning {
     stroke: #ffe28a;
     opacity: 0.88;
   }
+
   to {
     stroke: #fffdf0;
     opacity: 1;
   }
 }
 
-/* Symbol Win Brightness Flash & Specular Sweep */
+/* Symbol Win Brightness Flash & Specular Sweep — strictly bounded to cell size */
 html #game-surface .reel-symbol-art {
   z-index: 2;
-  max-width: clamp(78px, 7vw, 142px);
-  max-height: clamp(78px, 7vw, 142px);
+  width: 100%;
+  height: 100%;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.78));
+}
+
+/* 60fps Physics Reel Strip & Landing Container (GPU-composited direct-ref transforms) */
+html #game-surface .reel-physics-strip,
+html #game-surface .reel-physics-landing {
+  will-change: transform;
+  backface-visibility: hidden;
+  transform-origin: center center;
+}
+
+html #game-surface .reel-symbol-art--physics-rolling {
+  transform: scaleY(1) scaleX(1);
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.72));
+}
+
+html #game-surface .reel-physics-strip--cruising .reel-symbol-art--physics-rolling {
+  transform: scaleY(1.045) scaleX(0.985);
+}
+
+/* Legacy strip classes kept for backwards compatibility */
+html #game-surface .reel-rolling-strip {
+  animation:
+    reel-spin-windup 0.14s cubic-bezier(0.36, 0, 0.66, -0.56) forwards,
+    reel-roll-down 0.44s 0.12s linear infinite !important;
+  will-change: transform;
+}
+
+html #game-surface .reel-rolling-strip-turbo {
+  animation:
+    reel-spin-windup 0.09s ease-in forwards,
+    reel-roll-down 0.32s 0.07s linear infinite !important;
+  will-change: transform;
+}
+
+html #game-surface .reel-rolling-strip-super-turbo {
+  animation:
+    reel-spin-windup 0.06s ease-in forwards,
+    reel-roll-down 0.25s 0.05s linear infinite !important;
+  will-change: transform;
+}
+
+html #game-surface .reel-symbol-art--rolling {
+  transform: scaleY(1.12) scaleX(0.95);
+  opacity: 0.92;
+  filter:
+    drop-shadow(0 -6px 4px rgba(255, 224, 150, 0.12)) drop-shadow(0 8px 6px rgba(0, 0, 0, 0.65));
+}
+
+@keyframes reel-spin-windup {
+  0% {
+    transform: translateY(-50%);
+  }
+
+  100% {
+    transform: translateY(-51.8%);
+  }
 }
 
 html #game-surface .reel-symbol-img--winning {
   filter:
-    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85))
-    drop-shadow(0 0 12px rgba(255, 208, 92, 0.78));
-  animation: symbol-brightness-hit 0.56s ease-out var(--flash-delay, 0s) both;
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.86)) drop-shadow(0 0 6px rgba(236, 188, 82, 0.38));
+  animation: symbol-brightness-hit 1.45s ease-in-out var(--flash-delay, 0s) infinite;
 }
 
+/* Zero idle glow/highlight on WILD & SCATTER — crisp neutral grounding shadow only */
 html #game-surface .reel-symbol-img--wild {
-  filter:
-    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9))
-    drop-shadow(0 0 10px rgba(255, 196, 68, 0.55));
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+  animation: none !important;
+}
+
+html #game-surface .reel-symbol-img--scatter {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+  animation: none !important;
+}
+
+html #game-surface .reel-symbol-img--high {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+}
+
+/* Restrained warm antique-gold specular highlight + diagonal metallic glint sweep (mounted ONLY on winning symbols) */
+.symbol-fx-overlay {
+  position: absolute;
+  inset: 7%;
+  z-index: 3;
+  border-radius: 16%;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(255, 236, 174, 0.22) 0%,
+    rgba(226, 170, 66, 0.09) 48%,
+    transparent 74%
+  );
+  animation: symbol-fx-pulse 1.15s ease-in-out var(--flash-delay, 0s) infinite alternate;
+}
+
+.symbol-fx-overlay::after {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  background: linear-gradient(
+    118deg,
+    transparent 34%,
+    rgba(255, 246, 210, 0.16) 44%,
+    rgba(255, 253, 240, 0.62) 50%,
+    rgba(244, 198, 92, 0.24) 56%,
+    transparent 66%
+  );
+  transform: translate3d(-120%, -18%, 0) rotate(8deg);
+  animation: symbol-specular-sweep 1.27s cubic-bezier(0.22, 1, 0.36, 1) var(--flash-delay, 0s) infinite;
+}
+
+.symbol-fx-overlay--win {
+  opacity: 0.76;
+}
+
+@keyframes symbol-specular-sweep {
+  0% {
+    transform: translate3d(-125%, -18%, 0) rotate(8deg);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.95;
+  }
+
+  54% {
+    transform: translate3d(125%, 18%, 0) rotate(8deg);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translate3d(125%, 18%, 0) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes symbol-fx-pulse {
+  0% {
+    opacity: 0.32;
+    transform: scale(0.95);
+  }
+
+  100% {
+    opacity: 0.78;
+    transform: scale(1.04);
+  }
 }
 
 @keyframes symbol-brightness-hit {
   0% {
     filter:
-      brightness(1)
-      drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+      brightness(1) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
   }
-  24% {
+
+  38% {
     filter:
-      brightness(1.48)
-      contrast(1.08)
-      drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9))
-      drop-shadow(0 0 18px rgba(255, 232, 140, 0.95));
+      brightness(1.11) contrast(1.02) drop-shadow(0 4px 9px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 7px rgba(240, 196, 92, 0.42));
   }
+
   100% {
     filter:
-      brightness(1.06)
-      drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85))
-      drop-shadow(0 0 11px rgba(255, 204, 84, 0.72));
+      brightness(1.02) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 4px rgba(240, 196, 92, 0.26));
   }
 }
 
 /* Golden Skull Wild & Scatter Auras */
 .reel-wild-aura {
   z-index: 1;
-  background: radial-gradient(
-    circle,
-    rgba(255, 206, 82, 0.28) 0%,
-    rgba(214, 132, 24, 0.1) 52%,
-    transparent 74%
-  );
+  background: radial-gradient(circle,
+      rgba(255, 206, 82, 0.28) 0%,
+      rgba(214, 132, 24, 0.1) 52%,
+      transparent 74%);
 }
 
 .reel-wild-aura--winning {
-  background: radial-gradient(
-    circle,
-    rgba(255, 232, 132, 0.46) 0%,
-    rgba(235, 158, 34, 0.22) 55%,
-    transparent 78%
-  );
+  background: radial-gradient(circle,
+      rgba(255, 232, 132, 0.46) 0%,
+      rgba(235, 158, 34, 0.22) 55%,
+      transparent 78%);
 }
 
 .reel-scatter-aura {
   z-index: 1;
   border: 1.5px solid rgba(255, 214, 102, 0.85);
-  background: radial-gradient(
-    circle,
-    rgba(255, 198, 74, 0.32) 0%,
-    rgba(245, 158, 11, 0.12) 60%,
-    transparent 78%
-  );
+  background: radial-gradient(circle,
+      rgba(255, 198, 74, 0.32) 0%,
+      rgba(245, 158, 11, 0.12) 60%,
+      transparent 78%);
   box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
   animation: win-frame-pulse 0.75s ease-in-out infinite alternate;
 }
@@ -353,39 +784,55 @@ html #game-surface .reel-symbol-img--wild {
 /* Travelling highlight pulse along the payline trace */
 .payline-stream__comet {
   stroke-dashoffset: 100;
-  animation: payline-comet-travel 1.15s linear infinite;
+  animation: payline-comet-travel 1.45s linear infinite;
+}
+
+.payline-stream__orb {
+  pointer-events: none;
 }
 
 @keyframes payline-comet-travel {
   from {
     stroke-dashoffset: 100;
   }
+
   to {
     stroke-dashoffset: 0;
   }
 }
 
 /* --------------------------------------------------------------------------
-   4. CARVED NAVAL WIN-LINE PLAQUE (.payout-plaque)
-      Replaces generic AI pill & eliminates blurry scaled text.
+   4. CARVED NAVAL WIN-LINE PLAQUE (.payout-plaque-anchor & .payout-plaque)
+      Positioned BELOW the reel window so it never obscures symbols on the 5x3 reels.
    -------------------------------------------------------------------------- */
+
+html #game-surface .payout-plaque-anchor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 84.5% !important;
+  bottom: 1.5% !important;
+  z-index: 55 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
 
 html #game-surface .payout-plaque {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 14px;
-  border-radius: 6px;
-  background:
-    linear-gradient(180deg, rgba(255, 235, 178, 0.12) 0%, transparent 38%, rgba(0, 0, 0, 0.45) 100%),
-    linear-gradient(180deg, #2d180b 0%, #1a0d05 55%, #110803 100%);
-  border: 1.5px solid #e2ac4a;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  background: rgba(9, 9, 11, 0.95);
+  border: 1.5px solid rgba(234, 179, 8, 0.75);
   box-shadow:
-    0 0 0 2px #361c09,
-    0 0 0 3.5px #9c6b24,
-    0 8px 20px rgba(0, 0, 0, 0.88),
-    inset 0 1px 0 rgba(255, 242, 200, 0.35);
+    0 8px 24px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 242, 200, 0.25);
+  backdrop-filter: blur(6px);
   color: #fff5d6;
   font-family: var(--font-engraved), Georgia, serif;
   font-size: 13px;
@@ -407,10 +854,26 @@ html #game-surface .payout-plaque {
   background: radial-gradient(circle at 35% 30%, #fff4c8 0%, #d49836 55%, #4a2806 95%);
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.75);
 }
-.payout-plaque__rivet--tl { left: 4px; top: 4px; }
-.payout-plaque__rivet--tr { right: 4px; top: 4px; }
-.payout-plaque__rivet--bl { left: 4px; bottom: 4px; }
-.payout-plaque__rivet--br { right: 4px; bottom: 4px; }
+
+.payout-plaque__rivet--tl {
+  left: 4px;
+  top: 4px;
+}
+
+.payout-plaque__rivet--tr {
+  right: 4px;
+  top: 4px;
+}
+
+.payout-plaque__rivet--bl {
+  left: 4px;
+  bottom: 4px;
+}
+
+.payout-plaque__rivet--br {
+  right: 4px;
+  bottom: 4px;
+}
 
 html #game-surface .payout-plaque__line {
   padding: 3px 7px;
@@ -476,108 +939,113 @@ html #game-surface .payout-plaque__amount {
     padding: 3px 9px;
     font-size: 11px;
   }
+
   html #game-surface .payout-plaque__line {
     padding: 2px 5px;
     font-size: 9px;
   }
+
   .payout-plaque__icon {
     width: 16px;
     height: 16px;
     flex-basis: 16px;
   }
+
   html #game-surface .payout-plaque__combo {
     font-size: 11px;
   }
+
   html #game-surface .payout-plaque__amount {
     font-size: 11.5px;
   }
 }
 
 /* --------------------------------------------------------------------------
-   5. COMPACT BRASS WILD SURGE METER (.wild-surge-meter)
-      Compact, legible 3-row pip gauge — never a tall empty dark panel.
+   5. HIGH-CONTRAST OBSIDIAN & HAMMERED-GOLD WILD SURGE METER (.wild-surge-meter)
+      Crystal-clear vertical collector card & compact mobile bar — zero tiny text.
    -------------------------------------------------------------------------- */
 
 html #game-surface .wild-surge-meter {
   position: relative;
   box-sizing: border-box;
-  border-radius: 10px;
+  border-radius: 14px;
   background:
-    linear-gradient(180deg, rgba(255, 232, 172, 0.08) 0%, transparent 28%, rgba(0, 0, 0, 0.45) 100%),
-    linear-gradient(160deg, #24140a 0%, #0d1f26 55%, #071217 100%);
-  border: 1.5px solid #d89f3c;
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(238, 194, 96, 0.16) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(16, 26, 40, 0.96) 0%, rgba(8, 14, 24, 0.98) 100%);
+  border: 1.5px solid rgba(232, 188, 96, 0.72);
   box-shadow:
-    0 0 0 2.5px #2e1808,
-    0 0 0 3.5px #8a5a1c,
-    0 10px 24px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 240, 195, 0.25);
-  color: #fff2cc;
+    0 0 0 1px rgba(4, 8, 14, 0.96),
+    0 14px 32px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 246, 214, 0.28),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.55);
+  color: #fff6df;
   overflow: hidden;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 html #game-surface .wild-surge-meter--charged {
   border-color: #ffe28a;
   box-shadow:
-    0 0 0 2.5px #2e1808,
-    0 0 0 3.5px #c89132,
-    0 10px 26px rgba(0, 0, 0, 0.8),
-    0 0 18px rgba(245, 182, 56, 0.32),
-    inset 0 1px 0 rgba(255, 244, 205, 0.35);
+    0 0 0 1px rgba(4, 8, 14, 0.96),
+    0 14px 34px rgba(0, 0, 0, 0.86),
+    0 0 24px rgba(246, 192, 74, 0.34),
+    inset 0 1px 0 rgba(255, 248, 218, 0.4);
 }
 
 .wild-surge-meter__rivet {
   position: absolute;
+  z-index: 3;
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff4c8 0%, #d49836 52%, #4a2806 95%);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.75);
+  background: radial-gradient(circle at 35% 30%, #fff6d2 0%, #dfb052 55%, #5c3609 95%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   pointer-events: none;
 }
-.wild-surge-meter__rivet--tl { left: 4px; top: 4px; }
-.wild-surge-meter__rivet--tr { right: 4px; top: 4px; }
-.wild-surge-meter__rivet--bl { left: 4px; bottom: 4px; }
-.wild-surge-meter__rivet--br { right: 4px; bottom: 4px; }
 
-/* Vertical orientation (Desktop right rail): Bespoke 494x1329 Pirate Skull & Cutlasses Gauge Asset */
+.wild-surge-meter__rivet--tl { left: 6px; top: 6px; }
+.wild-surge-meter__rivet--tr { right: 6px; top: 6px; }
+.wild-surge-meter__rivet--bl { left: 6px; bottom: 6px; }
+.wild-surge-meter__rivet--br { right: 6px; bottom: 6px; }
+
+/* Vertical Collector Panel (Desktop Right Rail): Full usable width, crisp typography */
 html #game-surface .wild-surge-meter.wild-surge-meter--vertical {
-  width: 126px !important;
-  aspect-ratio: 494 / 1329 !important;
+  width: clamp(138px, 12vw, 174px) !important;
+  aspect-ratio: auto !important;
   height: auto !important;
   min-height: 0 !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.88));
+  flex-shrink: 0 !important;
+  padding: 12px 10px 11px !important;
   display: flex !important;
   flex-direction: column !important;
-  overflow: visible !important;
+  overflow: hidden !important;
 }
 
-html #game-surface .wild-surge-meter--charged.wild-surge-meter--vertical {
-  filter:
-    drop-shadow(0 12px 24px rgba(0, 0, 0, 0.9))
-    drop-shadow(0 0 18px rgba(245, 182, 56, 0.45));
+@media (min-width: 768px) and (max-width: 1120px) and (min-height: 651px) {
+  html #game-surface .wild-surge-meter.wild-surge-meter--vertical {
+    width: clamp(124px, 12.6vw, 150px) !important;
+    padding: 10px 8px 9px !important;
+  }
 }
 
-.wild-surge-meter__art-frame {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
+@media (min-width: 768px) and (min-height: 501px) and (max-height: 650px) {
+  html #game-surface .wild-surge-meter.wild-surge-meter--vertical {
+    width: clamp(118px, 11.8vw, 144px) !important;
+    padding: 8px 7px 8px !important;
+  }
 }
 
 html #game-surface .wild-surge-meter--vertical .wild-surge-meter__chamber {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  padding: 68px 23px 58px !important;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  overflow: visible !important;
 }
 
 html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__chamber {
@@ -588,67 +1056,118 @@ html #game-surface .wild-surge-meter--vertical .wild-surge-meter__heading {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  gap: 2px !important;
+  gap: 5px !important;
   text-align: center !important;
-  padding-bottom: 4px;
-  border-bottom: 1px solid rgba(216, 159, 60, 0.28);
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(226, 182, 92, 0.28);
+  flex-shrink: 0;
+}
+
+/* Prominent Golden Wild Skull Medallion at top of vertical card */
+html #game-surface .wild-surge-meter__emblem {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 42%, rgba(246, 198, 92, 0.28) 0%, rgba(16, 28, 42, 0.92) 70%);
+  border: 1.5px solid rgba(242, 200, 108, 0.65);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.72),
+    0 0 14px rgba(242, 194, 86, 0.26),
+    inset 0 1px 0 rgba(255, 246, 214, 0.3);
+  padding: 4px;
+  flex-shrink: 0;
 }
 
 .wild-surge-meter__brand {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .wild-surge-meter__skull {
   position: relative;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
 }
 
 html #game-surface .wild-surge-meter__title {
-  font-family: var(--font-engraved), serif;
-  font-size: 8.5px !important;
+  font-family: var(--font-engraved), Georgia, serif;
+  font-size: 10px !important;
   font-weight: 900 !important;
-  letter-spacing: 0.08em !important;
+  letter-spacing: 0.1em !important;
   line-height: 1.05 !important;
-  color: #ffe08a !important;
-  text-shadow: 0 1px 2px #000 !important;
+  color: #ffe394 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95) !important;
   white-space: nowrap !important;
+}
+
+html #game-surface .wild-surge-meter--vertical .wild-surge-meter__title {
+  font-size: 12px !important;
+  letter-spacing: 0.11em !important;
 }
 
 html #game-surface .wild-surge-meter__count {
   display: inline-flex;
   align-items: baseline;
-  gap: 3px;
-  font-family: var(--font-pirate), Georgia, serif;
-  font-size: 16px !important;
+  justify-content: center;
+  gap: 4px;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 14px !important;
+  font-weight: 900 !important;
   line-height: 1 !important;
-  color: #fff9e6 !important;
+  color: #ffffff !important;
+}
+
+html #game-surface .wild-surge-meter--vertical .wild-surge-meter__count {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(6, 14, 24, 0.85);
+  border: 1px solid rgba(110, 232, 224, 0.34);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.65);
+  font-size: 21px !important;
+  line-height: 1 !important;
+  color: #fffaf0 !important;
+  text-shadow:
+    0 0 12px rgba(88, 236, 230, 0.48),
+    0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 html #game-surface .wild-surge-meter__count small {
   display: inline !important;
   margin: 0 !important;
-  font-family: var(--font-engraved), serif;
-  font-size: 7px !important;
-  font-weight: 900 !important;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 8.5px !important;
+  font-weight: 800 !important;
   letter-spacing: 0.1em !important;
-  color: #9be7e2 !important;
+  color: #8bf2ec !important;
 }
 
+html #game-surface .wild-surge-meter--vertical .wild-surge-meter__count small {
+  font-size: 9.5px !important;
+  letter-spacing: 0.12em !important;
+  color: #8bf2ec !important;
+}
+
+/* 3 Clear Tier Bars stacked ROW 3 (top) -> ROW 2 -> ROW 1 (bottom fills first) */
 html #game-surface .wild-surge-meter--vertical .wild-surge-meter__track {
   display: flex !important;
   flex-direction: column-reverse !important;
   justify-content: center !important;
-  flex: 1 1 auto !important;
+  flex: 0 0 auto !important;
   gap: 7px !important;
   min-height: 0 !important;
   height: auto !important;
-  padding: 2px 0 !important;
+  padding: 0 !important;
   margin: 0 !important;
   background: transparent !important;
   border: 0 !important;
@@ -659,48 +1178,56 @@ html #game-surface .wild-surge-meter__segment {
   position: relative !important;
   display: flex !important;
   align-items: center !important;
-  height: 34px !important;
-  min-height: 34px !important;
+  height: 24px !important;
+  min-height: 24px !important;
   flex: none !important;
-  padding: 0 5px !important;
-  border-radius: 6px !important;
-  border: 1px solid rgba(218, 165, 74, 0.42) !important;
-  background: linear-gradient(180deg, rgba(11, 24, 30, 0.92) 0%, rgba(6, 15, 19, 0.96) 100%) !important;
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9) !important;
+  padding: 0 6px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(218, 174, 86, 0.36) !important;
+  background: linear-gradient(180deg, rgba(13, 24, 36, 0.94) 0%, rgba(7, 13, 21, 0.98) 100%) !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.78) !important;
   overflow: hidden !important;
 }
 
+html #game-surface .wild-surge-meter--vertical .wild-surge-meter__segment {
+  height: auto !important;
+  min-height: 46px !important;
+  padding: 7px 9px !important;
+  border-radius: 9px !important;
+  border-width: 1.5px !important;
+  border-color: rgba(218, 174, 86, 0.38) !important;
+}
+
 html #game-surface .wild-surge-meter__segment.is-filling {
-  border-color: rgba(110, 232, 224, 0.55) !important;
+  border-color: rgba(78, 232, 224, 0.72) !important;
+  box-shadow:
+    0 0 10px rgba(45, 212, 191, 0.24),
+    inset 0 2px 5px rgba(0, 0, 0, 0.7) !important;
 }
 
 html #game-surface .wild-surge-meter__segment.is-charged {
   border-color: #ffe694 !important;
   box-shadow:
-    0 0 8px rgba(245, 184, 56, 0.45),
-    inset 0 1px 0 rgba(255, 250, 220, 0.5) !important;
+    0 0 14px rgba(248, 192, 62, 0.48),
+    inset 0 1px 0 rgba(255, 250, 220, 0.55) !important;
 }
 
 html #game-surface .wild-surge-meter__fill {
   position: absolute !important;
   inset: 0 !important;
   transform-origin: left center !important;
-  background: linear-gradient(
-    90deg,
-    rgba(21, 118, 126, 0.72) 0%,
-    rgba(56, 206, 198, 0.78) 55%,
-    rgba(242, 184, 64, 0.88) 100%
-  ) !important;
+  background: linear-gradient(90deg,
+      rgba(16, 138, 146, 0.78) 0%,
+      rgba(48, 218, 208, 0.82) 58%,
+      rgba(246, 198, 78, 0.88) 100%) !important;
   box-shadow: none !important;
 }
 
 html #game-surface .wild-surge-meter__segment.is-charged .wild-surge-meter__fill {
-  background: linear-gradient(
-    90deg,
-    #9e600e 0%,
-    #d89424 50%,
-    #f2bc4a 100%
-  ) !important;
+  background: linear-gradient(90deg,
+      #9e5e0c 0%,
+      #df9b26 52%,
+      #f8ca58 100%) !important;
 }
 
 .wild-surge-meter__row-inner {
@@ -710,89 +1237,187 @@ html #game-surface .wild-surge-meter__segment.is-charged .wild-surge-meter__fill
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 3px;
+  gap: 4px;
+}
+
+.wild-surge-meter__row-inner--vertical {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+}
+
+.wild-surge-meter__row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
+  line-height: 1;
 }
 
 .wild-surge-meter__row-label {
-  font-family: var(--font-engraved), serif;
-  font-size: 7.5px;
-  font-weight: 900;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 9px;
+  font-weight: 800;
   letter-spacing: 0.06em;
-  color: #f3d796;
-  text-shadow: 0 1px 2px #000;
+  color: #fff4d2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+}
+
+.wild-surge-meter--vertical .wild-surge-meter__row-label {
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  color: #fff7df;
 }
 
 .wild-surge-meter__pips {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 2.5px;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
 }
 
 .wild-surge-meter__pip {
-  width: 6px;
-  height: 6px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: rgba(12, 24, 30, 0.9);
-  border: 1px solid rgba(214, 168, 86, 0.42);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  flex: 0 0 auto;
+  background: rgba(8, 16, 26, 0.92);
+  border: 1.5px solid rgba(226, 184, 102, 0.52);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .wild-surge-meter__pip.is-lit {
-  background: radial-gradient(circle at 35% 35%, #fffef2 0%, #ffd866 55%, #b87314 100%);
-  border-color: #fff4c2;
-  box-shadow: 0 0 5px rgba(255, 208, 84, 0.9);
-  transform: scale(1.12);
+  background: radial-gradient(circle at 34% 32%, #ffffff 0%, #ffe275 48%, #d48a16 100%);
+  border-color: #fff8d6;
+  box-shadow: 0 0 8px rgba(255, 214, 96, 0.95);
+  transform: scale(1.1);
 }
 
 .wild-surge-meter__row-stat {
-  font-family: var(--font-engraved), serif;
-  font-size: 7px;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 9px;
   font-weight: 900;
-  color: #d9ece9;
-  text-shadow: 0 1px 2px #000;
+  letter-spacing: 0.04em;
+  color: #e6faf8;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
 }
 
-.wild-surge-meter__segment.is-charged .wild-surge-meter__row-stat {
-  color: #fff8d6;
+.wild-surge-meter--vertical .wild-surge-meter__row-stat {
+  font-size: 10.5px;
+}
+
+.wild-surge-meter__row-stat.is-ready {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(14, 10, 4, 0.72);
+  border: 1px solid rgba(255, 238, 174, 0.72);
+  color: #ffe88a;
+  font-size: 9px;
+  letter-spacing: 0.07em;
+  text-shadow: 0 1px 2px #000;
 }
 
 html #game-surface .wild-surge-meter--vertical .wild-surge-meter__foot {
   display: flex !important;
-  flex-direction: row !important;
   align-items: center !important;
-  justify-content: space-between !important;
-  gap: 2px !important;
-  padding-top: 3px;
-  border-top: 1px solid rgba(216, 159, 60, 0.2);
-  font-family: var(--font-engraved), serif;
-  font-size: 6.5px !important;
-  font-weight: 900 !important;
-  letter-spacing: 0.04em !important;
-  color: #c9d9d5 !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: normal !important;
+  flex-shrink: 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(226, 182, 92, 0.24);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  line-height: 1.25 !important;
+  color: #dce7f2 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
 .wild-surge-meter__foot-rows {
-  color: #ffe08a;
+  color: #ffe38e !important;
 }
 
-/* Horizontal orientation (Mobile & compact screens) */
+/* Compact Laptop Height Adjustment for Vertical Wild Surge Card */
+@media (min-width: 768px) and (min-height: 501px) and (max-height: 650px) {
+  html #game-surface .wild-surge-meter__emblem {
+    width: 34px;
+    height: 34px;
+  }
+  html #game-surface .wild-surge-meter--vertical .wild-surge-meter__chamber {
+    gap: 6px !important;
+  }
+  html #game-surface .wild-surge-meter--vertical .wild-surge-meter__heading {
+    gap: 3px !important;
+    padding-bottom: 6px;
+  }
+  html #game-surface .wild-surge-meter--vertical .wild-surge-meter__title {
+    font-size: 10.5px !important;
+  }
+  html #game-surface .wild-surge-meter--vertical .wild-surge-meter__count {
+    font-size: 17px !important;
+    padding: 3px 6px;
+  }
+  html #game-surface .wild-surge-meter--vertical .wild-surge-meter__segment {
+    min-height: 38px !important;
+    padding: 5px 7px !important;
+  }
+  .wild-surge-meter__pip {
+    width: 9px;
+    height: 9px;
+  }
+  html #game-surface .wild-surge-meter--vertical .wild-surge-meter__foot {
+    padding-top: 5px;
+    font-size: 8.5px !important;
+  }
+}
+
+/* Horizontal Orientation (Mobile Portrait & Compact Screens) — High-Contrast Legibility */
 html #game-surface .wild-surge-meter.wild-surge-meter--horizontal {
   display: grid !important;
   grid-template-columns: auto 1fr auto !important;
   align-items: center !important;
-  gap: 8px !important;
-  width: min(94vw, 410px) !important;
+  gap: 7px !important;
+  width: min(96vw, 430px) !important;
   height: 32px !important;
   min-height: 32px !important;
-  padding: 3px 10px !important;
+  padding: 3px 9px !important;
+  border-radius: 10px !important;
+}
+
+html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__rivet {
+  display: none;
 }
 
 html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__heading {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 5px !important;
+}
+
+html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__title {
+  font-size: 8.5px !important;
+  letter-spacing: 0.06em !important;
+}
+
+html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__count {
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(6, 14, 24, 0.85);
+  border: 1px solid rgba(110, 232, 224, 0.36);
+  font-size: 11px !important;
+}
+
+html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__count small {
+  display: none !important;
 }
 
 html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__track {
@@ -807,9 +1432,24 @@ html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__track {
 }
 
 html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__segment {
-  height: 20px !important;
-  min-height: 20px !important;
-  padding: 0 4px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 5px !important;
+  border-radius: 6px !important;
+}
+
+html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__row-label {
+  font-size: 8px;
+  letter-spacing: 0.03em;
+}
+
+html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__row-stat {
+  font-size: 8px;
+}
+
+html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__row-stat.is-ready {
+  padding: 1px 3px;
+  font-size: 7px;
 }
 
 html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__pips {
@@ -818,10 +1458,305 @@ html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__pips {
 
 html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__foot {
   display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-end !important;
-  gap: 1px !important;
-  font-size: 6.5px !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  font-size: 8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 374px) {
+  html #game-surface .wild-surge-meter.wild-surge-meter--horizontal {
+    gap: 4px !important;
+    padding: 2px 6px !important;
+  }
+  html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__title {
+    display: none !important;
+  }
+  html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__segment {
+    padding: 0 4px !important;
+  }
+  html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__row-label,
+  html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__row-stat,
+  html #game-surface .wild-surge-meter--horizontal .wild-surge-meter__foot {
+    font-size: 7.5px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5B. FEATURE BUY / BUY BONUS PLAQUE (.feature-buy-plaque)
+       Full mode name display — ZERO ellipsis truncation on any viewport.
+   -------------------------------------------------------------------------- */
+
+html #game-surface .feature-buy-plaque {
+  width: clamp(132px, 11.6vw, 164px);
+  max-width: 100%;
+}
+
+html #game-surface .feature-buy-plaque .feature-buy-plaque__body {
+  padding: 27% 12px 11px;
+}
+
+html #game-surface .feature-buy-plaque .feature-buy-plaque__title {
+  font-size: clamp(13px, 1.1vw, 15.5px);
+  letter-spacing: 0.08em;
+}
+
+html #game-surface .feature-buy-plaque .feature-buy-plaque__chip {
+  width: 100%;
+  max-width: 100%;
+  padding: 4.5px 8px;
+  gap: 5px;
+  font-size: clamp(8.5px, 0.72vw, 9.5px);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+}
+
+html #game-surface .feature-buy-plaque .feature-buy-plaque__chip-text {
+  overflow: visible !important;
+  text-overflow: unset !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-align: center;
+}
+
+html #game-surface .feature-buy-plaque--compact {
+  width: auto;
+  max-width: none;
+}
+
+html #game-surface .feature-buy-plaque--compact .feature-buy-plaque__body {
+  padding: 0 13px 0 9px;
+}
+
+html #game-surface .feature-buy-plaque--compact .feature-buy-plaque__compact-sub {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+html #game-surface .feature-buy-plaque--compact .feature-buy-plaque__sub-text {
+  overflow: visible !important;
+  text-overflow: unset !important;
+  white-space: nowrap !important;
+}
+
+/* --------------------------------------------------------------------------
+   5C. HIGH-CONTRAST 3-STATE TURBO DIAL (.turbo-dial)
+       Unmistakably visible in Idle (antique-gold), Turbo (amber-gold),
+       and Super Turbo (electric cyan-gold double bolt).
+   -------------------------------------------------------------------------- */
+
+html #game-surface .turbo-dial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+html #game-surface .turbo-dial .turbo-dial__wrap {
+  position: relative;
+  width: clamp(64px, 5.4vw, 74px);
+  height: clamp(64px, 5.4vw, 74px);
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  transition: box-shadow 0.22s ease, background 0.22s ease;
+}
+
+/* Idle (Normal): Warm antique-gold outer glow + high-contrast obsidian slate plate */
+html #game-surface .turbo-dial--idle .turbo-dial__wrap {
+  background: radial-gradient(circle at 50% 40%, #1c293d 0%, #0d1523 68%, #070b14 100%);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.78),
+    0 0 16px rgba(232, 194, 114, 0.3),
+    inset 0 1px 0 rgba(255, 244, 210, 0.24);
+}
+
+html #game-surface .turbo-dial--idle:hover .turbo-dial__wrap {
+  background: radial-gradient(circle at 50% 38%, #263650 0%, #111c2e 68%, #080d17 100%);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.84),
+    0 0 22px rgba(244, 206, 122, 0.46),
+    inset 0 1px 0 rgba(255, 248, 224, 0.34);
+}
+
+/* Turbo (1x Fast): Vivid luminous amber-gold glow & warm amber tint */
+html #game-surface .turbo-dial--turbo .turbo-dial__wrap {
+  background: radial-gradient(circle at 50% 36%, #6b420b 0%, #341d04 68%, #180c01 100%);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.84),
+    0 0 26px rgba(255, 186, 46, 0.62),
+    inset 0 1px 0 rgba(255, 242, 194, 0.42);
+  animation: turbo-dial-amber-pulse 1.8s ease-in-out infinite alternate;
+}
+
+/* Super Turbo (Max): Blazing electric cyan-gold high-energy halo */
+html #game-surface .turbo-dial--ultra .turbo-dial__wrap {
+  background: radial-gradient(circle at 50% 36%, #0f5666 0%, #072a36 66%, #03131b 100%);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.88),
+    0 0 26px rgba(42, 236, 255, 0.68),
+    0 0 14px rgba(255, 220, 110, 0.5),
+    inset 0 1px 0 rgba(190, 252, 255, 0.5);
+  animation: turbo-dial-cyan-pulse 1.15s ease-in-out infinite alternate;
+}
+
+html #game-surface .turbo-dial__plate {
+  position: relative;
+  z-index: 2;
+  width: 84%;
+  height: 84%;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 1px solid rgba(238, 200, 120, 0.26);
+  background: radial-gradient(circle at 50% 30%, rgba(255, 248, 224, 0.08) 0%, transparent 70%);
+}
+
+html #game-surface .turbo-dial--turbo .turbo-dial__plate {
+  border-color: rgba(255, 214, 102, 0.52);
+}
+
+html #game-surface .turbo-dial--ultra .turbo-dial__plate {
+  border-color: rgba(94, 244, 255, 0.6);
+}
+
+html #game-surface .turbo-dial__glow {
+  position: absolute;
+  inset: 8%;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0.45;
+  background: radial-gradient(circle at 50% 42%, rgba(246, 206, 118, 0.3) 0%, transparent 72%);
+}
+
+html #game-surface .turbo-dial--turbo .turbo-dial__glow {
+  opacity: 0.85;
+  background: radial-gradient(circle at 50% 44%, rgba(255, 206, 84, 0.55) 0%, rgba(232, 140, 18, 0.16) 54%, transparent 76%);
+}
+
+html #game-surface .turbo-dial--ultra .turbo-dial__glow {
+  opacity: 0.95;
+  background: radial-gradient(circle at 50% 44%, rgba(86, 248, 255, 0.58) 0%, rgba(255, 218, 102, 0.24) 52%, transparent 78%);
+}
+
+html #game-surface .turbo-dial__bolt-svg {
+  position: relative;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+html #game-surface .turbo-dial--turbo .turbo-dial__bolt-svg {
+  filter:
+    drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 8px rgba(255, 200, 62, 0.82));
+}
+
+html #game-surface .turbo-dial--ultra .turbo-dial__bolt-svg {
+  width: 30px;
+  height: 30px;
+  filter:
+    drop-shadow(0 2px 4px rgba(0, 0, 0, 0.88))
+    drop-shadow(0 0 10px rgba(56, 242, 255, 0.92));
+}
+
+html #game-surface .turbo-dial__micro-label {
+  position: relative;
+  z-index: 2;
+  margin-top: -1px;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: #f6e2b2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+html #game-surface .turbo-dial--turbo .turbo-dial__micro-label {
+  color: #ffe894;
+}
+
+html #game-surface .turbo-dial--ultra .turbo-dial__micro-label {
+  color: #9efaff;
+  letter-spacing: 0.15em;
+}
+
+/* Compact Mobile Turbo Medallion (Zero separate floating pill) */
+html #game-surface .turbo-dial--compact {
+  padding: 2px;
+}
+
+html #game-surface .turbo-dial--compact .turbo-dial__wrap {
+  width: 38px;
+  height: 38px;
+}
+
+html #game-surface .turbo-dial--compact .turbo-dial__bolt-svg {
+  width: 22px;
+  height: 22px;
+}
+
+html #game-surface .turbo-dial--compact.turbo-dial--ultra .turbo-dial__bolt-svg {
+  width: 24px;
+  height: 24px;
+}
+
+@keyframes turbo-dial-amber-pulse {
+  from {
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.84),
+      0 0 18px rgba(255, 186, 46, 0.48),
+      inset 0 1px 0 rgba(255, 242, 194, 0.36);
+  }
+  to {
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.86),
+      0 0 32px rgba(255, 206, 78, 0.78),
+      inset 0 1px 0 rgba(255, 248, 214, 0.5);
+  }
+}
+
+@keyframes turbo-dial-cyan-pulse {
+  from {
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.88),
+      0 0 20px rgba(42, 236, 255, 0.56),
+      0 0 12px rgba(255, 220, 110, 0.42),
+      inset 0 1px 0 rgba(190, 252, 255, 0.42);
+  }
+  to {
+    box-shadow:
+      0 8px 26px rgba(0, 0, 0, 0.9),
+      0 0 36px rgba(68, 246, 255, 0.88),
+      0 0 18px rgba(255, 226, 124, 0.62),
+      inset 0 1px 0 rgba(220, 254, 255, 0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html #game-surface .turbo-dial--turbo .turbo-dial__wrap,
+  html #game-surface .turbo-dial--ultra .turbo-dial__wrap {
+    animation: none !important;
+  }
 }
 
 /* Wild Surge Finale Announcement Card */
@@ -846,38 +1781,71 @@ html #game-surface .wild-surge-announcement__card {
   background: radial-gradient(circle at 35% 30%, #fff4c8 0%, #d49836 50%, #4a2806 95%);
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
 }
-.wild-surge-announcement__rivet--tl { left: 10px; top: 10px; }
-.wild-surge-announcement__rivet--tr { right: 10px; top: 10px; }
-.wild-surge-announcement__rivet--bl { left: 10px; bottom: 10px; }
-.wild-surge-announcement__rivet--br { right: 10px; bottom: 10px; }
+
+.wild-surge-announcement__rivet--tl {
+  left: 10px;
+  top: 10px;
+}
+
+.wild-surge-announcement__rivet--tr {
+  right: 10px;
+  top: 10px;
+}
+
+.wild-surge-announcement__rivet--bl {
+  left: 10px;
+  bottom: 10px;
+}
+
+.wild-surge-announcement__rivet--br {
+  right: 10px;
+  bottom: 10px;
+}
 
 /* --------------------------------------------------------------------------
    6. MULTIPLIER BANNER, BONUS ROLLER & BONUS OVERLAY
       Crisp, unblurred engraved typography consistent with the cabinet.
    -------------------------------------------------------------------------- */
 
-html #game-surface .game-reel-shell > .game-multiplier-anchor,
+/* Multiplier banner anchored proudly above the helm arch — explicit width prevents container-type collapse */
+html #game-surface .game-reel-shell>.game-multiplier-anchor,
 html #game-surface .game-multiplier-anchor {
-  top: clamp(2px, 1.8cqw, 10px) !important;
-  transform: translate(-50%, calc(-100% + 22%)) !important;
-  width: clamp(92px, 27cqw, 244px) !important;
+  top: 5.2% !important;
+  transform: translate(-50%, -46%) !important;
+  width: clamp(148px, 24.5%, 268px) !important;
+  min-width: 112px !important;
 }
 
 @media (max-width: 767px) and (min-height: 501px) {
-  html #game-surface .game-reel-shell > .game-multiplier-anchor,
+
+  html #game-surface .game-reel-shell>.game-multiplier-anchor,
   html #game-surface .game-multiplier-anchor {
-    top: clamp(2px, 2cqw, 8px) !important;
-    transform: translate(-50%, calc(-100% + 26%)) !important;
-    width: clamp(106px, 38cqw, 186px) !important;
+    top: 4.5% !important;
+    transform: translate(-50%, -48%) !important;
+    width: clamp(112px, 34%, 176px) !important;
+    min-width: 96px !important;
   }
 }
 
 @media (max-height: 500px) {
-  html #game-surface .game-reel-shell > .game-multiplier-anchor,
+
+  html #game-surface .game-reel-shell>.game-multiplier-anchor,
   html #game-surface .game-multiplier-anchor {
-    top: 2px !important;
-    transform: translate(-50%, calc(-100% + 28%)) !important;
-    width: clamp(78px, 24cqw, 152px) !important;
+    top: 4.5% !important;
+    transform: translate(-50%, -46%) !important;
+    width: clamp(92px, 24%, 168px) !important;
+    min-width: 82px !important;
+  }
+}
+
+@media (max-width: 500px) and (max-height: 300px) {
+
+  html #game-surface .game-reel-shell>.game-multiplier-anchor,
+  html #game-surface .game-multiplier-anchor {
+    top: 3.5% !important;
+    transform: translate(-50%, -44%) !important;
+    width: clamp(78px, 26%, 116px) !important;
+    min-width: 72px !important;
   }
 }
 
@@ -892,8 +1860,7 @@ html #game-surface .game-multiplier-banner {
 
 html #game-surface .game-multiplier-banner--surge {
   filter:
-    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9))
-    drop-shadow(0 0 16px rgba(245, 178, 52, 0.55));
+    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 16px rgba(245, 178, 52, 0.55));
 }
 
 html #game-surface .game-multiplier-banner__inner {
@@ -1058,10 +2025,26 @@ html #game-surface .game-multiplier-banner__value.is-surge {
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff4c8 0%, #d49836 52%, #4a2806 95%);
 }
-.bonus-game-overlay__rivet--tl { left: 5px; top: 5px; }
-.bonus-game-overlay__rivet--tr { right: 5px; top: 5px; }
-.bonus-game-overlay__rivet--bl { left: 5px; bottom: 5px; }
-.bonus-game-overlay__rivet--br { right: 5px; bottom: 5px; }
+
+.bonus-game-overlay__rivet--tl {
+  left: 5px;
+  top: 5px;
+}
+
+.bonus-game-overlay__rivet--tr {
+  right: 5px;
+  top: 5px;
+}
+
+.bonus-game-overlay__rivet--bl {
+  left: 5px;
+  bottom: 5px;
+}
+
+.bonus-game-overlay__rivet--br {
+  right: 5px;
+  bottom: 5px;
+}
 
 .bonus-game-overlay__label {
   font-family: var(--font-engraved), serif;
@@ -1095,10 +2078,24 @@ html #game-surface .game-multiplier-banner__value.is-surge {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .win-cell-frame,
   .win-cell-frame__sweep,
   .payline-stream__comet,
+  .payline-stream__bloom,
+  .symbol-fx-overlay,
+  .symbol-fx-overlay::after,
+  html #game-surface .reel-cell--special-land,
+  html #game-surface .reel-cell--special-land::after,
+  html #game-surface .reel-column--tease,
+  html #game-surface .reel-column--tease::before,
+  html #game-surface .reel-column--tease::after,
+  html #game-surface .reel-cabinet--slam-thump,
   html #game-surface .reel-symbol-img--winning {
     animation: none !important;
+  }
+
+  .payline-stream__orb {
+    display: none !important;
   }
 }
